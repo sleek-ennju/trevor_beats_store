@@ -1,26 +1,302 @@
 @import "tailwindcss";
 
+
+@theme {
+  /* Fonts */
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-sora);
+
+  /* Core background + text */
+  --color-background: #000000;
+  --color-foreground: #ffffff;
+
+  /* Surfaces */
+  --color-surface: #050505;
+  --color-surface-2: #0a0a0a;
+  --color-card: #0c0c0c;
+  --color-card-foreground: #ffffff;
+  --color-popover: #0c0c0c;
+  --color-popover-foreground: #ffffff;
+
+  /* Brand green scale from the designer */
+  --color-primary-50: #e9f6ee;
+  --color-primary-100: #ddf2e5;
+  --color-primary-200: #b9e3ca;
+  --color-primary-300: #1ea654;
+  --color-primary-400: #1b954c;
+  --color-primary-500: #188543;
+  --color-primary-600: #177d3f;
+  --color-primary-700: #126432;
+  --color-primary-800: #0d4b26;
+  --color-primary-900: #0b3a1d;
+
+  /* Semantic aliases */
+  --color-primary: #1ea654;
+  --color-primary-hover: #1b954c;
+  --color-primary-active: #188543;
+  --color-primary-dark: #177d3f;
+  --color-primary-darker: #0b3a1d;
+  --color-primary-foreground: #ffffff;
+
+  /* Supporting semantic colors */
+  --color-secondary: #111111;
+  --color-secondary-foreground: #ffffff;
+
+  --color-muted: #121212;
+  --color-muted-foreground: #a1a1aa;
+
+  --color-accent: #ddf2e5;
+  --color-accent-foreground: #0b3a1d;
+
+  --color-border: #1b1b1b;
+  --color-input: #1b1b1b;
+  --color-ring: #1ea654;
+
+  --color-success: #1ea654;
+  --color-warning: #f59e0b;
+  --color-destructive: #dc2626;
+
+  /* Radius tokens from the designer */
+  --radius-none: 0px;
+  --radius-1: 2px;
+  --radius-2: 4px;
+  --radius-3: 8px;
+  --radius-4: 12px;
+  --radius-5: 16px;
+  --radius-6: 20px;
+  --radius-7: 30px;
+  --radius-full: 999px;
+
+  /* Shadows / glow */
+  --shadow-glow-sm: 0 0 10px rgba(30, 166, 84, 0.16);
+  --shadow-glow-md: 0 0 18px rgba(30, 166, 84, 0.2);
+  --shadow-glow-lg: 0 0 28px rgba(30, 166, 84, 0.24);
+}
+
+/* Dark is the brand-first default */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+
+  /* spacing tokens from the designer */
+  --space-0: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 56px;
+
+  /* stroke tokens from the designer */
+  --stroke-0: 1px;
+  --stroke-1: 2px;
+  --stroke-2: 4px;
+  --stroke-3: 6px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Light theme */
+.light {
+  color-scheme: light;
+
+  --color-background: #f8faf8;
+  --color-foreground: #0a0a0a;
+
+  --color-surface: #ffffff;
+  --color-surface-2: #f4f7f4;
+  --color-card: #ffffff;
+  --color-card-foreground: #0a0a0a;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #0a0a0a;
+
+  --color-secondary: #f2f2f2;
+  --color-secondary-foreground: #0a0a0a;
+
+  --color-muted: #f3f4f6;
+  --color-muted-foreground: #52525b;
+
+  --color-accent: #e9f6ee;
+  --color-accent-foreground: #0b3a1d;
+
+  --color-border: #d6d6d6;
+  --color-input: #d6d6d6;
+  --color-ring: #1ea654;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Explicit dark class */
+.dark {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-color: var(--color-border);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html[data-intro-loader="show"] body {
+  overflow: hidden;
+}
+
+html[data-intro-loader="show"] [data-app-shell] {
+  visibility: hidden;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-inter), sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+/* Typography system based on the designer's spec */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-sora), sans-serif;
+  letter-spacing: 0;
+  margin: 0;
+}
+
+h1 {
+  font-size: 4.25rem;   /* 68px */
+  line-height: 1.5;     /* ~102px */
+  font-weight: 700;
+}
+
+h2 {
+  font-size: 3.5rem;    /* 56px */
+  line-height: 1.5;     /* ~84px */
+  font-weight: 700;
+}
+
+h3 {
+  font-size: 2.875rem;  /* 46px */
+  line-height: 1.5;     /* ~69px */
+  font-weight: 700;
+}
+
+h4 {
+  font-size: 2.375rem;  /* 38px */
+  line-height: 1.5;     /* ~57px */
+  font-weight: 700;
+}
+
+h5 {
+  font-size: 2rem;      /* 32px */
+  line-height: 1.5;     /* ~48px */
+  font-weight: 700;
+}
+
+h6 {
+  font-size: 1.625rem;  /* 26px */
+  line-height: 1.5;     /* ~39px */
+  font-weight: 700;
+}
+
+p,
+span,
+label,
+input,
+textarea,
+button,
+select {
+  font-family: var(--font-inter), sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Reusable utility classes for your app shell */
+@layer components {
+  .app-container {
+    @apply mx-auto w-full max-w-7xl px-4 md:px-6 lg:px-8;
+  }
+
+  .app-section {
+    @apply py-16 md:py-20 lg:py-24;
+  }
+
+  .text-body-lg {
+    font-size: 1.125rem; /* 18px */
+    line-height: 1.5;    /* 27px */
+    font-weight: 500;
+  }
+
+  .text-body-md {
+    font-size: 1rem;     /* 16px */
+    line-height: 1.5;    /* 24px */
+    font-weight: 400;
+  }
+
+  .text-body-sm {
+    font-size: 0.875rem; /* 14px */
+    line-height: 1.5;    /* 21px */
+    font-weight: 400;
+  }
+
+  .text-body-xs {
+    font-size: 0.75rem;  /* 12px */
+    line-height: 1.5;    /* 18px */
+    font-weight: 400;
+  }
+
+  .text-button-lg {
+    font-size: 1rem;     /* 16px */
+    line-height: 1.5;    /* 24px */
+    font-weight: 500;
+  }
+
+  .text-button-md {
+    font-size: 0.875rem; /* 14px */
+    line-height: 1.5;    /* 21px */
+    font-weight: 500;
+  }
+
+  .text-button-sm {
+    font-size: 0.75rem;  /* 12px */
+    line-height: 1.5;    /* 18px */
+    font-weight: 500;
+  }
+
+  .surface-card {
+    background: var(--color-card);
+    color: var(--color-card-foreground);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-5);
+  }
+
+  .glow-ring {
+    box-shadow: var(--shadow-glow-sm);
+  }
+
+  .pill-border {
+  border-radius: var(--radius-full);
+}
+
+.green-glow-sm {
+  box-shadow: var(--shadow-glow-sm);
+}
+
+.green-glow-md {
+  box-shadow: var(--shadow-glow-md);
+}
+
+.font-heading {
+  font-family: var(--font-sora), sans-serif;
+}
 }
