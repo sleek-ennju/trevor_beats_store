@@ -1,0 +1,87 @@
+"use client";
+
+import { AnimatePresence, motion } from "framer-motion";
+import { X } from "lucide-react";
+import { useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { BrandLockup } from "./brand-lockup";
+import { NavLinks } from "./nav-links";
+import { cn } from "@/lib/utils/utils";
+
+type MobileDrawerProps = {
+  open: boolean;
+  onClose: () => void;
+};
+
+export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
+  useEffect(() => {
+    if (!open) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = "";
+    };
+  }, [open, onClose]);
+
+  return (
+    <AnimatePresence>
+      {open ? (
+        <>
+          <motion.button
+            type="button"
+            aria-label="Close menu overlay"
+            className="fixed inset-0 z-79 bg-black/55"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+          />
+
+          <motion.aside
+            aria-label="Mobile menu"
+            className={cn(
+              "fixed left-0 top-0 z-80 flex h-dvh w-[86%] max-w-98 flex-col",
+              "border-r border-border bg-background px-5 pb-8 pt-5"
+            )}
+            initial={{ x: "-100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "-100%" }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <div className="mb-10 flex items-center gap-4">
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close menu"
+                className="inline-flex h-10 w-10 items-center justify-center text-white"
+              >
+                <X className="h-7 w-7" />
+              </button>
+
+              <BrandLockup />
+            </div>
+
+            <div className="flex-1">
+              <NavLinks mobile onNavigate={onClose} />
+
+              <div className="mt-12 border-t border-border" />
+            </div>
+
+            <div className="pt-8">
+              <Button className="w-full justify-center">Login</Button>
+            </div>
+          </motion.aside>
+        </>
+      ) : null}
+    </AnimatePresence>
+  );
+}
