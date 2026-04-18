@@ -45,7 +45,7 @@ export function ThemeToggleCompact({
       onClick={() => setTheme(isDark ? "light" : "dark")}
       className={cn(
         "inline-flex h-12 w-12 items-center justify-center rounded-full border border-border bg-card text-foreground",
-        "transition-colors duration-200 hover:border-primary/50 hover:bg-muted",
+        "transition-colors duration-200 hover:bg-muted",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         className
       )}

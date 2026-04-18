@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { ThemeToggleCompact } from "@/components/ui/theme-toggle-compact";
+import { LanguageSwitch } from "@/components/ui/language-switch";
 import { BrandLockup } from "./brand-lockup";
 import { NavLinks } from "./nav-links";
 import { cn } from "@/lib/utils/utils";
@@ -18,9 +20,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
     if (!open) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
+      if (event.key === "Escape") onClose();
     };
 
     document.addEventListener("keydown", onKeyDown);
@@ -47,6 +47,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
           />
 
           <motion.aside
+            id="mobile-navigation"
             aria-label="Mobile menu"
             className={cn(
               "fixed left-0 top-0 z-80 flex h-dvh w-[86%] max-w-98 flex-col",
@@ -57,26 +58,31 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
             exit={{ x: "-100%" }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="mb-10 flex items-center gap-4">
+            <div className="mb-10 flex items-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close menu"
-                className="inline-flex h-10 w-10 items-center justify-center text-white"
+                className="inline-flex h-10 w-10 items-center justify-center text-foreground"
               >
                 <X className="h-7 w-7" />
               </button>
 
-              <BrandLockup />
+              <BrandLockup className="scale-[0.95] origin-left" />
             </div>
 
             <div className="flex-1">
               <NavLinks mobile onNavigate={onClose} />
 
-              <div className="mt-12 border-t border-border" />
+              <div className="mt-14 mb-2 border-t border-border" />
             </div>
 
-            <div className="pt-8">
+            <div className="space-y-4 pt-8">
+              <div className="flex items-center gap-3">
+                <LanguageSwitch compact className="flex-1 justify-center" />
+                <ThemeToggleCompact />
+              </div>
+
               <Button className="w-full justify-center">Login</Button>
             </div>
           </motion.aside>

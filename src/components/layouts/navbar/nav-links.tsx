@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/utils/utils";
 
 const navItems = [
@@ -36,25 +37,31 @@ export function NavLinks({ mobile = false, onNavigate }: NavLinksProps) {
                 href={item.href}
                 onClick={onNavigate}
                 className={cn(
-                "relative inline-flex whitespace-nowrap font-sans text-[1.05rem] font-medium leading-none transition-colors",
-                mobile
-                    ? "text-white"
+                  "relative inline-flex whitespace-nowrap font-sans text-[1.05rem] font-medium leading-none transition-colors",
+                  mobile
+                    ? "text-foreground"
                     : isActive
-                    ? "text-white"
-                    : "text-muted-foreground hover:text-white"
+                    ? "text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
                 )}
                 aria-current={isActive ? "page" : undefined}
               >
-                {item.label}
+                <span className="relative pb-2">
+                  {item.label}
 
-                {!mobile && (
-                  <span
-                    className={cn(
-                      "absolute -bottom-2 left-0 h-0.5 bg-white transition-all duration-200",
-                      isActive ? "w-full" : "w-0"
-                    )}
-                  />
-                )}
+                  {!mobile && isActive && (
+                    <motion.span
+                      layoutId="navbar-active-link"
+                      className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-foreground"
+                      transition={{
+                        type: "spring",
+                        stiffness: 420,
+                        damping: 34,
+                        mass: 0.7,
+                      }}
+                    />
+                  )}
+                </span>
               </Link>
             </li>
           );

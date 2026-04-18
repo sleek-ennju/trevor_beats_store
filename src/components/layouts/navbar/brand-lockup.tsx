@@ -1,27 +1,51 @@
+"use client";
+
 import Link from "next/link";
-import { TrevorLogo } from "@/components/loaders/trevor-logo";
+import Image from "next/image";
+import { useTheme } from "next-themes";
+import { useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils/utils";
 
 type BrandLockupProps = {
   className?: string;
+  priority?: boolean;
 };
 
-export function BrandLockup({ className }: BrandLockupProps) {
+function useHasHydrated() {
+  return useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+}
+
+export function BrandLockup({
+  className,
+  priority = false,
+}: BrandLockupProps) {
+  const { resolvedTheme } = useTheme();
+  const hasHydrated = useHasHydrated();
+
+  const logoSrc =
+    hasHydrated && resolvedTheme === "light"
+      ? "/essentials/trevor_word_black.png"
+      : "/essentials/trevor_word_white.png";
+
   return (
     <Link
       href="/"
       aria-label="Trevor Beats home"
-      className={cn("inline-flex items-center gap-2", className)}
+      className={cn("inline-flex items-center", className)}
     >
-      <TrevorLogo className="h-9 w-9 text-white md:h-10 md:w-10" />
-
-      <div className="hidden leading-none sm:flex sm:flex-col">
-        <span className="font-heading text-[0.82rem] font-semibold text-white">
-          Trevor
-        </span>
-        <span className="font-heading text-[0.82rem] font-semibold text-white">
-          Beats
-        </span>
+      <div className="relative h-10 w-39 md:h-11 md:w-42">
+        <Image
+          src={logoSrc}
+          alt="Trevor Beats"
+          fill
+          priority={priority}
+          className="object-contain"
+          sizes="(max-width: 768px) 156px, 168px"
+        />
       </div>
     </Link>
   );

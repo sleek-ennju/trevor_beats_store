@@ -16,7 +16,7 @@ export function CartButton({
       href="/cart"
       aria-label={count > 0 ? `Cart with ${count} items` : "Open cart"}
       className={cn(
-        "relative inline-flex h-10 w-10 items-center justify-center text-white transition-transform duration-200 hover:scale-[1.03]",
+        "relative inline-flex h-10 w-10 items-center justify-center text-white dark:text-muted-foreground transition-transform duration-200 hover:scale-[1.03]",
         className
       )}
     >
