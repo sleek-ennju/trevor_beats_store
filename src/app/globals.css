@@ -169,41 +169,6 @@ h6 {
   margin: 0;
 }
 
-h1 {
-  font-size: 4.25rem;   /* 68px */
-  line-height: 1.5;     /* ~102px */
-  font-weight: 700;
-}
-
-h2 {
-  font-size: 3.5rem;    /* 56px */
-  line-height: 1.5;     /* ~84px */
-  font-weight: 700;
-}
-
-h3 {
-  font-size: 2.875rem;  /* 46px */
-  line-height: 1.5;     /* ~69px */
-  font-weight: 700;
-}
-
-h4 {
-  font-size: 2.375rem;  /* 38px */
-  line-height: 1.5;     /* ~57px */
-  font-weight: 700;
-}
-
-h5 {
-  font-size: 2rem;      /* 32px */
-  line-height: 1.5;     /* ~48px */
-  font-weight: 700;
-}
-
-h6 {
-  font-size: 1.625rem;  /* 26px */
-  line-height: 1.5;     /* ~39px */
-  font-weight: 700;
-}
 
 p,
 span,
@@ -229,6 +194,40 @@ select {
 
   .app-section {
     @apply py-16 md:py-20 lg:py-24;
+  }
+
+  .heading-hero {
+    font-size: 1.8rem;
+    line-height: 1.15;
+    font-weight: 700;
+  }
+
+  .heading-section {
+    font-size: 2rem;
+    line-height: 1.2;
+    font-weight: 700;
+  }
+
+  .heading-card {
+    font-size: 1.25rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+
+  @media (min-width: 640px) {
+    .heading-hero {
+      font-size: 2.2rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .heading-hero {
+      font-size: 3rem;
+    }
+
+    .heading-section {
+      font-size: 2.5rem;
+    }
   }
 
   .text-body-lg {
