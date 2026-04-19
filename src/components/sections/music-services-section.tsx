@@ -58,7 +58,11 @@ const services = [
 
 export function MusicServicesSection() {
   return (
-    <Section spacing="xl" ariaLabelledBy="music-services-heading" className="bg-[#0D0D0D]">
+    <Section
+      spacing="xl"
+      ariaLabelledBy="music-services-heading"
+      className="bg-[#f7f7f7] text-foreground dark:bg-[#0D0D0D]"
+    >
       <Container size="wide">
         <div className="mx-auto max-w-3xl text-center">
           <h2

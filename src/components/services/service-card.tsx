@@ -22,8 +22,11 @@ export function ServiceCard({
       href={href}
       aria-label={`Learn more about ${title}`}
       className={cn(
-        "group flex h-full flex-col rounded-(--radius-4) border border-white/5 bg-[#141414] p-6",
-        "transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-(--shadow-glow-sm)",
+        "group flex h-full flex-col rounded-(--radius-4) p-6",
+        "border border-black/8 bg-white",
+        "dark:border-white/5 dark:bg-[#141414]",
+        "transition-all duration-300 hover:-translate-y-1",
+        "hover:border-primary/25 dark:hover:border-primary/30 hover:shadow-(--shadow-glow-sm)",
         className
       )}
     >
