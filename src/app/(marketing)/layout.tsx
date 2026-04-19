@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Navbar } from "@/components/layouts/navbar/navbar";
+import { AudioPreviewProvider } from "@/components/audio/audio-preview-provider";
 
 
 export const metadata: Metadata = {
@@ -13,9 +14,11 @@ export default function MarketingLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <Navbar />
-      <main className="flex-1">{children}</main>
-    </div>
+    <AudioPreviewProvider>
+      <div className="flex min-h-screen flex-col bg-background text-foreground">
+        <Navbar />
+        <main className="flex-1">{children}</main>
+      </div>
+    </AudioPreviewProvider>
   );
 }
