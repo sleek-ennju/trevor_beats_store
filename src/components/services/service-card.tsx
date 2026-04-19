@@ -31,7 +31,7 @@ export function ServiceCard({
       )}
     >
       <div className="flex h-full flex-col">
-        <div className="text-foreground/90">{icon}</div>
+        <div className="text-foreground/90 mb-4">{icon}</div>
 
         <h3 className="mt-8 font-heading text-xl font-semibold text-foreground">
           {title}
