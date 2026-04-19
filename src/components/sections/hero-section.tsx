@@ -56,7 +56,7 @@ export function HeroSection() {
       <Container size="wide" className="relative z-10">
         <div className="grid min-h-[calc(100svh-4.9rem)] items-center gap-12 py-14 md:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
           {/* Left content */}
-          <div className="mx-auto flex max-w-[40rem] flex-col items-center text-center lg:mx-0 lg:items-start lg:text-left">
+          <div className="mx-auto flex max-w-160 flex-col items-center text-center lg:mx-0 lg:items-start lg:text-left">
             <motion.h1
               id="hero-heading"
               initial={
@@ -82,7 +82,7 @@ export function HeroSection() {
                 delay: 0.12,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="mt-5 max-w-[30rem] text-body-md text-white/82"
+              className="mt-5 max-w-120 text-body-md text-white/82"
             >
               Browse high-quality trap, drill, afro, and hip-hop beats
               produced by Trevor Beats.
@@ -100,7 +100,7 @@ export function HeroSection() {
               }}
               className="mt-6 flex w-full flex-col gap-4 sm:w-auto sm:flex-row"
             >
-              <Button size="lg" className="min-w-[11rem]">
+              <Button size="lg" className="min-w-44">
                 Browse Beats
               </Button>
 
@@ -109,7 +109,7 @@ export function HeroSection() {
                 size="lg"
                 leftIcon={<Play className="h-4 w-4 fill-current" />}
                 className={cn(
-                  "min-w-[11rem]",
+                  "min-w-44",
                   "border-white/20 bg-white/5 text-white hover:bg-white/10"
                 )}
               >
