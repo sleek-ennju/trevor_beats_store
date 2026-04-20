@@ -26,7 +26,7 @@ export function Navbar() {
       >
         <Container size="wide">
           <div className="flex h-[4.9rem] items-center justify-between gap-4">
-            <div className="flex items-center gap-3 md:hidden">
+            <div className="flex items-center gap-3 xl:hidden">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
@@ -41,21 +41,21 @@ export function Navbar() {
               <BrandLockup />
             </div>
 
-            <div className="hidden md:flex md:items-center md:gap-5 lg:gap-6">
+            <div className="hidden xl:flex xl:items-center xl:gap-5 2xl:gap-6">
               <BrandLockup />
               <NavSearch />
             </div>
 
-            <div className="hidden md:flex md:items-center md:gap-6">
+            <div className="hidden xl:flex xl:items-center xl:gap-6">
               <NavLinks />
             </div>
 
-            <div className="flex items-center gap-3 md:gap-5">
+            <div className="flex items-center gap-3 sm:gap-4">
               <CartButton count={1} />
 
               <Button className="h-12 min-w-[6.9rem] px-6">Login</Button>
 
-              <div className="hidden md:flex md:items-center md:gap-4">
+              <div className="hidden xl:flex xl:items-center xl:gap-4">
                 <LanguageSwitch />
                 <ThemeToggleCompact />
               </div>
