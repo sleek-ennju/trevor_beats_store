@@ -98,7 +98,7 @@ export function HeroSection() {
                 delay: 0.22,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="mt-6 flex w-full flex-col gap-4 sm:w-auto sm:flex-row"
+              className="mt-5 flex w-full flex-col gap-3 sm:w-auto sm:flex-row"
             >
               <Button size="lg" className="min-w-44">
                 Browse Beats

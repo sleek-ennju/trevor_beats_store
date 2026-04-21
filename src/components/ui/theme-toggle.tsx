@@ -44,7 +44,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
       onClick={() => setTheme(isDark ? "light" : "dark")}
       className={cn(
-        "group relative inline-flex h-11 w-23 items-center rounded-full border border-border",
+        "group relative inline-flex h-9 w-23 items-center rounded-full border border-border cursor-pointer",
         "bg-card px-1 transition-colors duration-300",
         "hover:border-primary/50 hover:shadow-(--shadow-glow-sm)",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",

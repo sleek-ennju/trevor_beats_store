@@ -18,7 +18,7 @@ export function LanguageSwitch({
       aria-label="Change language"
       className={cn(
         "inline-flex items-center gap-1 rounded-full border border-border bg-card text-foreground transition-colors hover:bg-muted",
-        compact ? "h-10 px-3 text-sm font-medium" : "h-12 px-4 text-base font-medium",
+        compact ? "h-9 px-3 text-sm font-medium" : "h-12 px-4 text-base font-medium",
         className
       )}
     >

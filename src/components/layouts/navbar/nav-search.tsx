@@ -7,7 +7,7 @@ type NavSearchProps = {
 
 export function NavSearch({ className }: NavSearchProps) {
   return (
-    <div className={cn("relative w-full max-w-69", className)}>
+    <div className={cn("relative w-full max-w-60 xl:max-w-64", className)}>
       <label htmlFor="nav-search" className="sr-only">
         Search for beats
       </label>

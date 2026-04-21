@@ -34,13 +34,14 @@ export function HeroPlayerCard({ className }: HeroPlayerCardProps) {
       animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
       transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: 0.18 }}
       className={cn(
-        "relative w-full max-w-[22.5rem] overflow-hidden rounded-(--radius-6)",
+        "relative w-full max-w-90 overflow-hidden rounded-6",
         "border border-white/10 bg-white/10 p-5 backdrop-blur-xl",
-        "shadow-[0_24px_60px_rgba(0,0,0,0.28)]",
+        "shadow-[0_10px_40px_rgba(0,0,0,0.35)] dark:shadow-[0_10px_50px_rgba(0,0,0,0.6)]",
+        "before:absolute before:inset-0 before:bg-green-500/5 before:blur-2xl",
         className
       )}
     >
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/8 via-transparent to-primary/10" />
+      <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-white/8 via-transparent to-primary/10" />
 
       <motion.div
         aria-hidden="true"

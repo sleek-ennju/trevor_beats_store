@@ -1,6 +1,5 @@
 "use client";
 
-import { Menu } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -35,7 +34,12 @@ export function Navbar() {
                 aria-controls="mobile-navigation"
                 className="inline-flex h-10 w-10 items-center justify-center text-foreground"
               >
-                <Menu className="h-7 w-7" />
+                <div className="group relative h-5 w-6 cursor-pointer">
+                  <span className="absolute top-0 h-0.5 w-full bg-foreground transition-all duration-300 group-hover:w-4" />
+                  <span className="absolute top-1/2 h-0.5 w-4 -translate-y-1/2 bg-foreground transition-all duration-300 group-hover:w-full" />
+                  <span className="absolute bottom-0 h-0.5 w-full bg-foreground transition-all duration-300 group-hover:w-5" />
+                </div>
+                {/* <Menu className="h-7 w-7" /> */}
               </button>
 
               <BrandLockup />
