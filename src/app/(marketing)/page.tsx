@@ -4,6 +4,7 @@ import { BrowseByCategorySection } from "@/components/sections/browse-by-categor
 import { MusicServicesSection } from "@/components/sections/music-services-section";
 import { WhyArtistsChooseSection } from "@/components/sections/why-artists-choose-section";
 import { CtaBannerSection } from "@/components/sections/cta-banner-section";
+import { TrustedByIndustryProsSection } from "@/components/sections/trusted-by-industry-pros-section";
 
 export default function HomePage() {
   return (
@@ -14,6 +15,7 @@ export default function HomePage() {
       <MusicServicesSection />
       <WhyArtistsChooseSection />
       <CtaBannerSection />
+      <TrustedByIndustryProsSection />
     </>
   );
 }
