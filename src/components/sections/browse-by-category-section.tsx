@@ -73,7 +73,7 @@ export function BrowseByCategorySection() {
           </Link>
         </div>
 
-        <div className="mt-6 grid gap-4 md:mt-8 md:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-8 grid gap-4 md:mt-8 md:grid-cols-2 xl:grid-cols-3">
           {categories.map((category) => (
             <CategoryCard
               key={category.title}
