@@ -1,7 +1,14 @@
 "use client";
 
-import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { Clock3, Search, X } from "lucide-react";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/utils/utils";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useSearchHistory } from "@/hooks/use-search-history";
@@ -29,6 +36,7 @@ export function SearchBar({
 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const itemRefs = useRef<Array<HTMLDivElement | null>>([]);
 
   const { history, addItem, removeItem, clearAll } = useSearchHistory();
 
@@ -72,6 +80,19 @@ export function SearchBar({
 
   const safeActiveIndex =
     activeIndex >= filteredSuggestions.length ? -1 : activeIndex;
+
+  useEffect(() => {
+    if (safeActiveIndex < 0) {
+      return;
+    }
+
+    const activeElement = itemRefs.current[safeActiveIndex];
+
+    activeElement?.scrollIntoView({
+      block: "nearest",
+      behavior: "smooth",
+    });
+  }, [safeActiveIndex]);
 
   const runSearch = (value: string) => {
     const trimmedValue = value.trim();
@@ -190,7 +211,7 @@ export function SearchBar({
       </div>
 
       {isOpen && filteredSuggestions.length > 0 && (
-        <div className="absolute z-50 mt-2 w-full overflow-hidden rounded-lg border border-border bg-card shadow-lg">
+        <div className="absolute z-50 mt-2 max-h-80 w-full overflow-auto rounded-lg border border-border bg-card shadow-lg">
           <div className="p-2">
             {filteredSuggestions.map((item, index) => {
               const isActive = index === safeActiveIndex;
@@ -198,43 +219,58 @@ export function SearchBar({
               return (
                 <div
                   key={item.id}
-                  className={cn(
-                    "flex items-center justify-between rounded-md px-3 py-2 transition-colors",
-                    isActive ? "bg-muted" : "hover:bg-muted"
-                  )}
+                  ref={(element) => {
+                    itemRefs.current[index] = element;
+                  }}
+                  className="relative"
                 >
-                  <button
-                    type="button"
-                    onMouseDown={(event) => {
-                      event.preventDefault();
-                    }}
-                    onClick={() => handleSuggestionClick(item.label)}
-                    className="flex min-w-0 flex-1 items-center gap-3 text-left"
-                  >
-                    {item.type === "history" ? (
-                      <Clock3 className="h-4 w-4 shrink-0 text-muted-foreground" />
-                    ) : (
-                      <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
-                    )}
+                  {isActive && (
+                    <motion.div
+                      layoutId="active-search-suggestion"
+                      className="absolute inset-0 rounded-md bg-muted"
+                      transition={{
+                        type: "spring",
+                        stiffness: 420,
+                        damping: 34,
+                        mass: 0.7,
+                      }}
+                    />
+                  )}
 
-                    <span className="truncate text-sm text-foreground">
-                      {item.label}
-                    </span>
-                  </button>
-
-                  {item.type === "history" && (
+                  <div className="relative flex items-center justify-between px-3 py-2">
                     <button
                       type="button"
                       onMouseDown={(event) => {
                         event.preventDefault();
                       }}
-                      onClick={() => removeItem(item.label)}
-                      aria-label={`Remove ${item.label} from search history`}
-                      className="ml-3 inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                      onClick={() => handleSuggestionClick(item.label)}
+                      className="flex min-w-0 flex-1 items-center gap-3 text-left"
                     >
-                      <X className="h-4 w-4" />
+                      {item.type === "history" ? (
+                        <Clock3 className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      ) : (
+                        <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      )}
+
+                      <span className="truncate text-sm text-foreground">
+                        {item.label}
+                      </span>
                     </button>
-                  )}
+
+                    {item.type === "history" && (
+                      <button
+                        type="button"
+                        onMouseDown={(event) => {
+                          event.preventDefault();
+                        }}
+                        onClick={() => removeItem(item.label)}
+                        aria-label={`Remove ${item.label} from search history`}
+                        className="ml-3 inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
                 </div>
               );
             })}
