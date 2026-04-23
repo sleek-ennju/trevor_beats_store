@@ -20,26 +20,33 @@ type BeatCardProps = {
   href?: string;
   previewSrc: string;
   className?: string;
+  slug?: string;
+  producer?: string;
 };
 
 export function BeatCard({
-  id,
-  title,
-  bpm,
-  keyLabel,
-  price,
-  imageSrc,
-  href = "/beats",
-  previewSrc,
-  className,
-}: BeatCardProps) {
+   id,
+    slug,
+    title,
+    bpm,
+    keyLabel,
+    price,
+    imageSrc,
+    href = "/beats",
+    previewSrc,
+    producer = "Trevor Beats",
+    className,
+  }: BeatCardProps) {
   const activeTrack = usePreviewPlayerStore((state) => state.activeTrack);
   const isPlaying = usePreviewPlayerStore((state) => state.isPlaying);
   const toggleTrack = usePreviewPlayerStore((state) => state.toggleTrack);
 
   const track: PreviewTrack = {
     id,
+    slug: slug ?? id,
     title,
+    producer,
+    artworkSrc: imageSrc,
     previewSrc,
   };
 

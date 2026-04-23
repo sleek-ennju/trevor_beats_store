@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { usePreviewPlayerStore } from "@/store/preview-player-store";
 
-
 type AudioPreviewProviderProps = {
   children: React.ReactNode;
 };
@@ -18,6 +17,9 @@ export function AudioPreviewProvider({
 
   const activeTrack = usePreviewPlayerStore((state) => state.activeTrack);
   const isPlaying = usePreviewPlayerStore((state) => state.isPlaying);
+  const volume = usePreviewPlayerStore((state) => state.volume);
+  const currentTime = usePreviewPlayerStore((state) => state.currentTime);
+
   const setPlaying = usePreviewPlayerStore((state) => state.setPlaying);
   const setReady = usePreviewPlayerStore((state) => state.setReady);
   const setDuration = usePreviewPlayerStore((state) => state.setDuration);
@@ -70,6 +72,22 @@ export function AudioPreviewProvider({
     const audio = audioRef.current;
     if (!audio) return;
 
+    audio.volume = volume;
+  }, [volume]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (Math.abs(audio.currentTime - currentTime) > 0.25) {
+      audio.currentTime = currentTime;
+    }
+  }, [currentTime]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
     const nextTrackId = activeTrack?.id ?? null;
     const previousTrackId = previousTrackIdRef.current;
     const trackChanged = nextTrackId !== previousTrackId;
@@ -100,10 +118,9 @@ export function AudioPreviewProvider({
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio) return;
 
     return () => {
-      audio.pause();
+      audio?.pause();
     };
   }, []);
 

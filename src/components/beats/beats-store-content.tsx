@@ -26,6 +26,7 @@ import { filterBeats } from "@/lib/beats/filter-beats";
 const mockBeats: Beat[] = [
   {
     id: "dark-trap-1",
+    slug: "dark-trap-type-beat",
     title: "Dark Trap Type Beat",
     price: 49.99,
     bpm: 140,
@@ -38,6 +39,7 @@ const mockBeats: Beat[] = [
   },
   {
     id: "drill-1",
+    slug: "cold-drill-anthem",
     title: "Cold Drill Anthem",
     price: 39.99,
     bpm: 145,
@@ -50,30 +52,33 @@ const mockBeats: Beat[] = [
   },
   {
     id: "afro-1",
+    slug: "sunset-afro-groove",
     title: "Sunset Afro Groove",
     price: 29.99,
     bpm: 112,
     key: "A Major",
     image: "/essentials/featured-beat-3.png",
-    audioUrl: "/essentials/previews/featured-beat-3.mp3",
+    audioUrl: "/essentials/previews/featured-beat-1.mp3",
     genre: "afro",
     mood: "chill",
     createdAt: "2026-04-05",
   },
   {
     id: "hiphop-1",
+    slug: "midnight-bars",
     title: "Midnight Bars",
     price: 59.99,
     bpm: 132,
     key: "C Minor",
     image: "/essentials/featured-beat-4.png",
-    audioUrl: "/essentials/previews/featured-beat-4.mp3",
+    audioUrl: "/essentials/previews/featured-beat-2.mp3",
     genre: "hip-hop",
     mood: "melodic",
     createdAt: "2026-04-09",
   },
   {
     id: "trap-5",
+    slug: "night-vision",
     title: "Night Vision",
     price: 54.99,
     bpm: 138,
@@ -86,6 +91,7 @@ const mockBeats: Beat[] = [
   },
   {
     id: "rnb-1",
+    slug: "velvet-motion",
     title: "Velvet Motion",
     price: 34.99,
     bpm: 118,
@@ -98,24 +104,26 @@ const mockBeats: Beat[] = [
   },
   {
     id: "dancehall-1",
+    slug: "island-pressure",
     title: "Island Pressure",
     price: 44.99,
     bpm: 126,
     key: "B Minor",
     image: "/essentials/featured-beat-3.png",
-    audioUrl: "/essentials/previews/featured-beat-3.mp3",
+    audioUrl: "/essentials/previews/featured-beat-1.mp3",
     genre: "dancehall",
     mood: "chill",
     createdAt: "2026-04-12",
   },
   {
     id: "trap-6",
+    slug: "shadow-runner",
     title: "Shadow Runner",
     price: 49.99,
     bpm: 142,
     key: "C# Minor",
     image: "/essentials/featured-beat-4.png",
-    audioUrl: "/essentials/previews/featured-beat-4.mp3",
+    audioUrl: "/essentials/previews/featured-beat-2.mp3",
     genre: "trap",
     mood: "dark",
     createdAt: "2026-04-13",
@@ -247,10 +255,7 @@ export function BeatsStoreContent() {
       </section>
 
       <div className="mt-6">
-        <SearchBar
-          suggestions={suggestionTerms}
-          onSearch={handleSearch}
-        />
+        <SearchBar suggestions={suggestionTerms} onSearch={handleSearch} />
       </div>
 
       <ActiveFilterChips
@@ -265,21 +270,21 @@ export function BeatsStoreContent() {
       />
 
       <div className="mt-4">
-            <div className="hidden md:block">
-                <FilterBar filters={filters} onChange={handleFiltersChange} />
-            </div>
-
-            <div className="md:hidden">
-                <button
-                type="button"
-                onClick={() => setMobileFiltersOpen(true)}
-                className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-                >
-                <SlidersHorizontal className="h-4 w-4" />
-                <span>Filters</span>
-                </button>
-            </div>
+        <div className="hidden md:block">
+          <FilterBar filters={filters} onChange={handleFiltersChange} />
         </div>
+
+        <div className="md:hidden">
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen(true)}
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+            <span>Filters</span>
+          </button>
+        </div>
+      </div>
 
       <div className="mt-10">
         {filteredResults.length === 0 && hasActiveFilters ? (
@@ -297,7 +302,7 @@ export function BeatsStoreContent() {
                   keyLabel={beat.key}
                   imageSrc={beat.image}
                   previewSrc={beat.audioUrl}
-                  href={`/beats/${beat.id}`}
+                  href={`/beats/${beat.slug}`}
                 />
               ))}
             </div>
@@ -313,7 +318,7 @@ export function BeatsStoreContent() {
                   keyLabel={beat.key}
                   imageSrc={beat.image}
                   previewSrc={beat.audioUrl}
-                  href={`/beats/${beat.id}`}
+                  href={`/beats/${beat.slug}`}
                 />
               ))}
             </div>

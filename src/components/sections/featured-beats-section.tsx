@@ -7,6 +7,7 @@ import { BeatCard } from "@/components/beats/beat-card";
 const featuredBeats = [
   {
     id: "dark-trap-1",
+    slug: "dark-trap-type-beat-1",
     title: "Dark Trap Type Beat",
     bpm: 140,
     keyLabel: "F Minor",
@@ -16,6 +17,7 @@ const featuredBeats = [
   },
   {
     id: "dark-trap-2",
+    slug: "dark-trap-type-beat-2",
     title: "Dark Trap Type Beat",
     bpm: 140,
     keyLabel: "F Minor",
@@ -25,6 +27,7 @@ const featuredBeats = [
   },
   {
     id: "dark-trap-3",
+    slug: "dark-trap-type-beat-3",
     title: "Dark Trap Type Beat",
     bpm: 140,
     keyLabel: "F Minor",
@@ -34,6 +37,7 @@ const featuredBeats = [
   },
   {
     id: "dark-trap-4",
+    slug: "dark-trap-type-beat-4",
     title: "Dark Trap Type Beat",
     bpm: 140,
     keyLabel: "F Minor",
@@ -61,16 +65,17 @@ export function FeaturedBeatsSection() {
         </div>
 
         <div className="mt-12 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {featuredBeats.map((beat, index) => (
+          {featuredBeats.map((beat) => (
             <BeatCard
-                key={index}
-                id={beat.id}
-                title={beat.title}
-                bpm={beat.bpm}
-                keyLabel={beat.keyLabel}
-                price={beat.price}
-                imageSrc={beat.imageSrc}
-                previewSrc={beat.previewSrc}
+              key={beat.id}
+              id={beat.id}
+              title={beat.title}
+              bpm={beat.bpm}
+              keyLabel={beat.keyLabel}
+              price={beat.price}
+              imageSrc={beat.imageSrc}
+              previewSrc={beat.previewSrc}
+              href={`/beats/${beat.slug}`}
             />
           ))}
         </div>
