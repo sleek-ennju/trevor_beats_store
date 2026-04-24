@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
 import { usePreviewPlayerStore } from "@/store/preview-player-store";
 
 type AudioPreviewProviderProps = {
@@ -11,7 +10,7 @@ type AudioPreviewProviderProps = {
 export function AudioPreviewProvider({
   children,
 }: AudioPreviewProviderProps) {
-  const pathname = usePathname();
+  
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const previousTrackIdRef = useRef<string | null>(null);
 
@@ -24,7 +23,7 @@ export function AudioPreviewProvider({
   const setReady = usePreviewPlayerStore((state) => state.setReady);
   const setDuration = usePreviewPlayerStore((state) => state.setDuration);
   const setCurrentTime = usePreviewPlayerStore((state) => state.setCurrentTime);
-  const reset = usePreviewPlayerStore((state) => state.reset);
+
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -124,13 +123,7 @@ export function AudioPreviewProvider({
     };
   }, []);
 
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-
-    audio.pause();
-    reset();
-  }, [pathname, reset]);
+  
 
   return (
     <>

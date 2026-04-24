@@ -28,6 +28,7 @@ function formatTime(seconds: number): string {
 }
 
 export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
+    const selectedBeat = useBeatPurchaseStore((state) => state.selectedBeat);
     const selectedLicense = useBeatPurchaseStore((state) => state.selectedLicense);
 
     const activeTrack = usePreviewPlayerStore((state) => state.activeTrack);
@@ -38,6 +39,7 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
 
     const pause = usePreviewPlayerStore((state) => state.pause);
     const resume = usePreviewPlayerStore((state) => state.resume);
+    const playTrack = usePreviewPlayerStore((state) => state.playTrack);
     const setVolume = usePreviewPlayerStore((state) => state.setVolume);
     const setCurrentTime = usePreviewPlayerStore((state) => state.setCurrentTime);
 
@@ -49,23 +51,42 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
     const canPlayNext = hasNextTrack();
     const canPlayPrevious = hasPreviousTrack();
 
-  if (!activeTrack) return null;
+    const displayTrack = activeTrack ?? selectedBeat;
 
-  const buyLabel = selectedLicense
-    ? `Buy ${selectedLicense.name} – $${selectedLicense.price}`
-    : "Select License";
-
-  const progressPercent =
-    duration > 0 ? Math.min((currentTime / duration) * 100, 100) : 0;
-
-  const togglePlayback = () => {
-    if (isPlaying) {
-      pause();
-      return;
+    if (!displayTrack || (!activeTrack && !selectedLicense)) {
+      return null;
     }
+    
 
-    resume();
-  };
+    const buyLabel = selectedLicense
+      ? `Buy ${selectedLicense.name} – $${selectedLicense.price}`
+      : "Select License";
+
+    const progressPercent =
+      duration > 0 ? Math.min((currentTime / duration) * 100, 100) : 0;
+
+    const togglePlayback = () => {
+      if (activeTrack) {
+        if (isPlaying) {
+          pause();
+          return;
+        }
+
+        resume();
+        return;
+      }
+
+      if (selectedBeat) {
+        playTrack({
+          id: selectedBeat.id,
+          slug: selectedBeat.slug,
+          title: selectedBeat.title,
+          producer: selectedBeat.producer,
+          artworkSrc: selectedBeat.artworkSrc,
+          previewSrc: selectedBeat.previewSrc,
+        });
+      }
+    };
 
   return (
     <div
@@ -109,8 +130,8 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
         <div className="flex items-center gap-3 px-3 pb-3 pt-2">
           <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-(--radius-2)">
             <Image
-              src={activeTrack.artworkSrc}
-              alt={`${activeTrack.title} artwork`}
+              src={displayTrack.artworkSrc}
+              alt={`${displayTrack.title} artwork`}
               fill
               className={cn(
                 "object-cover transition-transform duration-300",
@@ -122,14 +143,14 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
 
           <div className="min-w-0 flex-1">
             <Link
-              href={`/beats/${activeTrack.slug}`}
+              href={`/beats/${displayTrack.slug}`}
               className="block truncate text-sm font-semibold text-primary transition-colors hover:text-primary-hover"
             >
-              {activeTrack.title}
+              {displayTrack.title}
             </Link>
 
             <p className="truncate text-xs text-muted-foreground">
-              {activeTrack.producer}
+              {displayTrack.producer}
             </p>
           </div>
 
@@ -211,8 +232,8 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
         <div className="flex min-w-0 items-center gap-3">
           <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-(--radius-2)">
             <Image
-              src={activeTrack.artworkSrc}
-              alt={`${activeTrack.title} artwork`}
+              src={displayTrack.artworkSrc}
+              alt={`${displayTrack.title} artwork`}
               fill
               className="object-cover"
               sizes="48px"
@@ -221,14 +242,14 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
 
           <div className="min-w-0">
             <Link
-              href={`/beats/${activeTrack.slug}`}
+              href={`/beats/${displayTrack.slug}`}
               className="block truncate text-sm font-semibold text-primary transition-colors hover:text-primary-hover"
             >
-              {activeTrack.title}
+              {displayTrack.title}
             </Link>
 
             <p className="truncate text-xs text-muted-foreground">
-              {activeTrack.producer}
+              {displayTrack.producer}
             </p>
           </div>
         </div>

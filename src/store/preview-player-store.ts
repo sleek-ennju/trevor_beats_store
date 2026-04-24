@@ -96,7 +96,7 @@ export const usePreviewPlayerStore = create<PreviewPlayerState>()((set, get) => 
       set({ queue });
     }
 
-    if (activeTrack?.id === track.id) {
+    if (activeTrack?.slug === track.slug) {
       set({ isPlaying: !isPlaying });
       return;
     }

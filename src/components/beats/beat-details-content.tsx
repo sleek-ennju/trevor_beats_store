@@ -129,15 +129,17 @@ export function BeatDetailsContent({
         [track, relatedQueue]
     );
 
-  const isActive = activeTrack?.id === track.id;
+  const isActive = activeTrack?.slug === track.slug;
   const showPause = isActive && isPlaying;
 
   useEffect(() => {
     setSelectedBeat({
+      id: track.id,
       slug,
       title: track.title,
       producer: track.producer,
       artworkSrc: track.artworkSrc,
+      previewSrc: track.previewSrc,
     });
 
     return () => {
@@ -145,7 +147,9 @@ export function BeatDetailsContent({
     };
   }, [slug, track, setSelectedBeat, clearSelection]);
 
-  return (
+  console.log("current slug",slug);
+
+    return (
     <>
       <Container size="wide" className="py-10 pb-32">
         <div className="space-y-4 md:space-y-5">

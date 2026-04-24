@@ -7,10 +7,12 @@ export type SelectedLicense = {
 };
 
 type SelectedBeat = {
+  id: string;
   slug: string;
   title: string;
   producer: string;
   artworkSrc: string;
+  previewSrc: string;
 };
 
 type BeatPurchaseState = {
