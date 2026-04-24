@@ -19,9 +19,7 @@ type StickyPlayerShellProps = {
 };
 
 function formatTime(seconds: number): string {
-  if (!Number.isFinite(seconds) || seconds < 0) {
-    return "00:00";
-  }
+  if (!Number.isFinite(seconds) || seconds < 0) return "00:00";
 
   const mins = Math.floor(seconds / 60);
   const secs = Math.floor(seconds % 60);
@@ -43,9 +41,7 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
   const setVolume = usePreviewPlayerStore((state) => state.setVolume);
   const setCurrentTime = usePreviewPlayerStore((state) => state.setCurrentTime);
 
-  if (!activeTrack) {
-    return null;
-  }
+  if (!activeTrack) return null;
 
   const buyLabel = selectedLicense
     ? `Buy ${selectedLicense.name} – $${selectedLicense.price}`
@@ -70,75 +66,125 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
         className
       )}
     >
-      {/* Mobile progress bar */}
-      <div className="h-1 w-full bg-muted md:hidden">
-        <div
-          className="h-full bg-primary transition-[width] duration-200"
-          style={{ width: `${progressPercent}%` }}
-        />
-      </div>
+      {/* Mobile */}
+      <div className="md:hidden">
+        <div className="px-3 pt-3">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <span>{formatTime(currentTime)}</span>
+            <span>{formatTime(duration)}</span>
+          </div>
 
-      {/* Mobile layout */}
-      <div className="flex items-center gap-3 px-3 py-3 md:hidden">
-        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-(--radius-2)">
-          <Image
-            src={activeTrack.artworkSrc}
-            alt={`${activeTrack.title} artwork`}
-            fill
-            className="object-cover"
-            sizes="48px"
-          />
+          <div className="relative mt-2">
+            <input
+              type="range"
+              min={0}
+              max={duration || 0}
+              step={0.1}
+              value={duration ? currentTime : 0}
+              onChange={(event) => setCurrentTime(Number(event.target.value))}
+              className="relative z-10 h-2 w-full cursor-pointer appearance-none rounded-full bg-transparent accent-primary"
+              aria-label="Seek playback"
+            />
+
+            <div className="absolute left-0 top-1/2 h-1.5 w-full -translate-y-1/2 rounded-full bg-muted" />
+
+            <div
+              className="absolute left-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-primary"
+              style={{
+                width: `${progressPercent}%`,
+                boxShadow: "0 0 8px rgba(34,197,94,0.6)",
+                }}
+            />
+          </div>
         </div>
 
-        <div className="min-w-0 flex-1">
-          <Link
-            href={`/beats/${activeTrack.slug}`}
-            className="block truncate text-sm font-semibold text-primary transition-colors hover:text-primary-hover"
+        <div className="flex items-center gap-3 px-3 pb-3 pt-2">
+          <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-(--radius-2)">
+            <Image
+              src={activeTrack.artworkSrc}
+              alt={`${activeTrack.title} artwork`}
+              fill
+              className={cn(
+                "object-cover transition-transform duration-300",
+                isPlaying && "scale-105"
+              )}
+              sizes="48px"
+            />
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <Link
+              href={`/beats/${activeTrack.slug}`}
+              className="block truncate text-sm font-semibold text-primary transition-colors hover:text-primary-hover"
+            >
+              {activeTrack.title}
+            </Link>
+
+            <p className="truncate text-xs text-muted-foreground">
+              {activeTrack.producer}
+            </p>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              aria-label="Previous track"
+              className="inline-flex h-9 w-9 items-center justify-center text-foreground/75 transition-colors hover:text-primary"
+            >
+              <SkipBack className="h-4 w-4 fill-current" />
+            </button>
+
+            <button
+              type="button"
+              onClick={togglePlayback}
+              aria-label={isPlaying ? "Pause playback" : "Resume playback"}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-primary text-primary transition-colors hover:bg-primary/10 active:scale-95 cursor-pointer"
+            >
+              {isPlaying ? (
+                <Pause className="h-5 w-5 fill-current" />
+              ) : (
+                <Play className="h-5 w-5 fill-current" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              aria-label="Next track"
+              className="inline-flex h-9 w-9 items-center justify-center text-foreground/75 transition-colors hover:text-primary"
+            >
+              <SkipForward className="h-4 w-4 fill-current" />
+            </button>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 px-3 pb-3">
+          <button
+            type="button"
+            disabled={!selectedLicense}
+            className={cn(
+              "inline-flex h-11 flex-1 items-center justify-center rounded-xl px-4 text-sm font-semibold transition-colors",
+              selectedLicense
+                ? "bg-primary text-white hover:bg-primary-hover"
+                : "cursor-not-allowed bg-primary/40 text-white/70"
+            )}
           >
-            {activeTrack.title}
-          </Link>
+            {selectedLicense
+                ? `Buy ${selectedLicense.name} – $${selectedLicense.price}`
+                : "Select License"
+            }
+          </button>
 
-          <p className="truncate text-xs text-muted-foreground">
-            {activeTrack.producer}
-          </p>
+          <button
+            type="button"
+            aria-label="More options"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-foreground/75 transition-colors hover:bg-muted hover:text-primary"
+          >
+            <MoreVertical className="h-5 w-5" />
+          </button>
         </div>
-
-        <button
-          type="button"
-          onClick={togglePlayback}
-          aria-label={isPlaying ? "Pause playback" : "Resume playback"}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-primary text-primary transition-colors hover:bg-primary/10"
-        >
-          {isPlaying ? (
-            <Pause className="h-5 w-5 fill-current" />
-          ) : (
-            <Play className="h-5 w-5 fill-current" />
-          )}
-        </button>
-
-        <button
-          type="button"
-          disabled={!selectedLicense}
-          className={cn(
-            "inline-flex h-10 shrink-0 items-center justify-center rounded-xl px-4 text-sm font-semibold transition-colors",
-            selectedLicense
-              ? "bg-primary text-white hover:bg-primary-hover"
-              : "cursor-not-allowed bg-primary/40 text-white/70"
-          )}
-        >
-          Buy
-        </button>
-
-        <button
-          type="button"
-          aria-label="More options"
-          className="inline-flex h-10 w-8 shrink-0 items-center justify-center text-foreground/70 transition-colors hover:text-primary"
-        >
-          <MoreVertical className="h-5 w-5" />
-        </button>
       </div>
 
-      {/* Desktop layout */}
+      {/* Desktop */}
       <div className="mx-auto hidden max-w-350 items-center gap-4 px-3 py-3 md:flex md:px-5">
         <div className="flex min-w-0 items-center gap-3">
           <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-(--radius-2)">
@@ -208,15 +254,15 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
               max={duration || 0}
               step={0.1}
               value={duration ? currentTime : 0}
-              onChange={(event) => {
-                setCurrentTime(Number(event.target.value));
-              }}
-              className="h-2 w-full cursor-pointer appearance-none rounded-full bg-muted accent-primary"
+              onChange={(event) => setCurrentTime(Number(event.target.value))}
+              className="relative z-10 h-2 w-full cursor-pointer appearance-none rounded-full bg-transparent accent-primary"
               aria-label="Seek playback"
             />
 
+            <div className="absolute left-0 top-1/2 h-2 w-full -translate-y-1/2 rounded-full bg-muted" />
+
             <div
-              className="pointer-events-none absolute left-0 top-1/2 h-2 -translate-y-1/2 rounded-full bg-primary/25"
+              className="absolute left-0 top-1/2 h-2 -translate-y-1/2 rounded-full bg-primary/40"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
