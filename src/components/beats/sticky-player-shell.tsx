@@ -28,18 +28,26 @@ function formatTime(seconds: number): string {
 }
 
 export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
-  const selectedLicense = useBeatPurchaseStore((state) => state.selectedLicense);
+    const selectedLicense = useBeatPurchaseStore((state) => state.selectedLicense);
 
-  const activeTrack = usePreviewPlayerStore((state) => state.activeTrack);
-  const isPlaying = usePreviewPlayerStore((state) => state.isPlaying);
-  const currentTime = usePreviewPlayerStore((state) => state.currentTime);
-  const duration = usePreviewPlayerStore((state) => state.duration);
-  const volume = usePreviewPlayerStore((state) => state.volume);
+    const activeTrack = usePreviewPlayerStore((state) => state.activeTrack);
+    const isPlaying = usePreviewPlayerStore((state) => state.isPlaying);
+    const currentTime = usePreviewPlayerStore((state) => state.currentTime);
+    const duration = usePreviewPlayerStore((state) => state.duration);
+    const volume = usePreviewPlayerStore((state) => state.volume);
 
-  const pause = usePreviewPlayerStore((state) => state.pause);
-  const resume = usePreviewPlayerStore((state) => state.resume);
-  const setVolume = usePreviewPlayerStore((state) => state.setVolume);
-  const setCurrentTime = usePreviewPlayerStore((state) => state.setCurrentTime);
+    const pause = usePreviewPlayerStore((state) => state.pause);
+    const resume = usePreviewPlayerStore((state) => state.resume);
+    const setVolume = usePreviewPlayerStore((state) => state.setVolume);
+    const setCurrentTime = usePreviewPlayerStore((state) => state.setCurrentTime);
+
+    const playNext = usePreviewPlayerStore((state) => state.playNext);
+    const playPrevious = usePreviewPlayerStore((state) => state.playPrevious);
+    const hasNextTrack = usePreviewPlayerStore((state) => state.hasNextTrack);
+    const hasPreviousTrack = usePreviewPlayerStore((state) => state.hasPreviousTrack);
+
+    const canPlayNext = hasNextTrack();
+    const canPlayPrevious = hasPreviousTrack();
 
   if (!activeTrack) return null;
 
@@ -127,11 +135,18 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
 
           <div className="flex shrink-0 items-center gap-2">
             <button
-              type="button"
-              aria-label="Previous track"
-              className="inline-flex h-9 w-9 items-center justify-center text-foreground/75 transition-colors hover:text-primary"
-            >
-              <SkipBack className="h-4 w-4 fill-current" />
+                type="button"
+                onClick={playPrevious}
+                disabled={!canPlayPrevious && currentTime <= 3}
+                aria-label="Previous track"
+                className={cn(
+                    "inline-flex h-9 w-9 items-center justify-center transition-colors",
+                    canPlayPrevious || currentTime > 3
+                    ? "text-foreground/75 hover:text-primary"
+                    : "cursor-not-allowed text-muted-foreground/40"
+                )}
+                >
+                <SkipBack className="h-4 w-4 fill-current" />
             </button>
 
             <button
@@ -148,11 +163,18 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
             </button>
 
             <button
-              type="button"
-              aria-label="Next track"
-              className="inline-flex h-9 w-9 items-center justify-center text-foreground/75 transition-colors hover:text-primary"
-            >
-              <SkipForward className="h-4 w-4 fill-current" />
+                type="button"
+                onClick={playNext}
+                disabled={!canPlayNext}
+                aria-label="Next track"
+                className={cn(
+                    "inline-flex h-9 w-9 items-center justify-center transition-colors",
+                    canPlayNext
+                    ? "text-foreground/75 hover:text-primary"
+                    : "cursor-not-allowed text-muted-foreground/40"
+                )}
+                >
+                    <SkipForward className="h-4 w-4 fill-current" />
             </button>
           </div>
         </div>
@@ -213,12 +235,19 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
 
         <div className="flex items-center gap-3">
           <button
-            type="button"
-            aria-label="Previous track"
-            className="text-foreground/70 transition-colors hover:text-primary"
-          >
-            <SkipBack className="h-4 w-4 fill-current" />
-          </button>
+                type="button"
+                onClick={playPrevious}
+                disabled={!canPlayPrevious && currentTime <= 3}
+                aria-label="Previous track"
+                className={cn(
+                    "transition-colors",
+                    canPlayPrevious || currentTime > 3
+                    ? "text-foreground/70 hover:text-primary"
+                    : "cursor-not-allowed text-muted-foreground/40"
+                )}
+                >
+                <SkipBack className="h-4 w-4 fill-current" />
+            </button>
 
           <button
             type="button"
@@ -234,12 +263,19 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
           </button>
 
           <button
-            type="button"
-            aria-label="Next track"
-            className="text-foreground/70 transition-colors hover:text-primary"
-          >
-            <SkipForward className="h-4 w-4 fill-current" />
-          </button>
+                type="button"
+                onClick={playNext}
+                disabled={!canPlayNext}
+                aria-label="Next track"
+                className={cn(
+                    "transition-colors",
+                    canPlayNext
+                    ? "text-foreground/70 hover:text-primary"
+                    : "cursor-not-allowed text-muted-foreground/40"
+                )}
+                >
+                    <SkipForward className="h-4 w-4 fill-current" />
+            </button>
         </div>
 
         <div className="hidden min-w-0 flex-1 items-center gap-3 lg:flex">

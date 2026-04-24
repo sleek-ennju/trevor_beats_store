@@ -12,6 +12,7 @@ import {
 
 type BeatCardProps = {
   id: string;
+  slug?: string;
   title: string;
   bpm: number;
   keyLabel: string;
@@ -19,24 +20,23 @@ type BeatCardProps = {
   imageSrc: string;
   href?: string;
   previewSrc: string;
-  className?: string;
-  slug?: string;
   producer?: string;
+  className?: string;
 };
 
 export function BeatCard({
-   id,
-    slug,
-    title,
-    bpm,
-    keyLabel,
-    price,
-    imageSrc,
-    href = "/beats",
-    previewSrc,
-    producer = "Trevor Beats",
-    className,
-  }: BeatCardProps) {
+  id,
+  slug,
+  title,
+  bpm,
+  keyLabel,
+  price,
+  imageSrc,
+  href = "/beats",
+  previewSrc,
+  producer = "Trevor Beats",
+  className,
+}: BeatCardProps) {
   const activeTrack = usePreviewPlayerStore((state) => state.activeTrack);
   const isPlaying = usePreviewPlayerStore((state) => state.isPlaying);
   const toggleTrack = usePreviewPlayerStore((state) => state.toggleTrack);
@@ -60,7 +60,7 @@ export function BeatCard({
   return (
     <article
       className={cn(
-        "group overflow-hidden rounded-(--radius-4) border border-primary/20 bg-card/80",
+        "group/card overflow-hidden rounded-(--radius-4) border border-primary/20 bg-card/80",
         "transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-(--shadow-glow-sm)",
         className
       )}
@@ -76,12 +76,13 @@ export function BeatCard({
               src={imageSrc}
               alt={`${title} cover art`}
               fill
-              className="object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+              className="object-cover transition-transform duration-500 group-hover/card:scale-[1.05]"
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
             />
 
             <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/10 to-transparent" />
-            <div className="absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/20" />
+
+            <div className="absolute inset-0 bg-black/0 transition-colors duration-300 group-hover/card:bg-black/20" />
           </div>
         </Link>
 
@@ -94,8 +95,8 @@ export function BeatCard({
             "border border-white/15 bg-black/45 text-white backdrop-blur-md",
             "transition-all duration-300 hover:scale-[1.04] hover:bg-primary hover:text-white",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent",
-            "opacity-100 md:opacity-0 md:group-hover:opacity-100",
-            isActive && "bg-primary text-white opacity-100"
+            "opacity-100 md:opacity-0 md:group-hover/card:opacity-100",
+            isActive && "bg-primary text-white opacity-100 md:opacity-100"
           )}
         >
           {showPause ? (
@@ -114,7 +115,7 @@ export function BeatCard({
               className="focus-visible:outline-none"
               aria-label={`Open beat details for ${title}`}
             >
-              <h3 className="truncate font-heading text-sm font-semibold text-foreground md:text-base">
+              <h3 className="truncate font-heading text-sm font-semibold text-foreground transition-colors group-hover/card:text-primary md:text-base">
                 {title}
               </h3>
             </Link>
@@ -141,7 +142,6 @@ export function BeatCard({
               "border-primary/50 bg-transparent text-primary",
               "hover:bg-primary/15 hover:text-primary"
             )}
-            aria-label={`Get license for ${title}`}
           >
             Get License
           </Button>

@@ -9,7 +9,6 @@ import {
 import { CommentsCard } from "@/components/beats/comments-card";
 import { BeatInfoCard } from "@/components/beats/beat-info-card";
 import { RelatedBeatsSection } from "@/components/beats/related-beats-section";
-import { StickyPlayerShell } from "@/components/beats/sticky-player-shell";
 import { Container } from "@/components/ui/container";
 import type { Comment } from "@/types/comment";
 import { useBeatPurchaseStore } from "@/store/beat-purchase-store";
@@ -112,6 +111,24 @@ export function BeatDetailsContent({
     [slug]
   );
 
+  const relatedQueue = useMemo<PreviewTrack[]>(
+    () =>
+        relatedBeats.map((beat) => ({
+        id: beat.id,
+        slug: beat.href.replace("/beats/", ""),
+        title: beat.title,
+        producer: "Trevor Beats",
+        artworkSrc: beat.imageSrc,
+        previewSrc: beat.previewSrc,
+        })),
+    []
+    );
+
+    const detailsQueue = useMemo<PreviewTrack[]>(
+        () => [track, ...relatedQueue],
+        [track, relatedQueue]
+    );
+
   const isActive = activeTrack?.id === track.id;
   const showPause = isActive && isPlaying;
 
@@ -139,7 +156,7 @@ export function BeatDetailsContent({
             playCount={100}
             likeCount={10}
             isPlaying={showPause}
-            onPlay={() => toggleTrack(track)}
+            onPlay={() => toggleTrack(track, detailsQueue)}
             onLike={() => {}}
             onAddToPlaylist={() => {}}
             onShare={() => {}}
@@ -178,8 +195,7 @@ export function BeatDetailsContent({
           </div>
         </div>
       </Container>
-
-      <StickyPlayerShell />
+      
     </>
   );
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Navbar } from "@/components/layouts/navbar/navbar";
 import { AudioPreviewProvider } from "@/components/audio/audio-preview-provider";
 import { Footer } from "@/components/layouts/footer/footer";
+import { StickyPlayerShell } from "@/components/beats/sticky-player-shell";
 
 
 export const metadata: Metadata = {
@@ -20,6 +21,7 @@ export default function MarketingLayout({
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
+        <StickyPlayerShell />
       </div>
     </AudioPreviewProvider>
   );
