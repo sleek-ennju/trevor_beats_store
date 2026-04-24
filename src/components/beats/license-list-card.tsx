@@ -46,7 +46,7 @@ export function LicenseListCard({
               className={cn(
                 "flex items-start justify-between gap-4 rounded-(--radius-3) border px-4 py-4 transition-all duration-200",
                 isSelected
-                  ? "border-primary bg-primary/5 shadow-[0_0_0_1px_rgba(34,197,94,0.18)]"
+                  ? "border-primary bg-primary/5 shadow-[0_0_0_1px_rgba(34,197,94,0.25),0_0_20px_rgba(34,197,94,0.15)] scale-[1.01]"
                   : "border-transparent"
               )}
             >
@@ -71,8 +71,8 @@ export function LicenseListCard({
                 className={cn(
                   "mt-2 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white transition-colors",
                   isSelected
-                    ? "bg-primary-hover"
-                    : "bg-primary hover:bg-primary-hover"
+                    ? "bg-primary shadow-[0_0_12px_rgba(34,197,94,0.5)]"
+                    : "bg-primary hover:bg-primary-hover active:scale-95"
                 )}
               >
                 {isSelected ? (
