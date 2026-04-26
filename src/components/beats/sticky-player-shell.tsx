@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 import {
   MoreVertical,
   Pause,
@@ -16,6 +17,8 @@ import { usePreviewPlayerStore } from "@/store/preview-player-store";
 import { useRouter, usePathname } from "next/navigation";
 import { useCartStore } from "@/store/cart-store";
 import { useCartToastStore } from "@/store/cart-toast-store";
+import { MobilePlayerOptionsSheet } from "@/components/beats/mobile-player-options-sheet";
+
 
 type StickyPlayerShellProps = {
   className?: string;
@@ -41,7 +44,10 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
     const addToCart = useCartStore((s) => s.addToCart);
 
     const isCartPage = pathname === "/cart";
+    const [optionsOpen, setOptionsOpen] = useState(false);
     const showToast = useCartToastStore((state) => state.showToast);
+
+
 
     const activeTrack = usePreviewPlayerStore((state) => state.activeTrack);
     const isPlaying = usePreviewPlayerStore((state) => state.isPlaying);
@@ -120,7 +126,7 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
       if (!displayTrack) return;
 
       if (isCartPage && cartHasItems) {
-        console.log("Proceed to checkout");
+        router.push("/cart?checkout=true");
         return;
       }
 
@@ -149,6 +155,59 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
       showToast(`${displayTrack.title} added to cart`);
 
       router.push("/cart");
+    };
+
+    const getBeatUrl = () => {
+      if (!displayTrack) return "";
+
+      if (typeof window === "undefined") {
+        return `/beats/${displayTrack.slug}`;
+      }
+
+      return `${window.location.origin}/beats/${displayTrack.slug}`;
+    };
+
+    const handleCopyLink = async () => {
+      const url = getBeatUrl();
+
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Beat link copied");
+      } catch {
+        showToast("Could not copy link");
+      }
+
+      setOptionsOpen(false);
+    };
+
+    const handleShareBeat = async () => {
+      if (!displayTrack) return;
+
+      const url = getBeatUrl();
+
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: displayTrack.title,
+            text: `Listen to ${displayTrack.title} by ${displayTrack.producer}`,
+            url,
+          });
+        } else {
+          await navigator.clipboard.writeText(url);
+          showToast("Beat link copied");
+        }
+      } catch {
+        // user may cancel native share; no need to show error
+      }
+
+      setOptionsOpen(false);
+    };
+
+    const handleSelectLicense = () => {
+      if (!displayTrack) return;
+
+      setOptionsOpen(false);
+      router.push(`/beats/${displayTrack.slug}#pricing`);
     };
     
 
@@ -282,6 +341,7 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
 
           <button
             type="button"
+            onClick={() => setOptionsOpen(true)}
             aria-label="More options"
             className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-foreground/75 transition-colors hover:bg-muted hover:text-primary"
           >
@@ -431,6 +491,16 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
           </button>
         </div>
       </div>
+
+      <MobilePlayerOptionsSheet
+        open={optionsOpen}
+        track={displayTrack}
+        hasSelectedLicense={Boolean(selectedLicense)}
+        onClose={() => setOptionsOpen(false)}
+        onCopyLink={handleCopyLink}
+        onShare={handleShareBeat}
+        onSelectLicense={handleSelectLicense}
+      />
     </div>
   );
 }

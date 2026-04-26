@@ -167,7 +167,7 @@ export function BeatDetailsContent({
           />
 
           <div className="grid gap-4 lg:grid-cols-[1.6fr_0.8fr] lg:items-start">
-            <div className="space-y-4">
+            <div id="pricing" className="space-y-4">
               <LicenseListCard
                 licenses={licenses}
                 selectedLicenseId={selectedLicense?.id ?? null}

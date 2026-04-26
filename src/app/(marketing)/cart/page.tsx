@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useSearchParams, useRouter } from "next/navigation";
 import { ChevronDown, Share2, Trash2, CreditCard, Coins, } from "lucide-react";
 import { cn } from "@/lib/utils/utils";
 import { useCartStore } from "@/store/cart-store";
@@ -23,9 +24,11 @@ function formatNGN(value: number) {
 export default function CartPage() {
     const items = useCartStore((state) => state.items);
     const removeFromCart = useCartStore((state) => state.removeFromCart);
+    const searchParams = useSearchParams();
+    const checkoutStarted = searchParams.get("checkout") === "true";
+    const router = useRouter();
 
     const [openBilling, setOpenBilling] = useState(false);
-    const [checkoutStarted, setCheckoutStarted] = useState(false);
     const [itemToRemove, setItemToRemove] = useState<null | {
         id: string;
         licenseId: string;
@@ -285,7 +288,9 @@ export default function CartPage() {
 
                   <button
                     type="button"
-                    onClick={() => setCheckoutStarted(true)}
+                    onClick={() => {
+                      router.replace("/cart?checkout=true", { scroll: false });
+                    }}
                     className="w-full rounded-xl bg-primary py-4 font-semibold text-white transition-colors hover:bg-primary-hover"
                   >
                     Proceed to Checkout
@@ -333,7 +338,7 @@ export default function CartPage() {
                       setItemToRemove(null);
 
                       if (items.length <= 1) {
-                        setCheckoutStarted(false);
+                        router.replace("/cart", { scroll: false });
                       }
                     }}
                     className="w-full rounded-xl bg-red-600 px-6 py-4 font-semibold text-white transition-colors hover:bg-red-700 sm:max-w-xs"
