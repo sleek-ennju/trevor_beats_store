@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronDown, Share2, Trash2 } from "lucide-react";
+import { ChevronDown, Share2, Trash2, CreditCard, Coins, } from "lucide-react";
 import { cn } from "@/lib/utils/utils";
 import { useCartStore } from "@/store/cart-store";
 
@@ -25,6 +25,7 @@ export default function CartPage() {
     const removeFromCart = useCartStore((state) => state.removeFromCart);
 
     const [openBilling, setOpenBilling] = useState(false);
+    const [checkoutStarted, setCheckoutStarted] = useState(false);
     const [itemToRemove, setItemToRemove] = useState<null | {
         id: string;
         licenseId: string;
@@ -182,14 +183,17 @@ export default function CartPage() {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-muted-foreground">Items Total</p>
+                </div>
+
+                <div className="text-right">
+                  <p className="font-semibold text-foreground">
+                    {formatUSD(total)}
+                  </p>
+
                   <p className="mt-3 text-sm text-muted-foreground">
                     {formatNGN(localTotal)}
                   </p>
                 </div>
-
-                <p className="font-semibold text-foreground">
-                  {formatUSD(total)}
-                </p>
               </div>
 
               <div className="flex items-start justify-between gap-4">
@@ -198,7 +202,9 @@ export default function CartPage() {
                     Subtotal({items.length} {items.length === 1 ? "item" : "items"})
                   </p>
 
-                  <p className="mt-5 text-muted-foreground">Local equivalent</p>
+                  <p className="mt-5 text-muted-foreground">
+                    Local equivalent
+                  </p>
                 </div>
 
                 <div className="text-right">
@@ -212,35 +218,91 @@ export default function CartPage() {
                 </div>
               </div>
 
-              <p className="text-center text-muted-foreground">
-                Continue to{" "}
-                <Link href="/login" className="font-medium text-primary">
-                  sign in
-                </Link>{" "}
-                or{" "}
-                <Link href="/signup" className="font-medium text-primary">
-                  sign up
-                </Link>
-              </p>
+              {checkoutStarted ? (
+                <>
+                  <p className="text-center text-sm text-muted-foreground">
+                    You are checking out as{" "}
+                    <span className="text-foreground">@johndoe</span>, not you?{" "}
+                    <button type="button" className="font-medium text-primary">
+                      Logout
+                    </button>
+                  </p>
 
-              <button
-                type="button"
-                className="w-full rounded-xl bg-primary py-4 font-semibold text-white transition-colors hover:bg-primary-hover"
-              >
-                Proceed to Checkout
-              </button>
+                  <div className="space-y-4">
+                    <button
+                      type="button"
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary px-4 py-4 font-semibold text-primary transition-colors hover:bg-primary/10"
+                    >
+                      <CreditCard className="h-5 w-5" />
+                      Credit/Debit Card
+                    </button>
 
-              <p className="text-center text-sm leading-6 text-muted-foreground">
-                By clicking the “Proceed to Checkout” button, you are agreeing to
-                our{" "}
-                <Link href="/terms" className="font-medium text-primary">
-                  terms of services
-                </Link>{" "}
-                and{" "}
-                <Link href="/privacy" className="font-medium text-primary">
-                  privacy policy.
-                </Link>
-              </p>
+                    <button
+                      type="button"
+                      className="group flex w-full items-center justify-center rounded-xl bg-[#ffc439] px-4 py-4 shadow-inner shadow-black/5 transition-all duration-300 hover:shadow-[0_0_22px_rgba(255,196,57,0.35)] active:scale-[0.98]"
+                    >
+                      <Image
+                        src="/essentials/paypal-logo.svg"
+                        alt="PayPal"
+                        width={92}
+                        height={26}
+                        className="transition-transform duration-300 group-hover:scale-[1.04]"
+                      />
+                    </button>
+
+                    <button
+                      type="button"
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-4 font-semibold text-white transition-colors hover:bg-primary-hover"
+                    >
+                      <Coins className="h-5 w-5" />
+                      Pay with Crypto
+                    </button>
+                  </div>
+
+                  <p className="text-center text-sm leading-6 text-muted-foreground">
+                    By placing your order, you agree to our{" "}
+                    <Link href="/terms" className="font-medium text-primary">
+                      terms of services
+                    </Link>{" "}
+                    and{" "}
+                    <Link href="/privacy" className="font-medium text-primary">
+                      privacy policy.
+                    </Link>
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-center text-muted-foreground">
+                    Continue to{" "}
+                    <Link href="/login" className="font-medium text-primary">
+                      sign in
+                    </Link>{" "}
+                    or{" "}
+                    <Link href="/signup" className="font-medium text-primary">
+                      sign up
+                    </Link>
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={() => setCheckoutStarted(true)}
+                    className="w-full rounded-xl bg-primary py-4 font-semibold text-white transition-colors hover:bg-primary-hover"
+                  >
+                    Proceed to Checkout
+                  </button>
+
+                  <p className="text-center text-sm leading-6 text-muted-foreground">
+                    By clicking the “Proceed to Checkout” button, you are agreeing to our{" "}
+                    <Link href="/terms" className="font-medium text-primary">
+                      terms of services
+                    </Link>{" "}
+                    and{" "}
+                    <Link href="/privacy" className="font-medium text-primary">
+                      privacy policy.
+                    </Link>
+                  </p>
+                </>
+              )}
             </div>
           </aside>
         </div>
@@ -267,12 +329,16 @@ export default function CartPage() {
                 <button
                     type="button"
                     onClick={() => {
-                    removeFromCart(itemToRemove.id, itemToRemove.licenseId);
-                    setItemToRemove(null);
+                      removeFromCart(itemToRemove.id, itemToRemove.licenseId);
+                      setItemToRemove(null);
+
+                      if (items.length <= 1) {
+                        setCheckoutStarted(false);
+                      }
                     }}
                     className="w-full rounded-xl bg-red-600 px-6 py-4 font-semibold text-white transition-colors hover:bg-red-700 sm:max-w-xs"
                 >
-                    Remove item
+                  Remove item
                 </button>
             </div>
           </div>
