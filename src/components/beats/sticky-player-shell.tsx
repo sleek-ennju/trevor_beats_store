@@ -13,6 +13,9 @@ import {
 import { cn } from "@/lib/utils/utils";
 import { useBeatPurchaseStore } from "@/store/beat-purchase-store";
 import { usePreviewPlayerStore } from "@/store/preview-player-store";
+import { useRouter, usePathname } from "next/navigation";
+import { useCartStore } from "@/store/cart-store";
+import { useCartToastStore } from "@/store/cart-toast-store";
 
 type StickyPlayerShellProps = {
   className?: string;
@@ -30,6 +33,15 @@ function formatTime(seconds: number): string {
 export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
     const selectedBeat = useBeatPurchaseStore((state) => state.selectedBeat);
     const selectedLicense = useBeatPurchaseStore((state) => state.selectedLicense);
+
+    const router = useRouter();
+    const pathname = usePathname();
+
+    const cartItems = useCartStore((s) => s.items);
+    const addToCart = useCartStore((s) => s.addToCart);
+
+    const isCartPage = pathname === "/cart";
+    const showToast = useCartToastStore((state) => state.showToast);
 
     const activeTrack = usePreviewPlayerStore((state) => state.activeTrack);
     const isPlaying = usePreviewPlayerStore((state) => state.isPlaying);
@@ -50,20 +62,13 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
 
     const canPlayNext = hasNextTrack();
     const canPlayPrevious = hasPreviousTrack();
-
     const displayTrack = activeTrack ?? selectedBeat;
 
     if (!displayTrack || (!activeTrack && !selectedLicense)) {
       return null;
     }
-    
 
-    const buyLabel = selectedLicense
-      ? `Buy ${selectedLicense.name} – $${selectedLicense.price}`
-      : "Select License";
-
-    const progressPercent =
-      duration > 0 ? Math.min((currentTime / duration) * 100, 100) : 0;
+    const progressPercent = duration > 0 ? Math.min((currentTime / duration) * 100, 100) : 0;
 
     const togglePlayback = () => {
       if (activeTrack) {
@@ -87,6 +92,65 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
         });
       }
     };
+    
+    const cartItemExists =
+      displayTrack &&
+      selectedLicense &&
+      cartItems.some(
+        (item) =>
+          item.slug === displayTrack.slug &&
+          item.licenseId === selectedLicense.id
+    );
+
+    const cartHasItems = cartItems.length > 0;
+
+    const ctaLabel = (() => {
+      if (isCartPage && cartHasItems) return "Proceed to Checkout";
+
+      if (cartItemExists) return "View Cart";
+
+      if (selectedLicense) {
+        return `Add ${selectedLicense.name} – $${selectedLicense.price}`;
+      }
+
+      return "Select License";
+    })();
+
+    const handleCtaClick = () => {
+      if (!displayTrack) return;
+
+      if (isCartPage && cartHasItems) {
+        console.log("Proceed to checkout");
+        return;
+      }
+
+      if (cartItemExists) {
+        router.push("/cart");
+        return;
+      }
+
+      if (!selectedLicense) {
+        router.push(`/beats/${displayTrack.slug}`);
+        return;
+      }
+
+      addToCart({
+        id: displayTrack.id,
+        slug: displayTrack.slug,
+        title: displayTrack.title,
+        producer: displayTrack.producer,
+        artworkSrc: displayTrack.artworkSrc,
+        previewSrc: displayTrack.previewSrc,
+        licenseId: selectedLicense.id,
+        licenseName: selectedLicense.name,
+        price: selectedLicense.price,
+      });
+      
+      showToast(`${displayTrack.title} added to cart`);
+
+      router.push("/cart");
+    };
+    
 
   return (
     <div
@@ -203,18 +267,17 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
         <div className="flex items-center gap-3 px-3 pb-3">
           <button
             type="button"
-            disabled={!selectedLicense}
+            onClick={handleCtaClick}
             className={cn(
-              "inline-flex h-11 flex-1 items-center justify-center rounded-xl px-4 text-sm font-semibold transition-colors",
-              selectedLicense
+              "inline-flex h-11 flex-1 items-center justify-center rounded-xl px-4 text-sm font-semibold transition-all duration-200",
+              isCartPage
                 ? "bg-primary text-white hover:bg-primary-hover"
-                : "cursor-not-allowed bg-primary/40 text-white/70"
+                : selectedLicense
+                ? "bg-primary text-white hover:bg-primary-hover active:scale-95"
+                : "bg-primary/40 text-white/70"
             )}
           >
-            {selectedLicense
-                ? `Buy ${selectedLicense.name} – $${selectedLicense.price}`
-                : "Select License"
-            }
+            {ctaLabel}
           </button>
 
           <button
@@ -331,15 +394,17 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
 
         <button
           type="button"
-          disabled={!selectedLicense}
+          onClick={handleCtaClick}
           className={cn(
-            "ml-auto inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold transition-colors",
-            selectedLicense
+            "inline-flex h-11 flex-1 items-center justify-center rounded-xl px-4 text-sm font-semibold transition-all duration-200",
+            isCartPage
               ? "bg-primary text-white hover:bg-primary-hover"
-              : "cursor-not-allowed bg-primary/40 text-white/70"
+              : selectedLicense
+              ? "bg-primary text-white hover:bg-primary-hover active:scale-95"
+              : "bg-primary/40 text-white/70"
           )}
         >
-          {buyLabel}
+          {ctaLabel}
         </button>
 
         <div className="hidden items-center gap-3 md:flex">
