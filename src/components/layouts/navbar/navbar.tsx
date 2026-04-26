@@ -39,7 +39,6 @@ export function Navbar() {
                   <span className="absolute top-1/2 h-0.5 w-4 -translate-y-1/2 bg-foreground transition-all duration-300 group-hover:w-full" />
                   <span className="absolute bottom-0 h-0.5 w-full bg-foreground transition-all duration-300 group-hover:w-5" />
                 </div>
-                {/* <Menu className="h-7 w-7" /> */}
               </button>
 
               <BrandLockup />
@@ -55,7 +54,7 @@ export function Navbar() {
             </div>
 
             <div className="flex items-center gap-3 sm:gap-4">
-              <CartButton count={1} />
+              <CartButton />
 
               <Button className="h-12 min-w-[6.9rem] px-6">Login</Button>
 
