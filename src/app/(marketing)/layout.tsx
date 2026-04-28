@@ -6,6 +6,7 @@ import { StickyPlayerShell } from "@/components/beats/sticky-player-shell";
 import { CartToast } from "@/components/cart/cart-toast";
 
 
+
 export const metadata: Metadata = {
   title: "Trevor Beats",
   description: "Premium beats for artists ready to stand out.",

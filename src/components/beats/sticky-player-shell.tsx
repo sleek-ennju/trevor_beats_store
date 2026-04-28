@@ -1,8 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import {
   MoreVertical,
   Pause,
@@ -11,14 +12,15 @@ import {
   SkipForward,
   Volume2,
 } from "lucide-react";
+import { motion } from "framer-motion";
+
 import { cn } from "@/lib/utils/utils";
 import { useBeatPurchaseStore } from "@/store/beat-purchase-store";
 import { usePreviewPlayerStore } from "@/store/preview-player-store";
-import { useRouter, usePathname } from "next/navigation";
 import { useCartStore } from "@/store/cart-store";
 import { useCartToastStore } from "@/store/cart-toast-store";
+import { useSoulTransferStore } from "@/store/soul-transfer-store";
 import { MobilePlayerOptionsSheet } from "@/components/beats/mobile-player-options-sheet";
-
 
 type StickyPlayerShellProps = {
   className?: string;
@@ -34,192 +36,231 @@ function formatTime(seconds: number): string {
 }
 
 export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
-    const selectedBeat = useBeatPurchaseStore((state) => state.selectedBeat);
-    const selectedLicense = useBeatPurchaseStore((state) => state.selectedLicense);
+  const router = useRouter();
+  const pathname = usePathname();
 
-    const router = useRouter();
-    const pathname = usePathname();
+  const [optionsOpen, setOptionsOpen] = useState(false);
 
-    const cartItems = useCartStore((s) => s.items);
-    const addToCart = useCartStore((s) => s.addToCart);
+  const selectedBeat = useBeatPurchaseStore((state) => state.selectedBeat);
+  const selectedLicense = useBeatPurchaseStore(
+    (state) => state.selectedLicense
+  );
 
-    const isCartPage = pathname === "/cart";
-    const [optionsOpen, setOptionsOpen] = useState(false);
-    const showToast = useCartToastStore((state) => state.showToast);
+  const activeTrack = usePreviewPlayerStore((state) => state.activeTrack);
+  const isPlaying = usePreviewPlayerStore((state) => state.isPlaying);
+  const currentTime = usePreviewPlayerStore((state) => state.currentTime);
+  const duration = usePreviewPlayerStore((state) => state.duration);
+  const volume = usePreviewPlayerStore((state) => state.volume);
 
+  const pause = usePreviewPlayerStore((state) => state.pause);
+  const resume = usePreviewPlayerStore((state) => state.resume);
+  const playTrack = usePreviewPlayerStore((state) => state.playTrack);
+  const setVolume = usePreviewPlayerStore((state) => state.setVolume);
+  const setCurrentTime = usePreviewPlayerStore(
+    (state) => state.setCurrentTime
+  );
+  const playNext = usePreviewPlayerStore((state) => state.playNext);
+  const playPrevious = usePreviewPlayerStore((state) => state.playPrevious);
+  const hasNextTrack = usePreviewPlayerStore((state) => state.hasNextTrack);
+  const hasPreviousTrack = usePreviewPlayerStore(
+    (state) => state.hasPreviousTrack
+  );
 
+  const cartItems = useCartStore((state) => state.items);
+  const addToCart = useCartStore((state) => state.addToCart);
+  const showToast = useCartToastStore((state) => state.showToast);
 
-    const activeTrack = usePreviewPlayerStore((state) => state.activeTrack);
-    const isPlaying = usePreviewPlayerStore((state) => state.isPlaying);
-    const currentTime = usePreviewPlayerStore((state) => state.currentTime);
-    const duration = usePreviewPlayerStore((state) => state.duration);
-    const volume = usePreviewPlayerStore((state) => state.volume);
+  const soulTriggerKey = useSoulTransferStore((state) => state.triggerKey);
 
-    const pause = usePreviewPlayerStore((state) => state.pause);
-    const resume = usePreviewPlayerStore((state) => state.resume);
-    const playTrack = usePreviewPlayerStore((state) => state.playTrack);
-    const setVolume = usePreviewPlayerStore((state) => state.setVolume);
-    const setCurrentTime = usePreviewPlayerStore((state) => state.setCurrentTime);
+  const displayTrack = activeTrack ?? selectedBeat;
 
-    const playNext = usePreviewPlayerStore((state) => state.playNext);
-    const playPrevious = usePreviewPlayerStore((state) => state.playPrevious);
-    const hasNextTrack = usePreviewPlayerStore((state) => state.hasNextTrack);
-    const hasPreviousTrack = usePreviewPlayerStore((state) => state.hasPreviousTrack);
+  if (!displayTrack || (!activeTrack && !selectedLicense)) {
+    return null;
+  }
 
-    const canPlayNext = hasNextTrack();
-    const canPlayPrevious = hasPreviousTrack();
-    const displayTrack = activeTrack ?? selectedBeat;
+  const isCartPage = pathname === "/cart";
+  const cartHasItems = cartItems.length > 0;
 
-    if (!displayTrack || (!activeTrack && !selectedLicense)) {
-      return null;
-    }
-
-    const progressPercent = duration > 0 ? Math.min((currentTime / duration) * 100, 100) : 0;
-
-    const togglePlayback = () => {
-      if (activeTrack) {
-        if (isPlaying) {
-          pause();
-          return;
-        }
-
-        resume();
-        return;
-      }
-
-      if (selectedBeat) {
-        playTrack({
-          id: selectedBeat.id,
-          slug: selectedBeat.slug,
-          title: selectedBeat.title,
-          producer: selectedBeat.producer,
-          artworkSrc: selectedBeat.artworkSrc,
-          previewSrc: selectedBeat.previewSrc,
-        });
-      }
-    };
-    
-    const cartItemExists =
-      displayTrack &&
-      selectedLicense &&
-      cartItems.some(
-        (item) =>
-          item.slug === displayTrack.slug &&
-          item.licenseId === selectedLicense.id
+  const cartItemExists =
+    displayTrack &&
+    selectedLicense &&
+    cartItems.some(
+      (item) =>
+        item.slug === displayTrack.slug &&
+        item.licenseId === selectedLicense.id
     );
 
-    const cartHasItems = cartItems.length > 0;
+  const buyLabel = (() => {
+    if (isCartPage && cartHasItems) return "Proceed to Checkout";
 
-    const ctaLabel = (() => {
-      if (isCartPage && cartHasItems) return "Proceed to Checkout";
+    if (cartItemExists) return "View Cart";
 
-      if (cartItemExists) return "View Cart";
+    if (selectedLicense) {
+      return `Add ${selectedLicense.name} – $${selectedLicense.price}`;
+    }
 
-      if (selectedLicense) {
-        return `Add ${selectedLicense.name} – $${selectedLicense.price}`;
-      }
+    return "Select License";
+  })();
 
-      return "Select License";
-    })();
+  const progressPercent =
+    duration > 0 ? Math.min((currentTime / duration) * 100, 100) : 0;
 
-    const handleCtaClick = () => {
-      if (!displayTrack) return;
+  const canPlayNext = hasNextTrack();
+  const canPlayPrevious = hasPreviousTrack();
 
-      if (isCartPage && cartHasItems) {
-        router.push("/cart?checkout=true");
+  const togglePlayback = () => {
+    if (activeTrack) {
+      if (isPlaying) {
+        pause();
         return;
       }
 
-      if (cartItemExists) {
-        router.push("/cart");
-        return;
-      }
+      resume();
+      return;
+    }
 
-      if (!selectedLicense) {
-        router.push(`/beats/${displayTrack.slug}`);
-        return;
-      }
-
-      addToCart({
-        id: displayTrack.id,
-        slug: displayTrack.slug,
-        title: displayTrack.title,
-        producer: displayTrack.producer,
-        artworkSrc: displayTrack.artworkSrc,
-        previewSrc: displayTrack.previewSrc,
-        licenseId: selectedLicense.id,
-        licenseName: selectedLicense.name,
-        price: selectedLicense.price,
+    if (selectedBeat) {
+      playTrack({
+        id: selectedBeat.id,
+        slug: selectedBeat.slug,
+        title: selectedBeat.title,
+        producer: selectedBeat.producer,
+        artworkSrc: selectedBeat.artworkSrc,
+        previewSrc: selectedBeat.previewSrc,
       });
-      
-      showToast(`${displayTrack.title} added to cart`);
+    }
+  };
 
+  const handleCtaClick = () => {
+    if (!displayTrack) return;
+
+    if (isCartPage && cartHasItems) {
+      router.push("/cart?checkout=true");
+      return;
+    }
+
+    if (cartItemExists) {
       router.push("/cart");
-    };
+      return;
+    }
 
-    const getBeatUrl = () => {
-      if (!displayTrack) return "";
+    if (!selectedLicense) {
+      router.push(`/beats/${displayTrack.slug}`);
+      return;
+    }
 
-      if (typeof window === "undefined") {
-        return `/beats/${displayTrack.slug}`;
-      }
+    addToCart({
+      id: displayTrack.id,
+      slug: displayTrack.slug,
+      title: displayTrack.title,
+      producer: displayTrack.producer,
+      artworkSrc: displayTrack.artworkSrc,
+      previewSrc: displayTrack.previewSrc,
+      licenseId: selectedLicense.id,
+      licenseName: selectedLicense.name,
+      price: selectedLicense.price,
+    });
 
-      return `${window.location.origin}/beats/${displayTrack.slug}`;
-    };
+    showToast(`${displayTrack.title} added to cart`);
+    router.push("/cart");
+  };
 
-    const handleCopyLink = async () => {
-      const url = getBeatUrl();
+  const getBeatUrl = () => {
+    if (typeof window === "undefined") {
+      return `/beats/${displayTrack.slug}`;
+    }
 
-      try {
-        await navigator.clipboard.writeText(url);
+    return `${window.location.origin}/beats/${displayTrack.slug}`;
+  };
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(getBeatUrl());
+      showToast("Beat link copied");
+    } catch {
+      showToast("Could not copy link");
+    }
+
+    setOptionsOpen(false);
+  };
+
+  const handleShareBeat = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: displayTrack.title,
+          text: `Listen to ${displayTrack.title} by ${displayTrack.producer}`,
+          url: getBeatUrl(),
+        });
+      } else {
+        await navigator.clipboard.writeText(getBeatUrl());
         showToast("Beat link copied");
-      } catch {
-        showToast("Could not copy link");
       }
+    } catch {
+      // User may cancel native share.
+    }
 
-      setOptionsOpen(false);
-    };
+    setOptionsOpen(false);
+  };
 
-    const handleShareBeat = async () => {
-      if (!displayTrack) return;
-
-      const url = getBeatUrl();
-
-      try {
-        if (navigator.share) {
-          await navigator.share({
-            title: displayTrack.title,
-            text: `Listen to ${displayTrack.title} by ${displayTrack.producer}`,
-            url,
-          });
-        } else {
-          await navigator.clipboard.writeText(url);
-          showToast("Beat link copied");
-        }
-      } catch {
-        // user may cancel native share; no need to show error
-      }
-
-      setOptionsOpen(false);
-    };
-
-    const handleSelectLicense = () => {
-      if (!displayTrack) return;
-
-      setOptionsOpen(false);
-      router.push(`/beats/${displayTrack.slug}#pricing`);
-    };
-    
+  const handleSelectLicense = () => {
+    setOptionsOpen(false);
+    router.push(`/beats/${displayTrack.slug}#pricing`);
+  };
 
   return (
-    <div
+    <motion.div
+      key={`sticky-player-${soulTriggerKey}`}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/85",
+        "fixed inset-x-0 bottom-0 z-40 overflow-hidden border-t border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/85",
         className
       )}
+      initial={false}
+      animate={
+        soulTriggerKey > 0
+          ? {
+              boxShadow: [
+                "0 0 0 rgba(34,197,94,0)",
+                "0 -6px 18px rgba(34,197,94,0.10)",
+                "0 -3px 10px rgba(34,197,94,0.06)",
+                "0 0 0 rgba(34,197,94,0)",
+              ],
+              scale: [1, 1.0025, 1],
+            }
+          : undefined
+      }
+      transition={{
+        duration: 0.52,
+        ease: [0.25, 1, 0.5, 1],
+      }}
+     
     >
+      {soulTriggerKey > 0 && (
+        <motion.div
+          key={`soul-pressure-${soulTriggerKey}`}
+          className="pointer-events-none absolute inset-0 z-0"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: [0, 0.45, 0] }}
+          transition={{ duration: 0.52, ease: "easeOut" }}
+        >
+          <motion.div
+            className="absolute inset-x-0 top-0 h-px bg-primary/35"
+            initial={{ opacity: 0, scaleX: 0.92 }}
+            animate={{ opacity: [0, 0.8, 0], scaleX: [0.92, 1, 0.98] }}
+            transition={{ duration: 0.52, ease: [0.25, 1, 0.5, 1] }}
+          />
+
+          <motion.div
+            className="absolute inset-x-0 bottom-0 h-8 bg-[radial-gradient(ellipse_at_center,rgba(34,197,94,0.08),transparent_70%)]"
+            initial={{ opacity: 0, scaleY: 0.85 }}
+            animate={{ opacity: [0, 1, 0], scaleY: [0.85, 1.08, 1] }}
+            transition={{ duration: 0.52, ease: [0.25, 1, 0.5, 1] }}
+          />
+        </motion.div>
+      )}
+
       {/* Mobile */}
-      <div className="md:hidden">
+      <div className="relative z-10 md:hidden">
         <div className="px-3 pt-3">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>{formatTime(currentTime)}</span>
@@ -241,11 +282,8 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
             <div className="absolute left-0 top-1/2 h-1.5 w-full -translate-y-1/2 rounded-full bg-muted" />
 
             <div
-              className="absolute left-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-primary"
-              style={{
-                width: `${progressPercent}%`,
-                boxShadow: "0 0 8px rgba(34,197,94,0.6)",
-                }}
+              className="absolute left-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_8px_rgba(34,197,94,0.6)]"
+              style={{ width: `${progressPercent}%` }}
             />
           </div>
         </div>
@@ -279,25 +317,25 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
 
           <div className="flex shrink-0 items-center gap-2">
             <button
-                type="button"
-                onClick={playPrevious}
-                disabled={!canPlayPrevious && currentTime <= 3}
-                aria-label="Previous track"
-                className={cn(
-                    "inline-flex h-9 w-9 items-center justify-center transition-colors",
-                    canPlayPrevious || currentTime > 3
-                    ? "text-foreground/75 hover:text-primary"
-                    : "cursor-not-allowed text-muted-foreground/40"
-                )}
-                >
-                <SkipBack className="h-4 w-4 fill-current" />
+              type="button"
+              onClick={playPrevious}
+              disabled={!canPlayPrevious && currentTime <= 3}
+              aria-label="Previous track"
+              className={cn(
+                "inline-flex h-9 w-9 items-center justify-center transition-colors",
+                canPlayPrevious || currentTime > 3
+                  ? "text-foreground/75 hover:text-primary"
+                  : "cursor-not-allowed text-muted-foreground/40"
+              )}
+            >
+              <SkipBack className="h-4 w-4 fill-current" />
             </button>
 
             <button
               type="button"
               onClick={togglePlayback}
               aria-label={isPlaying ? "Pause playback" : "Resume playback"}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-primary text-primary transition-colors hover:bg-primary/10 active:scale-95 cursor-pointer"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-primary text-primary transition-all hover:bg-primary/10 active:scale-95"
             >
               {isPlaying ? (
                 <Pause className="h-5 w-5 fill-current" />
@@ -307,18 +345,18 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
             </button>
 
             <button
-                type="button"
-                onClick={playNext}
-                disabled={!canPlayNext}
-                aria-label="Next track"
-                className={cn(
-                    "inline-flex h-9 w-9 items-center justify-center transition-colors",
-                    canPlayNext
-                    ? "text-foreground/75 hover:text-primary"
-                    : "cursor-not-allowed text-muted-foreground/40"
-                )}
-                >
-                    <SkipForward className="h-4 w-4 fill-current" />
+              type="button"
+              onClick={playNext}
+              disabled={!canPlayNext}
+              aria-label="Next track"
+              className={cn(
+                "inline-flex h-9 w-9 items-center justify-center transition-colors",
+                canPlayNext
+                  ? "text-foreground/75 hover:text-primary"
+                  : "cursor-not-allowed text-muted-foreground/40"
+              )}
+            >
+              <SkipForward className="h-4 w-4 fill-current" />
             </button>
           </div>
         </div>
@@ -329,14 +367,12 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
             onClick={handleCtaClick}
             className={cn(
               "inline-flex h-11 flex-1 items-center justify-center rounded-xl px-4 text-sm font-semibold transition-all duration-200",
-              isCartPage
-                ? "bg-primary text-white hover:bg-primary-hover"
-                : selectedLicense
+              selectedLicense || isCartPage
                 ? "bg-primary text-white hover:bg-primary-hover active:scale-95"
                 : "bg-primary/40 text-white/70"
             )}
           >
-            {ctaLabel}
+            {buyLabel}
           </button>
 
           <button
@@ -351,14 +387,17 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
       </div>
 
       {/* Desktop */}
-      <div className="mx-auto hidden max-w-350 items-center gap-4 px-3 py-3 md:flex md:px-5">
+      <div className="relative z-10 mx-auto hidden max-w-350 items-center gap-4 px-3 py-3 md:flex md:px-5">
         <div className="flex min-w-0 items-center gap-3">
           <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-(--radius-2)">
             <Image
               src={displayTrack.artworkSrc}
               alt={`${displayTrack.title} artwork`}
               fill
-              className="object-cover"
+              className={cn(
+                "object-cover transition-transform duration-300",
+                isPlaying && "scale-105"
+              )}
               sizes="48px"
             />
           </div>
@@ -379,25 +418,25 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
 
         <div className="flex items-center gap-3">
           <button
-                type="button"
-                onClick={playPrevious}
-                disabled={!canPlayPrevious && currentTime <= 3}
-                aria-label="Previous track"
-                className={cn(
-                    "transition-colors",
-                    canPlayPrevious || currentTime > 3
-                    ? "text-foreground/70 hover:text-primary"
-                    : "cursor-not-allowed text-muted-foreground/40"
-                )}
-                >
-                <SkipBack className="h-4 w-4 fill-current" />
-            </button>
+            type="button"
+            onClick={playPrevious}
+            disabled={!canPlayPrevious && currentTime <= 3}
+            aria-label="Previous track"
+            className={cn(
+              "transition-colors",
+              canPlayPrevious || currentTime > 3
+                ? "text-foreground/70 hover:text-primary"
+                : "cursor-not-allowed text-muted-foreground/40"
+            )}
+          >
+            <SkipBack className="h-4 w-4 fill-current" />
+          </button>
 
           <button
             type="button"
             onClick={togglePlayback}
             aria-label={isPlaying ? "Pause playback" : "Resume playback"}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-primary text-primary transition-colors hover:bg-primary/10"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-primary text-primary transition-all hover:bg-primary/10 active:scale-95"
           >
             {isPlaying ? (
               <Pause className="h-5 w-5 fill-current" />
@@ -407,19 +446,19 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
           </button>
 
           <button
-                type="button"
-                onClick={playNext}
-                disabled={!canPlayNext}
-                aria-label="Next track"
-                className={cn(
-                    "transition-colors",
-                    canPlayNext
-                    ? "text-foreground/70 hover:text-primary"
-                    : "cursor-not-allowed text-muted-foreground/40"
-                )}
-                >
-                    <SkipForward className="h-4 w-4 fill-current" />
-            </button>
+            type="button"
+            onClick={playNext}
+            disabled={!canPlayNext}
+            aria-label="Next track"
+            className={cn(
+              "transition-colors",
+              canPlayNext
+                ? "text-foreground/70 hover:text-primary"
+                : "cursor-not-allowed text-muted-foreground/40"
+            )}
+          >
+            <SkipForward className="h-4 w-4 fill-current" />
+          </button>
         </div>
 
         <div className="hidden min-w-0 flex-1 items-center gap-3 lg:flex">
@@ -456,20 +495,19 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
           type="button"
           onClick={handleCtaClick}
           className={cn(
-            "inline-flex h-11 flex-1 items-center justify-center rounded-xl px-4 text-sm font-semibold transition-all duration-200",
-            isCartPage
-              ? "bg-primary text-white hover:bg-primary-hover"
-              : selectedLicense
+            "ml-auto inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold transition-all duration-200",
+            selectedLicense || isCartPage
               ? "bg-primary text-white hover:bg-primary-hover active:scale-95"
               : "bg-primary/40 text-white/70"
           )}
         >
-          {ctaLabel}
+          {buyLabel}
         </button>
 
         <div className="hidden items-center gap-3 md:flex">
           <div className="flex items-center gap-2">
             <Volume2 className="h-5 w-5 text-foreground/70" />
+
             <input
               type="range"
               min={0}
@@ -484,6 +522,7 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
 
           <button
             type="button"
+            onClick={() => setOptionsOpen(true)}
             aria-label="More options"
             className="text-foreground/70 transition-colors hover:text-primary"
           >
@@ -501,6 +540,6 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
         onShare={handleShareBeat}
         onSelectLicense={handleSelectLicense}
       />
-    </div>
+    </motion.div>
   );
 }

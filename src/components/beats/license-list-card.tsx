@@ -2,6 +2,7 @@
 
 import { Check, Plus } from "lucide-react";
 import { cn } from "@/lib/utils/utils";
+import { useSoulTransferStore } from "@/store/soul-transfer-store";
 
 export type LicenseOption = {
   id: string;
@@ -23,6 +24,8 @@ export function LicenseListCard({
   onSelectLicense,
   className,
 }: LicenseListCardProps) {
+  const triggerSoulTransfer = useSoulTransferStore((state) => state.trigger);
+
   return (
     <section
       className={cn(
@@ -66,7 +69,10 @@ export function LicenseListCard({
 
               <button
                 type="button"
-                onClick={() => onSelectLicense?.(license)}
+                onClick={() => {
+                  onSelectLicense?.(license);
+                  triggerSoulTransfer();
+                }}
                 aria-label={`Select ${license.name}`}
                 className={cn(
                   "mt-2 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white transition-colors",
