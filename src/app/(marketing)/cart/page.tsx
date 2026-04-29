@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
-import { ChevronDown, Share2, Trash2, CreditCard, Coins, } from "lucide-react";
+import { ChevronDown, Share2, Trash2, CreditCard, Coins, ShoppingCart, } from "lucide-react";
 import { cn } from "@/lib/utils/utils";
 import { useCartStore } from "@/store/cart-store";
 
@@ -27,6 +27,9 @@ export default function CartPage() {
     const searchParams = useSearchParams();
     const checkoutStarted = searchParams.get("checkout") === "true";
     const router = useRouter();
+    const [processingMethod, setProcessingMethod] = useState<
+      null | "card" | "paypal" | "crypto"
+    >(null);
 
     const [openBilling, setOpenBilling] = useState(false);
     const [itemToRemove, setItemToRemove] = useState<null | {
@@ -57,6 +60,16 @@ export default function CartPage() {
         }
     };
 
+    const handlePaymentMethodClick = (
+      method: "card" | "paypal" | "crypto"
+    ) => {
+      setProcessingMethod(method);
+
+      window.setTimeout(() => {
+        setProcessingMethod(null);
+      }, 1400);
+    };
+
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-10 md:px-6 lg:py-14">
       <h1 className="mb-8 font-heading text-3xl font-semibold text-foreground">
@@ -64,22 +77,46 @@ export default function CartPage() {
       </h1>
 
       {items.length === 0 ? (
-        <section className="rounded-2xl border border-border bg-card/80 px-6 py-16 text-center">
-          <h2 className="text-xl font-semibold text-foreground">
-            Your cart is empty
-          </h2>
+        <section className="relative overflow-hidden rounded-3xl border border-border bg-card/80 px-6 py-20 text-center md:px-10 md:py-24">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(34,197,94,0.10),transparent_45%)]" />
+          <div className="absolute inset-x-10 top-0 h-px bg-linear-to-r from-transparent via-primary/40 to-transparent" />
 
-          <p className="mt-2 text-muted-foreground">
-            Add a beat license to continue.
-          </p>
+          <div className="relative mx-auto flex max-w-xl flex-col items-center">
+            <div className="mb-6 inline-flex h-16 w-16 items-center justify-center rounded-2xl border border-primary/30 bg-primary/10 text-primary shadow-[0_0_24px_rgba(34,197,94,0.14)]">
+              <ShoppingCart className="h-7 w-7" />
+            </div>
 
-          <Link
-            href="/beats"
-            className="mt-6 inline-flex rounded-xl bg-primary px-6 py-3 font-semibold text-white transition-colors hover:bg-primary-hover"
-          >
-            Browse Beats
-          </Link>
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+              Cart is empty
+            </p>
+
+            <h2 className="font-heading text-2xl font-semibold text-foreground md:text-3xl">
+              No licenses selected yet
+            </h2>
+
+            <p className="mt-4 max-w-md text-sm leading-6 text-muted-foreground md:text-base">
+              Browse Trevor Beats, preview your favorite sounds, and select the license
+              that fits your next release.
+            </p>
+
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link
+                href="/beats"
+                className="inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3 font-semibold text-white transition-all duration-200 hover:bg-primary-hover active:scale-95"
+              >
+                Browse Beats
+              </Link>
+
+              <Link
+                href="/"
+                className="inline-flex items-center justify-center rounded-xl border border-border bg-card px-6 py-3 font-semibold text-foreground transition-all duration-200 hover:bg-muted active:scale-95"
+              >
+                Back Home
+              </Link>
+            </div>
+          </div>
         </section>
+
       ) : (
         <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
           <section className="space-y-7">
@@ -234,31 +271,43 @@ export default function CartPage() {
                   <div className="space-y-4">
                     <button
                       type="button"
-                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary px-4 py-4 font-semibold text-primary transition-colors hover:bg-primary/10"
+                      disabled={processingMethod !== null}
+                      onClick={() => handlePaymentMethodClick("card")}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary px-4 py-4 font-semibold text-primary transition-colors hover:bg-primary/10 disabled:pointer-events-none disabled:opacity-70"
                     >
                       <CreditCard className="h-5 w-5" />
-                      Credit/Debit Card
+                      {processingMethod === "card" ? "Preparing card checkout..." : "Credit/Debit Card"}
                     </button>
 
                     <button
                       type="button"
-                      className="group flex w-full items-center justify-center rounded-xl bg-[#ffc439] px-4 py-4 shadow-inner shadow-black/5 transition-all duration-300 hover:shadow-[0_0_22px_rgba(255,196,57,0.35)] active:scale-[0.98]"
+                      disabled={processingMethod !== null}
+                      onClick={() => handlePaymentMethodClick("paypal")}
+                      className="group flex w-full items-center justify-center rounded-xl bg-[#ffc439] px-4 py-4 shadow-inner shadow-black/5 transition-all duration-300 hover:shadow-[0_0_22px_rgba(255,196,57,0.35)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70"
                     >
-                      <Image
-                        src="/essentials/paypal-logo.svg"
-                        alt="PayPal"
-                        width={92}
-                        height={26}
-                        className="transition-transform duration-300 group-hover:scale-[1.04]"
-                      />
+                      {processingMethod === "paypal" ? (
+                        <span className="font-semibold text-[#003087]">
+                          Connecting to PayPal...
+                        </span>
+                      ) : (
+                        <Image
+                          src="/essentials/paypal-logo.svg"
+                          alt="PayPal"
+                          width={92}
+                          height={26}
+                          className="transition-transform duration-300 group-hover:scale-[1.04]"
+                        />
+                      )}
                     </button>
 
                     <button
                       type="button"
-                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-4 font-semibold text-white transition-colors hover:bg-primary-hover"
+                      disabled={processingMethod !== null}
+                      onClick={() => handlePaymentMethodClick("crypto")}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-4 font-semibold text-white transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-70"
                     >
                       <Coins className="h-5 w-5" />
-                      Pay with Crypto
+                      {processingMethod === "crypto" ? "Preparing crypto checkout..." : "Pay with Crypto"}
                     </button>
                   </div>
 
