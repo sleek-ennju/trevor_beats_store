@@ -16,6 +16,7 @@ import {
   type PreviewTrack,
   usePreviewPlayerStore,
 } from "@/store/preview-player-store";
+import { getBeatBySlug, getRelatedBeats } from "@/data/beats";
 
 type BeatDetailsContentProps = {
   slug: string;
@@ -44,98 +45,70 @@ const licenses: LicenseOption[] = [
 
 const comments: Comment[] = [];
 
-const relatedBeats = [
-  {
-    id: "related-1",
-    title: "Dark Trap Type Beat",
-    price: 49,
-    bpm: 140,
-    keyLabel: "F Minor",
-    imageSrc: "/essentials/featured-beat-1.png",
-    previewSrc: "/essentials/previews/featured-beat-1.mp3",
-    href: "/beats/dark-trap-type-beat-1",
-  },
-  {
-    id: "related-2",
-    title: "Dark Trap Type Beat",
-    price: 49,
-    bpm: 140,
-    keyLabel: "F Minor",
-    imageSrc: "/essentials/featured-beat-2.png",
-    previewSrc: "/essentials/previews/featured-beat-2.mp3",
-    href: "/beats/dark-trap-type-beat-2",
-  },
-  {
-    id: "related-3",
-    title: "Dark Trap Type Beat",
-    price: 49,
-    bpm: 140,
-    keyLabel: "F Minor",
-    imageSrc: "/essentials/featured-beat-3.png",
-    previewSrc: "/essentials/previews/featured-beat-1.mp3",
-    href: "/beats/dark-trap-type-beat-3",
-  },
-  {
-    id: "related-4",
-    title: "Dark Trap Type Beat",
-    price: 49,
-    bpm: 140,
-    keyLabel: "F Minor",
-    imageSrc: "/essentials/featured-beat-4.png",
-    previewSrc: "/essentials/previews/featured-beat-2.mp3",
-    href: "/beats/dark-trap-type-beat-4",
-  },
-];
+export function BeatDetailsContent({ slug }: BeatDetailsContentProps) {
+  const beat = getBeatBySlug(slug) ?? getBeatBySlug("dark-trap-type-beat");
 
-export function BeatDetailsContent({
-  slug,
-}: BeatDetailsContentProps) {
   const selectedLicense = useBeatPurchaseStore((state) => state.selectedLicense);
   const setSelectedBeat = useBeatPurchaseStore((state) => state.setSelectedBeat);
-  const setSelectedLicense = useBeatPurchaseStore((state) => state.setSelectedLicense);
+  const setSelectedLicense = useBeatPurchaseStore(
+    (state) => state.setSelectedLicense
+  );
   const clearSelection = useBeatPurchaseStore((state) => state.clearSelection);
 
   const activeTrack = usePreviewPlayerStore((state) => state.activeTrack);
   const isPlaying = usePreviewPlayerStore((state) => state.isPlaying);
   const toggleTrack = usePreviewPlayerStore((state) => state.toggleTrack);
 
-  const track = useMemo<PreviewTrack>(
-    () => ({
-      id: slug,
-      slug,
-      title: "Dark Trap Beats",
+  const relatedBeats = useMemo(() => {
+    if (!beat) return [];
+
+    return getRelatedBeats({
+      currentSlug: beat.slug,
+      genre: beat.genre,
+      mood: beat.mood,
+      limit: 4,
+    });
+  }, [beat]);
+
+  const track = useMemo<PreviewTrack | null>(() => {
+    if (!beat) return null;
+
+    return {
+      id: beat.id,
+      slug: beat.slug,
+      title: beat.title,
       producer: "Trevor Beats",
-      artworkSrc: "/essentials/featured-beat-4.png",
-      previewSrc: "/essentials/previews/featured-beat-1.mp3",
-    }),
-    [slug]
-  );
+      artworkSrc: beat.image,
+      previewSrc: beat.audioUrl,
+    };
+  }, [beat]);
 
-  const relatedQueue = useMemo<PreviewTrack[]>(
-    () =>
-        relatedBeats.map((beat) => ({
-        id: beat.id,
-        slug: beat.href.replace("/beats/", ""),
-        title: beat.title,
-        producer: "Trevor Beats",
-        artworkSrc: beat.imageSrc,
-        previewSrc: beat.previewSrc,
-        })),
-    []
-    );
+  const relatedQueue = useMemo<PreviewTrack[]>(() => {
+    return relatedBeats.map((relatedBeat) => ({
+      id: relatedBeat.id,
+      slug: relatedBeat.slug,
+      title: relatedBeat.title,
+      producer: "Trevor Beats",
+      artworkSrc: relatedBeat.image,
+      previewSrc: relatedBeat.audioUrl,
+    }));
+  }, [relatedBeats]);
 
-    const detailsQueue = useMemo<PreviewTrack[]>(
-        () => [track, ...relatedQueue],
-        [track, relatedQueue]
-    );
+  const detailsQueue = useMemo<PreviewTrack[]>(() => {
+    if (!track) return [];
 
-  const isActive = activeTrack?.slug === track.slug;
-  const showPause = isActive && isPlaying;
+    return [track, ...relatedQueue];
+  }, [track, relatedQueue]);
+
+  const isActive = activeTrack?.slug === track?.slug;
+  const showPause = Boolean(isActive && isPlaying);
 
   useEffect(() => {
+    if (!track) return;
+
     setSelectedBeat({
       id: track.id,
-      slug,
+      slug: track.slug,
       title: track.title,
       producer: track.producer,
       artworkSrc: track.artworkSrc,
@@ -145,29 +118,43 @@ export function BeatDetailsContent({
     return () => {
       clearSelection();
     };
-  }, [slug, track, setSelectedBeat, clearSelection]);
+  }, [track, setSelectedBeat, clearSelection]);
 
-  console.log("current slug",slug);
-
+  if (!beat || !track) {
     return (
-    <>
-      <Container size="wide" className="py-10 pb-32">
-        <div className="space-y-4 md:space-y-5">
-          <BeatHeader
-            title={track.title}
-            producer={track.producer}
-            artworkSrc={track.artworkSrc}
-            playCount={100}
-            likeCount={10}
-            isPlaying={showPause}
-            onPlay={() => toggleTrack(track, detailsQueue)}
-            onLike={() => {}}
-            onAddToPlaylist={() => {}}
-            onShare={() => {}}
-          />
+      <Container size="wide" className="py-16">
+        <div className="rounded-3xl border border-border bg-card/80 px-6 py-16 text-center">
+          <h1 className="font-heading text-2xl font-semibold text-foreground">
+            Beat not found
+          </h1>
 
-          <div className="grid gap-4 lg:grid-cols-[1.6fr_0.8fr] lg:items-start">
-            <div id="pricing" className="space-y-4">
+          <p className="mt-3 text-muted-foreground">
+            This beat could not be found or may no longer be available.
+          </p>
+        </div>
+      </Container>
+    );
+  }
+
+  return (
+    <Container size="wide" className="py-10 pb-32">
+      <div className="space-y-4 md:space-y-5">
+        <BeatHeader
+          title={beat.title}
+          producer="Trevor Beats"
+          artworkSrc={beat.image}
+          playCount={100}
+          likeCount={10}
+          isPlaying={showPause}
+          onPlay={() => toggleTrack(track, detailsQueue)}
+          onLike={() => {}}
+          onAddToPlaylist={() => {}}
+          onShare={() => {}}
+        />
+
+        <div className="grid gap-4 lg:grid-cols-[1.6fr_0.8fr] lg:items-start">
+          <div className="space-y-4">
+            <div id="pricing">
               <LicenseListCard
                 licenses={licenses}
                 selectedLicenseId={selectedLicense?.id ?? null}
@@ -179,27 +166,34 @@ export function BeatDetailsContent({
                   })
                 }
               />
-
-              <RelatedBeatsSection beats={relatedBeats} />
             </div>
 
-            <div className="space-y-4">
-              <CommentsCard
-                comments={comments}
-                onAddComment={() => {}}
-              />
+            <RelatedBeatsSection
+              beats={relatedBeats.map((relatedBeat) => ({
+                id: relatedBeat.id,
+                title: relatedBeat.title,
+                price: relatedBeat.price,
+                bpm: relatedBeat.bpm,
+                keyLabel: relatedBeat.key,
+                imageSrc: relatedBeat.image,
+                previewSrc: relatedBeat.audioUrl,
+                href: `/beats/${relatedBeat.slug}`,
+              }))}
+            />
+          </div>
 
-              <BeatInfoCard
-                genre="Hip Hop"
-                duration="03:10"
-                musicalKey="F# maj / G maj"
-                tempo="140BPM"
-              />
-            </div>
+          <div className="space-y-4">
+            <CommentsCard comments={comments} onAddComment={() => {}} />
+
+            <BeatInfoCard
+              genre={beat.genre}
+              duration="03:10"
+              musicalKey={beat.key}
+              tempo={`${beat.bpm}BPM`}
+            />
           </div>
         </div>
-      </Container>
-      
-    </>
+      </div>
+    </Container>
   );
 }

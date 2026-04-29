@@ -5,7 +5,8 @@ import Image from "next/image";
 import { SlidersHorizontal } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-import type { Beat } from "@/types/beat";
+
+import { beats } from "@/data/beats";
 import type { Filters } from "@/types/search";
 
 import { Container } from "@/components/ui/container";
@@ -23,112 +24,7 @@ import {
 } from "@/lib/beats/filter-query";
 import { filterBeats } from "@/lib/beats/filter-beats";
 
-const mockBeats: Beat[] = [
-  {
-    id: "dark-trap-1",
-    slug: "dark-trap-type-beat",
-    title: "Dark Trap Type Beat",
-    price: 49.99,
-    bpm: 140,
-    key: "F Minor",
-    image: "/essentials/featured-beat-1.png",
-    audioUrl: "/essentials/previews/featured-beat-1.mp3",
-    genre: "trap",
-    mood: "dark",
-    createdAt: "2026-04-01",
-  },
-  {
-    id: "drill-1",
-    slug: "cold-drill-anthem",
-    title: "Cold Drill Anthem",
-    price: 39.99,
-    bpm: 145,
-    key: "D Minor",
-    image: "/essentials/featured-beat-2.png",
-    audioUrl: "/essentials/previews/featured-beat-2.mp3",
-    genre: "drill",
-    mood: "aggressive",
-    createdAt: "2026-04-03",
-  },
-  {
-    id: "afro-1",
-    slug: "sunset-afro-groove",
-    title: "Sunset Afro Groove",
-    price: 29.99,
-    bpm: 112,
-    key: "A Major",
-    image: "/essentials/featured-beat-3.png",
-    audioUrl: "/essentials/previews/featured-beat-1.mp3",
-    genre: "afro",
-    mood: "chill",
-    createdAt: "2026-04-05",
-  },
-  {
-    id: "hiphop-1",
-    slug: "midnight-bars",
-    title: "Midnight Bars",
-    price: 59.99,
-    bpm: 132,
-    key: "C Minor",
-    image: "/essentials/featured-beat-4.png",
-    audioUrl: "/essentials/previews/featured-beat-2.mp3",
-    genre: "hip-hop",
-    mood: "melodic",
-    createdAt: "2026-04-09",
-  },
-  {
-    id: "trap-5",
-    slug: "night-vision",
-    title: "Night Vision",
-    price: 54.99,
-    bpm: 138,
-    key: "G Minor",
-    image: "/essentials/featured-beat-1.png",
-    audioUrl: "/essentials/previews/featured-beat-1.mp3",
-    genre: "trap",
-    mood: "aggressive",
-    createdAt: "2026-04-10",
-  },
-  {
-    id: "rnb-1",
-    slug: "velvet-motion",
-    title: "Velvet Motion",
-    price: 34.99,
-    bpm: 118,
-    key: "E Minor",
-    image: "/essentials/featured-beat-2.png",
-    audioUrl: "/essentials/previews/featured-beat-2.mp3",
-    genre: "rnb",
-    mood: "emotional",
-    createdAt: "2026-04-11",
-  },
-  {
-    id: "dancehall-1",
-    slug: "island-pressure",
-    title: "Island Pressure",
-    price: 44.99,
-    bpm: 126,
-    key: "B Minor",
-    image: "/essentials/featured-beat-3.png",
-    audioUrl: "/essentials/previews/featured-beat-1.mp3",
-    genre: "dancehall",
-    mood: "chill",
-    createdAt: "2026-04-12",
-  },
-  {
-    id: "trap-6",
-    slug: "shadow-runner",
-    title: "Shadow Runner",
-    price: 49.99,
-    bpm: 142,
-    key: "C# Minor",
-    image: "/essentials/featured-beat-4.png",
-    audioUrl: "/essentials/previews/featured-beat-2.mp3",
-    genre: "trap",
-    mood: "dark",
-    createdAt: "2026-04-13",
-  },
-];
+
 
 const suggestionTerms = [
   "Dark Trap",
@@ -160,7 +56,7 @@ export function BeatsStoreContent() {
   const filters = parsed.filters;
 
   const filteredResults = useMemo(() => {
-    return filterBeats(mockBeats, query, filters);
+    return filterBeats(beats, query, filters);
   }, [query, filters]);
 
   const totalPages = Math.max(
