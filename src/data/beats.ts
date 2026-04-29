@@ -119,22 +119,55 @@ export function getRelatedBeats({
   currentSlug,
   genre,
   mood,
+  bpm,
   limit = 4,
 }: {
   currentSlug: string;
   genre: string;
   mood?: string;
+  bpm?: number;
   limit?: number;
 }) {
   return beats
     .filter((beat) => beat.slug !== currentSlug)
-    .sort((a, b) => {
-      const aScore =
-        Number(a.genre === genre) * 2 + Number(mood ? a.mood === mood : false);
-      const bScore =
-        Number(b.genre === genre) * 2 + Number(mood ? b.mood === mood : false);
+    .map((beat) => {
+      let score = 0;
 
-      return bScore - aScore;
+      if (beat.genre === genre) {
+        score += 5;
+      }
+
+      if (mood && beat.mood === mood) {
+        score += 3;
+      }
+
+      if (typeof bpm === "number") {
+        const bpmDifference = Math.abs(beat.bpm - bpm);
+
+        if (bpmDifference <= 5) {
+          score += 3;
+        } else if (bpmDifference <= 10) {
+          score += 2;
+        } else if (bpmDifference <= 20) {
+          score += 1;
+        }
+      }
+
+      return {
+        beat,
+        score,
+      };
     })
+    .sort((a, b) => {
+      if (b.score !== a.score) {
+        return b.score - a.score;
+      }
+
+      return (
+        new Date(b.beat.createdAt).getTime() -
+        new Date(a.beat.createdAt).getTime()
+      );
+    })
+    .map((item) => item.beat)
     .slice(0, limit);
 }

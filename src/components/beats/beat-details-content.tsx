@@ -66,6 +66,7 @@ export function BeatDetailsContent({ slug }: BeatDetailsContentProps) {
       currentSlug: beat.slug,
       genre: beat.genre,
       mood: beat.mood,
+      bpm: beat.bpm,
       limit: 4,
     });
   }, [beat]);
@@ -169,7 +170,7 @@ export function BeatDetailsContent({ slug }: BeatDetailsContentProps) {
             </div>
 
             <RelatedBeatsSection
-              beats={relatedBeats.map((relatedBeat) => ({
+                beats={relatedBeats.map((relatedBeat) => ({
                 id: relatedBeat.id,
                 title: relatedBeat.title,
                 price: relatedBeat.price,
