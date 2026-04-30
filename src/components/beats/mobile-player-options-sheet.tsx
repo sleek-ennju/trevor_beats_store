@@ -13,6 +13,9 @@ import {
 import { cn } from "@/lib/utils/utils";
 import type { PreviewTrack } from "@/store/preview-player-store";
 
+
+
+
 type MobilePlayerOptionsSheetProps = {
   open: boolean;
   track: PreviewTrack | null;
@@ -21,6 +24,7 @@ type MobilePlayerOptionsSheetProps = {
   onCopyLink: () => void;
   onShare: () => void;
   onSelectLicense: () => void;
+  onFavoritePlaceholder: () => void;
 };
 
 export function MobilePlayerOptionsSheet({
@@ -31,8 +35,14 @@ export function MobilePlayerOptionsSheet({
   onCopyLink,
   onShare,
   onSelectLicense,
+  onFavoritePlaceholder,
 }: MobilePlayerOptionsSheetProps) {
+  
+
+  
+
   if (!track) return null;
+
 
   return (
     <AnimatePresence>
@@ -108,7 +118,7 @@ export function MobilePlayerOptionsSheet({
                 icon={<Heart className="h-5 w-5" />}
                 label="Add to favorites"
                 helper="Coming soon"
-                onClick={onClose}
+                onClick={onFavoritePlaceholder}
               />
 
               <OptionButton

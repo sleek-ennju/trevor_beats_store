@@ -208,6 +208,10 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
     router.push(`/beats/${displayTrack.slug}#pricing`);
   };
 
+  const handleFavoritePlaceholder = () => {
+    showToast("Favorites will be available when accounts are enabled");
+  };
+
   return (
     <>
       <motion.div
@@ -542,6 +546,7 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
           onCopyLink={handleCopyLink}
           onShare={handleShareBeat}
           onSelectLicense={handleSelectLicense}
+          onFavoritePlaceholder={handleFavoritePlaceholder}
         />
     </>
     

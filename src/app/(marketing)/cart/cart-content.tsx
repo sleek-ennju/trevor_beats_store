@@ -64,13 +64,19 @@ export default function CartContent() {
   const localTotal = total * USD_TO_NGN;
 
   const shareCart = async () => {
-    const cartUrl = window.location.href;
+    const cartUrl = `${window.location.origin}/cart`;
+
+    const cartSummary = items
+      .map((item) => `${item.title} - ${item.licenseName} (${formatUSD(item.price)})`)
+      .join("\n");
+
+    const shareText = `Trevor Beats Cart\n\n${cartSummary}\n\nTotal: ${formatUSD(total)} / ${formatNGN(localTotal)}`;
 
     try {
       if (navigator.share) {
         await navigator.share({
           title: "Trevor Beats Cart",
-          text: "Check out my selected beat licenses.",
+          text: shareText,
           url: cartUrl,
         });
 
@@ -78,12 +84,12 @@ export default function CartContent() {
         return;
       }
 
-      await navigator.clipboard.writeText(cartUrl);
-      showToast("Cart link copied");
+      await navigator.clipboard.writeText(`${shareText}\n\n${cartUrl}`);
+      showToast("Cart summary copied");
     } catch {
       try {
-        await navigator.clipboard.writeText(cartUrl);
-        showToast("Cart link copied");
+        await navigator.clipboard.writeText(`${shareText}\n\n${cartUrl}`);
+        showToast("Cart summary copied");
       } catch {
         showToast("Could not share cart");
       }

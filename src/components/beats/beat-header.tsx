@@ -4,6 +4,8 @@ import Image from "next/image";
 import { Heart, ListMusic, Pause, Play, Share2 } from "lucide-react";
 import { cn } from "@/lib/utils/utils";
 
+
+
 type BeatHeaderProps = {
   title: string;
   producer: string;
@@ -31,6 +33,8 @@ export function BeatHeader({
   onShare,
   className,
 }: BeatHeaderProps) {
+  
+  
   return (
     <section
       className={cn(

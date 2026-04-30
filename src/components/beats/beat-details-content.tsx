@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BeatHeader } from "@/components/beats/beat-header";
 import {
   LicenseListCard,
@@ -17,6 +17,8 @@ import {
   usePreviewPlayerStore,
 } from "@/store/preview-player-store";
 import { getBeatBySlug, getRelatedBeats } from "@/data/beats";
+import { CommentPlaceholderModal } from "./comment-placeholder-modal";
+import { useCartToastStore } from "@/store/cart-toast-store";
 
 type BeatDetailsContentProps = {
   slug: string;
@@ -48,16 +50,23 @@ const comments: Comment[] = [];
 export function BeatDetailsContent({ slug }: BeatDetailsContentProps) {
   const beat = getBeatBySlug(slug) ?? getBeatBySlug("dark-trap-type-beat");
 
-  const selectedLicense = useBeatPurchaseStore((state) => state.selectedLicense);
-  const setSelectedBeat = useBeatPurchaseStore((state) => state.setSelectedBeat);
+  const selectedLicense = useBeatPurchaseStore(
+    (state) => state.selectedLicense,
+  );
+  const setSelectedBeat = useBeatPurchaseStore(
+    (state) => state.setSelectedBeat,
+  );
   const setSelectedLicense = useBeatPurchaseStore(
-    (state) => state.setSelectedLicense
+    (state) => state.setSelectedLicense,
   );
   const clearSelection = useBeatPurchaseStore((state) => state.clearSelection);
 
   const activeTrack = usePreviewPlayerStore((state) => state.activeTrack);
   const isPlaying = usePreviewPlayerStore((state) => state.isPlaying);
   const toggleTrack = usePreviewPlayerStore((state) => state.toggleTrack);
+  const showToast = useCartToastStore((state) => state.showToast);
+
+  const [commentModalOpen, setCommentModalOpen] = useState(false);
 
   const relatedBeats = useMemo(() => {
     if (!beat) return [];
@@ -148,9 +157,11 @@ export function BeatDetailsContent({ slug }: BeatDetailsContentProps) {
           likeCount={10}
           isPlaying={showPause}
           onPlay={() => toggleTrack(track, detailsQueue)}
-          onLike={() => {}}
           onAddToPlaylist={() => {}}
           onShare={() => {}}
+          onLike={() =>
+            showToast("Favorites will be available when accounts are enabled")
+          }
         />
 
         <div className="grid gap-4 lg:grid-cols-[1.6fr_0.8fr] lg:items-start">
@@ -170,7 +181,7 @@ export function BeatDetailsContent({ slug }: BeatDetailsContentProps) {
             </div>
 
             <RelatedBeatsSection
-                beats={relatedBeats.map((relatedBeat) => ({
+              beats={relatedBeats.map((relatedBeat) => ({
                 id: relatedBeat.id,
                 title: relatedBeat.title,
                 price: relatedBeat.price,
@@ -184,7 +195,10 @@ export function BeatDetailsContent({ slug }: BeatDetailsContentProps) {
           </div>
 
           <div className="space-y-4">
-            <CommentsCard comments={comments} onAddComment={() => {}} />
+            <CommentsCard
+              comments={comments}
+              onAddComment={() => setCommentModalOpen(true)}
+            />
 
             <BeatInfoCard
               genre={beat.genre}
@@ -195,6 +209,11 @@ export function BeatDetailsContent({ slug }: BeatDetailsContentProps) {
           </div>
         </div>
       </div>
+
+      <CommentPlaceholderModal
+        open={commentModalOpen}
+        onClose={() => setCommentModalOpen(false)}
+      />
     </Container>
   );
 }
