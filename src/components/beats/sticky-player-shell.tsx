@@ -209,122 +209,224 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
   };
 
   return (
-    <motion.div
-      key={`sticky-player-${soulTriggerKey}`}
-      className={cn(
-        "fixed inset-x-0 bottom-0 z-40 overflow-hidden border-t border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/85",
-        className
-      )}
-      initial={false}
-      animate={
-        soulTriggerKey > 0
-          ? {
-              boxShadow: [
-                "0 0 0 rgba(34,197,94,0)",
-                "0 -6px 18px rgba(34,197,94,0.10)",
-                "0 -3px 10px rgba(34,197,94,0.06)",
-                "0 0 0 rgba(34,197,94,0)",
-              ],
-              scale: [1, 1.0025, 1],
-            }
-          : undefined
-      }
-      transition={{
-        duration: 0.52,
-        ease: [0.25, 1, 0.5, 1],
-      }}
-     
-    >
-      {soulTriggerKey > 0 && (
-        <motion.div
-          key={`soul-pressure-${soulTriggerKey}`}
-          className="pointer-events-none absolute inset-0 z-0"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: [0, 0.45, 0] }}
-          transition={{ duration: 0.52, ease: "easeOut" }}
-        >
+    <>
+      <motion.div
+        key={`sticky-player-${soulTriggerKey}`}
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-40 overflow-hidden border-t border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/85",
+          className
+        )}
+        initial={false}
+        animate={
+          soulTriggerKey > 0
+            ? {
+                boxShadow: [
+                  "0 0 0 rgba(34,197,94,0)",
+                  "0 -6px 18px rgba(34,197,94,0.10)",
+                  "0 -3px 10px rgba(34,197,94,0.06)",
+                  "0 0 0 rgba(34,197,94,0)",
+                ],
+                scale: [1, 1.0025, 1],
+              }
+            : undefined
+        }
+        transition={{
+          duration: 0.52,
+          ease: [0.25, 1, 0.5, 1],
+        }}
+      
+      >
+        {soulTriggerKey > 0 && (
           <motion.div
-            className="absolute inset-x-0 top-0 h-px bg-primary/35"
-            initial={{ opacity: 0, scaleX: 0.92 }}
-            animate={{ opacity: [0, 0.8, 0], scaleX: [0.92, 1, 0.98] }}
-            transition={{ duration: 0.52, ease: [0.25, 1, 0.5, 1] }}
-          />
+            key={`soul-pressure-${soulTriggerKey}`}
+            className="pointer-events-none absolute inset-0 z-0"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: [0, 0.45, 0] }}
+            transition={{ duration: 0.52, ease: "easeOut" }}
+          >
+            <motion.div
+              className="absolute inset-x-0 top-0 h-px bg-primary/35"
+              initial={{ opacity: 0, scaleX: 0.92 }}
+              animate={{ opacity: [0, 0.8, 0], scaleX: [0.92, 1, 0.98] }}
+              transition={{ duration: 0.52, ease: [0.25, 1, 0.5, 1] }}
+            />
 
-          <motion.div
-            className="absolute inset-x-0 bottom-0 h-8 bg-[radial-gradient(ellipse_at_center,rgba(34,197,94,0.08),transparent_70%)]"
-            initial={{ opacity: 0, scaleY: 0.85 }}
-            animate={{ opacity: [0, 1, 0], scaleY: [0.85, 1.08, 1] }}
-            transition={{ duration: 0.52, ease: [0.25, 1, 0.5, 1] }}
-          />
-        </motion.div>
-      )}
+            <motion.div
+              className="absolute inset-x-0 bottom-0 h-8 bg-[radial-gradient(ellipse_at_center,rgba(34,197,94,0.08),transparent_70%)]"
+              initial={{ opacity: 0, scaleY: 0.85 }}
+              animate={{ opacity: [0, 1, 0], scaleY: [0.85, 1.08, 1] }}
+              transition={{ duration: 0.52, ease: [0.25, 1, 0.5, 1] }}
+            />
+          </motion.div>
+        )}
 
-      {/* Mobile */}
-      <div className="relative z-10 md:hidden">
-        <div className="px-3 pt-3">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>{formatTime(currentTime)}</span>
-            <span>{formatTime(duration)}</span>
+        {/* Mobile */}
+        <div className="relative z-10 md:hidden">
+          <div className="px-3 pt-3">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span>{formatTime(currentTime)}</span>
+              <span>{formatTime(duration)}</span>
+            </div>
+
+            <div className="relative mt-2">
+              <input
+                type="range"
+                min={0}
+                max={duration || 0}
+                step={0.1}
+                value={duration ? currentTime : 0}
+                onChange={(event) => setCurrentTime(Number(event.target.value))}
+                className="relative z-10 h-2 w-full cursor-pointer appearance-none rounded-full bg-transparent accent-primary"
+                aria-label="Seek playback"
+              />
+
+              <div className="absolute left-0 top-1/2 h-1.5 w-full -translate-y-1/2 rounded-full bg-muted" />
+
+              <div
+                className="absolute left-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_8px_rgba(34,197,94,0.6)]"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
           </div>
 
-          <div className="relative mt-2">
-            <input
-              type="range"
-              min={0}
-              max={duration || 0}
-              step={0.1}
-              value={duration ? currentTime : 0}
-              onChange={(event) => setCurrentTime(Number(event.target.value))}
-              className="relative z-10 h-2 w-full cursor-pointer appearance-none rounded-full bg-transparent accent-primary"
-              aria-label="Seek playback"
-            />
+          <div className="flex items-center gap-3 px-3 pb-3 pt-2">
+            <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-(--radius-2)">
+              <Image
+                src={displayTrack.artworkSrc}
+                alt={`${displayTrack.title} artwork`}
+                fill
+                className={cn(
+                  "object-cover transition-transform duration-300",
+                  isPlaying && "scale-105"
+                )}
+                sizes="48px"
+              />
+            </div>
 
-            <div className="absolute left-0 top-1/2 h-1.5 w-full -translate-y-1/2 rounded-full bg-muted" />
+            <div className="min-w-0 flex-1">
+              <Link
+                href={`/beats/${displayTrack.slug}`}
+                className="block truncate text-sm font-semibold text-primary transition-colors hover:text-primary-hover"
+              >
+                {displayTrack.title}
+              </Link>
 
-            <div
-              className="absolute left-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_8px_rgba(34,197,94,0.6)]"
-              style={{ width: `${progressPercent}%` }}
-            />
+              <p className="truncate text-xs text-muted-foreground">
+                {displayTrack.producer}
+              </p>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={playPrevious}
+                disabled={!canPlayPrevious && currentTime <= 3}
+                aria-label="Previous track"
+                className={cn(
+                  "inline-flex h-9 w-9 items-center justify-center transition-colors",
+                  canPlayPrevious || currentTime > 3
+                    ? "text-foreground/75 hover:text-primary"
+                    : "cursor-not-allowed text-muted-foreground/40"
+                )}
+              >
+                <SkipBack className="h-4 w-4 fill-current" />
+              </button>
+
+              <button
+                type="button"
+                onClick={togglePlayback}
+                aria-label={isPlaying ? "Pause playback" : "Resume playback"}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-primary text-primary transition-all hover:bg-primary/10 active:scale-95"
+              >
+                {isPlaying ? (
+                  <Pause className="h-5 w-5 fill-current" />
+                ) : (
+                  <Play className="h-5 w-5 fill-current" />
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={playNext}
+                disabled={!canPlayNext}
+                aria-label="Next track"
+                className={cn(
+                  "inline-flex h-9 w-9 items-center justify-center transition-colors",
+                  canPlayNext
+                    ? "text-foreground/75 hover:text-primary"
+                    : "cursor-not-allowed text-muted-foreground/40"
+                )}
+              >
+                <SkipForward className="h-4 w-4 fill-current" />
+              </button>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 px-3 pb-3">
+            <button
+              type="button"
+              onClick={handleCtaClick}
+              className={cn(
+                "inline-flex h-11 flex-1 items-center justify-center rounded-xl px-4 text-sm font-semibold transition-all duration-200",
+                selectedLicense || isCartPage
+                  ? "bg-primary text-white hover:bg-primary-hover active:scale-95"
+                  : "bg-primary/40 text-white/70"
+              )}
+            >
+              {buyLabel}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setOptionsOpen(true)}
+              aria-label="More options"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-foreground/75 transition-colors hover:bg-muted hover:text-primary"
+            >
+              <MoreVertical className="h-5 w-5" />
+            </button>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 px-3 pb-3 pt-2">
-          <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-(--radius-2)">
-            <Image
-              src={displayTrack.artworkSrc}
-              alt={`${displayTrack.title} artwork`}
-              fill
-              className={cn(
-                "object-cover transition-transform duration-300",
-                isPlaying && "scale-105"
-              )}
-              sizes="48px"
-            />
+        {/* Desktop */}
+        <div className="relative z-10 mx-auto hidden max-w-350 items-center gap-4 px-3 py-3 md:flex md:px-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-(--radius-2)">
+              <Image
+                src={displayTrack.artworkSrc}
+                alt={`${displayTrack.title} artwork`}
+                fill
+                className={cn(
+                  "object-cover transition-transform duration-300",
+                  isPlaying && "scale-105"
+                )}
+                sizes="48px"
+              />
+            </div>
+
+            <div className="min-w-0">
+              <Link
+                href={`/beats/${displayTrack.slug}`}
+                className="block truncate text-sm font-semibold text-primary transition-colors hover:text-primary-hover"
+              >
+                {displayTrack.title}
+              </Link>
+
+              <p className="truncate text-xs text-muted-foreground">
+                {displayTrack.producer}
+              </p>
+            </div>
           </div>
 
-          <div className="min-w-0 flex-1">
-            <Link
-              href={`/beats/${displayTrack.slug}`}
-              className="block truncate text-sm font-semibold text-primary transition-colors hover:text-primary-hover"
-            >
-              {displayTrack.title}
-            </Link>
-
-            <p className="truncate text-xs text-muted-foreground">
-              {displayTrack.producer}
-            </p>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={playPrevious}
               disabled={!canPlayPrevious && currentTime <= 3}
               aria-label="Previous track"
               className={cn(
-                "inline-flex h-9 w-9 items-center justify-center transition-colors",
+                "transition-colors",
                 canPlayPrevious || currentTime > 3
-                  ? "text-foreground/75 hover:text-primary"
+                  ? "text-foreground/70 hover:text-primary"
                   : "cursor-not-allowed text-muted-foreground/40"
               )}
             >
@@ -335,7 +437,7 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
               type="button"
               onClick={togglePlayback}
               aria-label={isPlaying ? "Pause playback" : "Resume playback"}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-primary text-primary transition-all hover:bg-primary/10 active:scale-95"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-primary text-primary transition-all hover:bg-primary/10 active:scale-95"
             >
               {isPlaying ? (
                 <Pause className="h-5 w-5 fill-current" />
@@ -350,23 +452,51 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
               disabled={!canPlayNext}
               aria-label="Next track"
               className={cn(
-                "inline-flex h-9 w-9 items-center justify-center transition-colors",
+                "transition-colors",
                 canPlayNext
-                  ? "text-foreground/75 hover:text-primary"
+                  ? "text-foreground/70 hover:text-primary"
                   : "cursor-not-allowed text-muted-foreground/40"
               )}
             >
               <SkipForward className="h-4 w-4 fill-current" />
             </button>
           </div>
-        </div>
 
-        <div className="flex items-center gap-3 px-3 pb-3">
+          <div className="hidden min-w-0 flex-1 items-center gap-3 lg:flex">
+            <span className="w-12 text-right text-sm text-muted-foreground">
+              {formatTime(currentTime)}
+            </span>
+
+            <div className="relative flex-1">
+              <input
+                type="range"
+                min={0}
+                max={duration || 0}
+                step={0.1}
+                value={duration ? currentTime : 0}
+                onChange={(event) => setCurrentTime(Number(event.target.value))}
+                className="relative z-10 h-2 w-full cursor-pointer appearance-none rounded-full bg-transparent accent-primary"
+                aria-label="Seek playback"
+              />
+
+              <div className="absolute left-0 top-1/2 h-2 w-full -translate-y-1/2 rounded-full bg-muted" />
+
+              <div
+                className="absolute left-0 top-1/2 h-2 -translate-y-1/2 rounded-full bg-primary/40"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+
+            <span className="w-12 text-sm text-muted-foreground">
+              {formatTime(duration)}
+            </span>
+          </div>
+
           <button
             type="button"
             onClick={handleCtaClick}
             className={cn(
-              "inline-flex h-11 flex-1 items-center justify-center rounded-xl px-4 text-sm font-semibold transition-all duration-200",
+              "ml-auto inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold transition-all duration-200",
               selectedLicense || isCartPage
                 ? "bg-primary text-white hover:bg-primary-hover active:scale-95"
                 : "bg-primary/40 text-white/70"
@@ -375,171 +505,45 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
             {buyLabel}
           </button>
 
-          <button
-            type="button"
-            onClick={() => setOptionsOpen(true)}
-            aria-label="More options"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-foreground/75 transition-colors hover:bg-muted hover:text-primary"
-          >
-            <MoreVertical className="h-5 w-5" />
-          </button>
-        </div>
-      </div>
+          <div className="hidden items-center gap-3 md:flex">
+            <div className="flex items-center gap-2">
+              <Volume2 className="h-5 w-5 text-foreground/70" />
 
-      {/* Desktop */}
-      <div className="relative z-10 mx-auto hidden max-w-350 items-center gap-4 px-3 py-3 md:flex md:px-5">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-(--radius-2)">
-            <Image
-              src={displayTrack.artworkSrc}
-              alt={`${displayTrack.title} artwork`}
-              fill
-              className={cn(
-                "object-cover transition-transform duration-300",
-                isPlaying && "scale-105"
-              )}
-              sizes="48px"
-            />
-          </div>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.01}
+                value={volume}
+                onChange={(event) => setVolume(Number(event.target.value))}
+                className="w-20 cursor-pointer accent-primary"
+                aria-label="Volume"
+              />
+            </div>
 
-          <div className="min-w-0">
-            <Link
-              href={`/beats/${displayTrack.slug}`}
-              className="block truncate text-sm font-semibold text-primary transition-colors hover:text-primary-hover"
+            <button
+              type="button"
+              onClick={() => setOptionsOpen(true)}
+              aria-label="More options"
+              className="text-foreground/70 transition-colors hover:text-primary"
             >
-              {displayTrack.title}
-            </Link>
-
-            <p className="truncate text-xs text-muted-foreground">
-              {displayTrack.producer}
-            </p>
+              <MoreVertical className="h-5 w-5" />
+            </button>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={playPrevious}
-            disabled={!canPlayPrevious && currentTime <= 3}
-            aria-label="Previous track"
-            className={cn(
-              "transition-colors",
-              canPlayPrevious || currentTime > 3
-                ? "text-foreground/70 hover:text-primary"
-                : "cursor-not-allowed text-muted-foreground/40"
-            )}
-          >
-            <SkipBack className="h-4 w-4 fill-current" />
-          </button>
-
-          <button
-            type="button"
-            onClick={togglePlayback}
-            aria-label={isPlaying ? "Pause playback" : "Resume playback"}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-primary text-primary transition-all hover:bg-primary/10 active:scale-95"
-          >
-            {isPlaying ? (
-              <Pause className="h-5 w-5 fill-current" />
-            ) : (
-              <Play className="h-5 w-5 fill-current" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={playNext}
-            disabled={!canPlayNext}
-            aria-label="Next track"
-            className={cn(
-              "transition-colors",
-              canPlayNext
-                ? "text-foreground/70 hover:text-primary"
-                : "cursor-not-allowed text-muted-foreground/40"
-            )}
-          >
-            <SkipForward className="h-4 w-4 fill-current" />
-          </button>
-        </div>
-
-        <div className="hidden min-w-0 flex-1 items-center gap-3 lg:flex">
-          <span className="w-12 text-right text-sm text-muted-foreground">
-            {formatTime(currentTime)}
-          </span>
-
-          <div className="relative flex-1">
-            <input
-              type="range"
-              min={0}
-              max={duration || 0}
-              step={0.1}
-              value={duration ? currentTime : 0}
-              onChange={(event) => setCurrentTime(Number(event.target.value))}
-              className="relative z-10 h-2 w-full cursor-pointer appearance-none rounded-full bg-transparent accent-primary"
-              aria-label="Seek playback"
-            />
-
-            <div className="absolute left-0 top-1/2 h-2 w-full -translate-y-1/2 rounded-full bg-muted" />
-
-            <div
-              className="absolute left-0 top-1/2 h-2 -translate-y-1/2 rounded-full bg-primary/40"
-              style={{ width: `${progressPercent}%` }}
-            />
-          </div>
-
-          <span className="w-12 text-sm text-muted-foreground">
-            {formatTime(duration)}
-          </span>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleCtaClick}
-          className={cn(
-            "ml-auto inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold transition-all duration-200",
-            selectedLicense || isCartPage
-              ? "bg-primary text-white hover:bg-primary-hover active:scale-95"
-              : "bg-primary/40 text-white/70"
-          )}
-        >
-          {buyLabel}
-        </button>
-
-        <div className="hidden items-center gap-3 md:flex">
-          <div className="flex items-center gap-2">
-            <Volume2 className="h-5 w-5 text-foreground/70" />
-
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.01}
-              value={volume}
-              onChange={(event) => setVolume(Number(event.target.value))}
-              className="w-20 cursor-pointer accent-primary"
-              aria-label="Volume"
-            />
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setOptionsOpen(true)}
-            aria-label="More options"
-            className="text-foreground/70 transition-colors hover:text-primary"
-          >
-            <MoreVertical className="h-5 w-5" />
-          </button>
-        </div>
-      </div>
-
+      
+      </motion.div>
       <MobilePlayerOptionsSheet
-        open={optionsOpen}
-        track={displayTrack}
-        hasSelectedLicense={Boolean(selectedLicense)}
-        onClose={() => setOptionsOpen(false)}
-        onCopyLink={handleCopyLink}
-        onShare={handleShareBeat}
-        onSelectLicense={handleSelectLicense}
-      />
-    </motion.div>
+          open={optionsOpen}
+          track={displayTrack}
+          hasSelectedLicense={Boolean(selectedLicense)}
+          onClose={() => setOptionsOpen(false)}
+          onCopyLink={handleCopyLink}
+          onShare={handleShareBeat}
+          onSelectLicense={handleSelectLicense}
+        />
+    </>
+    
   );
 }

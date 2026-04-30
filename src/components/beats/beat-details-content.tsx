@@ -155,7 +155,7 @@ export function BeatDetailsContent({ slug }: BeatDetailsContentProps) {
 
         <div className="grid gap-4 lg:grid-cols-[1.6fr_0.8fr] lg:items-start">
           <div className="space-y-4">
-            <div id="pricing">
+            <div id="pricing" className="scroll-mt-28">
               <LicenseListCard
                 licenses={licenses}
                 selectedLicenseId={selectedLicense?.id ?? null}

@@ -117,7 +117,7 @@ export function CartButton({ className }: CartButtonProps) {
             transition={{ duration: 0.18 }}
             className={cn(
               "absolute right-0 top-12 z-70 w-84 overflow-hidden rounded-2xl border border-border bg-card shadow-2xl",
-              "max-sm:fixed max-sm:left-4 max-sm:right-4 max-sm:top-20 max-sm:w-auto"
+              "max-sm:fixed max-sm:left-4 max-sm:right-4 max-sm:top-20 max-sm:w-auto max-sm:max-h-[75vh] max-sm:overflow-y-auto"
             )}
           >
             <div className="flex items-center justify-between border-b border-border px-4 py-3">

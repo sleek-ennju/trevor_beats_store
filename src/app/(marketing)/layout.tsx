@@ -52,7 +52,7 @@ export default function MarketingLayout({
       <div className="flex min-h-screen flex-col bg-background text-foreground">
         <Navbar />
 
-        <main className="flex-1 pb-28">{children}</main>
+        <main className="flex-1 pb-36 md:pb-28">{children}</main>
 
         <Footer />
 

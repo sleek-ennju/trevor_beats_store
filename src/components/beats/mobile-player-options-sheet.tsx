@@ -49,12 +49,14 @@ export function MobilePlayerOptionsSheet({
           />
 
           <motion.div
-            className="fixed inset-x-0 bottom-0 z-90 rounded-t-3xl border-t border-border bg-background px-5 pb-8 pt-5 md:hidden"
+            className="fixed inset-x-0 bottom-0 z-90 max-h-[88vh] overflow-y-auto rounded-t-3xl border-t border-border bg-background px-5 pb-8 pt-5 shadow-2xl md:hidden"
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           >
+            <div className="mx-auto mb-5 h-1.5 w-12 rounded-full bg-muted-foreground/25" />
+
             <div className="mb-5 flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Now playing</p>

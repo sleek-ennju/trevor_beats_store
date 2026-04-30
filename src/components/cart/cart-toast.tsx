@@ -16,7 +16,7 @@ export function CartToast() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 24, scale: 0.96 }}
           transition={{ duration: 0.22 }}
-          className="fixed bottom-28 left-1/2 z-90 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-border bg-card px-4 py-3 shadow-lg md:bottom-24"
+          className="fixed bottom-44 left-1/2 z-90 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-border bg-card px-4 py-3 shadow-lg md:bottom-24"
         >
           <div className="flex items-center gap-3">
             <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />
