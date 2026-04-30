@@ -3,10 +3,12 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import { useSearchParams, useRouter } from "next/navigation";
 import { ChevronDown, Share2, Trash2, CreditCard, Coins, ShoppingCart, } from "lucide-react";
 import { cn } from "@/lib/utils/utils";
 import { useCartStore } from "@/store/cart-store";
+import { useCartToastStore } from "@/store/cart-toast-store";
 
 const USD_TO_NGN = 1367.78;
 
@@ -22,11 +24,12 @@ function formatNGN(value: number) {
 }
 
 export default function CartPage() {
+    const router = useRouter();
+    const searchParams = useSearchParams();
     const items = useCartStore((state) => state.items);
     const removeFromCart = useCartStore((state) => state.removeFromCart);
-    const searchParams = useSearchParams();
+    const showToast = useCartToastStore((state) => state.showToast);
     const checkoutStarted = searchParams.get("checkout") === "true";
-    const router = useRouter();
     const [processingMethod, setProcessingMethod] = useState<
       null | "card" | "paypal" | "crypto"
     >(null);
@@ -42,22 +45,30 @@ export default function CartPage() {
 
 
     const shareCart = async () => {
-        const cartUrl = window.location.href;
+      const cartUrl = window.location.href;
 
-        try {
-            if (navigator.share) {
-            await navigator.share({
-                title: "Trevor Beats Cart",
-                text: "Check out my selected beat licenses.",
-                url: cartUrl,
-            });
-            return;
-            }
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: "Trevor Beats Cart",
+            text: "Check out my selected beat licenses.",
+            url: cartUrl,
+          });
 
-            await navigator.clipboard.writeText(cartUrl);
-        } catch {
-            await navigator.clipboard.writeText(cartUrl);
+          showToast("Cart shared");
+          return;
         }
+
+        await navigator.clipboard.writeText(cartUrl);
+        showToast("Cart link copied");
+      } catch {
+        try {
+          await navigator.clipboard.writeText(cartUrl);
+          showToast("Cart link copied");
+        } catch {
+          showToast("Could not share cart");
+        }
+      }
     };
 
     const handlePaymentMethodClick = (
@@ -147,14 +158,31 @@ export default function CartPage() {
             </div>
 
             <div className="space-y-0">
-              {items.map((item, index) => (
-                <article
-                  key={`${item.id}-${item.licenseId}`}
-                  className={cn(
-                    "flex gap-4 py-7",
-                    index !== items.length - 1 && "border-b border-border"
-                  )}
-                >
+              <AnimatePresence initial={false}>
+                {items.map((item, index) => (
+                  <motion.article
+                    key={`${item.id}-${item.licenseId}`}
+                    layout
+                    initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{
+                      opacity: 0,
+                      x: -24,
+                      scale: 0.96,
+                      filter: "blur(4px)",
+                    }}
+                    transition={{
+                      duration: 0.24,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className={cn(
+                      "flex gap-4 py-7",
+                      index !== items.length - 1 && "border-b border-border"
+                    )}
+                  >
+
+
+
                   <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg md:h-24 md:w-24">
                     <Image
                       src={item.artworkSrc}
@@ -198,8 +226,15 @@ export default function CartPage() {
                       <Trash2 className="h-5 w-5" />
                     </button>
                   </div>
-                </article>
-              ))}
+
+
+
+
+
+
+                  </motion.article>
+                ))}
+              </AnimatePresence>
             </div>
           </section>
 
