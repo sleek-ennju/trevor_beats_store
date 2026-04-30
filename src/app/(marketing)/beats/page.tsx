@@ -2,25 +2,25 @@ import type { Metadata } from "next";
 import { BeatsStoreContent } from "@/components/beats/beats-store-content";
 
 export const metadata: Metadata = {
-  title: "Browse Beats | Trevor Beats",
+  title: "Browse Beats",
   description:
-    "Explore high-quality trap, drill, afro, and hip-hop beats by Trevor Beats. Filter by genre, mood, BPM, and find the perfect sound for your next release.",
+    "Browse premium trap, drill, afro, hip-hop, dancehall, and R&B beats by Trevor Beats. Search, filter, preview, and license the right sound for your next release.",
   alternates: {
     canonical: "/beats",
   },
   openGraph: {
     title: "Browse Beats | Trevor Beats",
     description:
-      "Discover premium beats for artists. Trap, drill, afro, and hip-hop instrumentals available for licensing.",
+      "Search and preview premium beats by genre, mood, BPM, and style.",
     url: "/beats",
     siteName: "Trevor Beats",
     type: "website",
     images: [
       {
-        url: "/trevor-_word_black.png", 
+        url: "/essentials/trevor-og.png",
         width: 1200,
         height: 630,
-        alt: "Trevor Beats Store",
+        alt: "Trevor Beats store",
       },
     ],
   },
@@ -28,8 +28,8 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Browse Beats | Trevor Beats",
     description:
-      "Find your next hit. Browse premium beats and license instantly.",
-    images: ["/trevor-_word_black.png"],
+      "Find premium beats and license the right sound for your next release.",
+    images: ["/essentials/trevor-og.png"],
   },
 };
 

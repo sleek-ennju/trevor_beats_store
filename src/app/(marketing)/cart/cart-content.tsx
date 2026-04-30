@@ -1,0 +1,485 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  CheckCircle2,
+  ChevronDown,
+  Coins,
+  CreditCard,
+  Share2,
+  ShoppingCart,
+  Trash2,
+} from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+
+import { cn } from "@/lib/utils/utils";
+import { useCartStore } from "@/store/cart-store";
+import { useCartToastStore } from "@/store/cart-toast-store";
+
+const USD_TO_NGN = 1367.78;
+
+type PaymentMethod = "card" | "paypal" | "crypto";
+
+function formatUSD(value: number) {
+  return `$${value.toFixed(2)}`;
+}
+
+function formatNGN(value: number) {
+  return `₦${value.toLocaleString("en-NG", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+function getPaymentMethodLabel(method: PaymentMethod) {
+  if (method === "card") return "card";
+  if (method === "paypal") return "PayPal";
+  return "crypto";
+}
+
+export default function CartContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const items = useCartStore((state) => state.items);
+  const removeFromCart = useCartStore((state) => state.removeFromCart);
+  const showToast = useCartToastStore((state) => state.showToast);
+
+  const [openBilling, setOpenBilling] = useState(false);
+  const [processingMethod, setProcessingMethod] =
+    useState<PaymentMethod | null>(null);
+  const [completedMethod, setCompletedMethod] =
+    useState<PaymentMethod | null>(null);
+  const [itemToRemove, setItemToRemove] = useState<null | {
+    id: string;
+    licenseId: string;
+  }>(null);
+
+  const checkoutStarted = searchParams.get("checkout") === "true";
+
+  const total = items.reduce((acc, item) => acc + item.price, 0);
+  const localTotal = total * USD_TO_NGN;
+
+  const shareCart = async () => {
+    const cartUrl = window.location.href;
+
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: "Trevor Beats Cart",
+          text: "Check out my selected beat licenses.",
+          url: cartUrl,
+        });
+
+        showToast("Cart shared");
+        return;
+      }
+
+      await navigator.clipboard.writeText(cartUrl);
+      showToast("Cart link copied");
+    } catch {
+      try {
+        await navigator.clipboard.writeText(cartUrl);
+        showToast("Cart link copied");
+      } catch {
+        showToast("Could not share cart");
+      }
+    }
+  };
+
+  const handlePaymentMethodClick = (method: PaymentMethod) => {
+    setProcessingMethod(method);
+
+    window.setTimeout(() => {
+      setProcessingMethod(null);
+      setCompletedMethod(method);
+    }, 1400);
+  };
+
+  const handleRemoveConfirmed = () => {
+    if (!itemToRemove) return;
+
+    removeFromCart(itemToRemove.id, itemToRemove.licenseId);
+    setItemToRemove(null);
+
+    if (items.length <= 1) {
+      setCompletedMethod(null);
+      router.replace("/cart", { scroll: false });
+    }
+  };
+
+  return (
+    <main className="mx-auto w-full max-w-7xl px-4 py-10 md:px-6 lg:py-14">
+      <h1 className="mb-8 font-heading text-3xl font-semibold text-foreground">
+        Cart
+      </h1>
+
+      {items.length === 0 ? (
+        <section className="relative overflow-hidden rounded-3xl border border-border bg-card/80 px-6 py-20 text-center md:px-10 md:py-24">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(34,197,94,0.10),transparent_45%)]" />
+          <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
+
+          <div className="relative mx-auto flex max-w-xl flex-col items-center">
+            <div className="mb-6 inline-flex h-16 w-16 items-center justify-center rounded-2xl border border-primary/30 bg-primary/10 text-primary shadow-[0_0_24px_rgba(34,197,94,0.14)]">
+              <ShoppingCart className="h-7 w-7" />
+            </div>
+
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+              Cart is empty
+            </p>
+
+            <h2 className="font-heading text-2xl font-semibold text-foreground md:text-3xl">
+              No licenses selected yet
+            </h2>
+
+            <p className="mt-4 max-w-md text-sm leading-6 text-muted-foreground md:text-base">
+              Browse Trevor Beats, preview your favorite sounds, and select the
+              license that fits your next release.
+            </p>
+
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link
+                href="/beats"
+                className="inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3 font-semibold text-white transition-all duration-200 hover:bg-primary-hover active:scale-95"
+              >
+                Browse Beats
+              </Link>
+
+              <Link
+                href="/"
+                className="inline-flex items-center justify-center rounded-xl border border-border bg-card px-6 py-3 font-semibold text-foreground transition-all duration-200 hover:bg-muted active:scale-95"
+              >
+                Back Home
+              </Link>
+            </div>
+          </div>
+        </section>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
+          <section className="space-y-7">
+            <div className="overflow-hidden rounded-xl bg-card">
+              <button
+                type="button"
+                onClick={() => setOpenBilling((prev) => !prev)}
+                className="flex w-full items-center justify-between px-5 py-4 text-left"
+              >
+                <span className="text-lg font-semibold text-foreground">
+                  Billing and licensing information
+                </span>
+
+                <ChevronDown
+                  className={cn(
+                    "h-5 w-5 text-foreground transition-transform duration-200",
+                    openBilling && "rotate-180"
+                  )}
+                />
+              </button>
+
+              {openBilling && (
+                <div className="border-t border-border px-5 py-4 text-sm leading-6 text-muted-foreground">
+                  Your selected license determines the usage rights, file access,
+                  and distribution terms for each beat.
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-0">
+              <AnimatePresence initial={false}>
+                {items.map((item, index) => (
+                  <motion.article
+                    key={`${item.id}-${item.licenseId}`}
+                    layout
+                    initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{
+                      opacity: 0,
+                      x: -24,
+                      scale: 0.96,
+                      filter: "blur(4px)",
+                    }}
+                    transition={{
+                      duration: 0.24,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className={cn(
+                      "flex gap-4 py-7",
+                      index !== items.length - 1 && "border-b border-border"
+                    )}
+                  >
+                    <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg md:h-24 md:w-24">
+                      <Image
+                        src={item.artworkSrc}
+                        alt={`${item.title} artwork`}
+                        fill
+                        className="object-cover"
+                        sizes="96px"
+                      />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <h2 className="text-base font-semibold text-foreground md:text-lg">
+                        {item.title}
+                      </h2>
+
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {item.producer}
+                      </p>
+
+                      <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground md:text-base">
+                        {item.licenseName}
+                      </p>
+                    </div>
+
+                    <div className="flex shrink-0 flex-col items-end justify-between gap-4">
+                      <p className="text-lg font-semibold text-foreground">
+                        {formatUSD(item.price)}
+                      </p>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setItemToRemove({
+                            id: item.id,
+                            licenseId: item.licenseId,
+                          })
+                        }
+                        aria-label={`Remove ${item.title} from cart`}
+                        className="text-muted-foreground transition-colors hover:text-red-500"
+                      >
+                        <Trash2 className="h-5 w-5" />
+                      </button>
+                    </div>
+                  </motion.article>
+                ))}
+              </AnimatePresence>
+            </div>
+          </section>
+
+          <aside className="h-fit rounded-xl bg-card p-6 lg:sticky lg:top-28">
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="text-xl font-semibold text-foreground">
+                Cart Summary
+              </h2>
+
+              <button
+                type="button"
+                onClick={shareCart}
+                className="inline-flex items-center gap-2 rounded-xl bg-muted px-4 py-3 text-sm font-medium text-foreground transition-colors hover:bg-muted/80"
+              >
+                <Share2 className="h-5 w-5" />
+                Share cart
+              </button>
+            </div>
+
+            <div className="mt-8 space-y-7">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-muted-foreground">Items Total</p>
+                </div>
+
+                <div className="text-right">
+                  <p className="font-semibold text-foreground">
+                    {formatUSD(total)}
+                  </p>
+
+                  <p className="mt-3 text-sm text-muted-foreground">
+                    {formatNGN(localTotal)}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-xl font-semibold text-foreground">
+                    Subtotal({items.length}{" "}
+                    {items.length === 1 ? "item" : "items"})
+                  </p>
+
+                  <p className="mt-5 text-muted-foreground">
+                    Local equivalent
+                  </p>
+                </div>
+
+                <div className="text-right">
+                  <p className="text-xl font-semibold text-foreground">
+                    {formatUSD(total)}
+                  </p>
+
+                  <p className="mt-5 text-sm text-muted-foreground">
+                    {formatNGN(localTotal)}
+                  </p>
+                </div>
+              </div>
+
+              {checkoutStarted ? (
+                <>
+                  <p className="text-center text-sm text-muted-foreground">
+                    You are checking out as{" "}
+                    <span className="text-foreground">@johndoe</span>, not you?{" "}
+                    <button type="button" className="font-medium text-primary">
+                      Logout
+                    </button>
+                  </p>
+
+                  {completedMethod ? (
+                    <div className="rounded-2xl border border-primary/30 bg-primary/10 px-5 py-8 text-center">
+                      <div className="mx-auto mb-5 inline-flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-[0_0_24px_rgba(34,197,94,0.25)]">
+                        <CheckCircle2 className="h-7 w-7" />
+                      </div>
+
+                      <h3 className="text-xl font-semibold text-foreground">
+                        Payment setup complete
+                      </h3>
+
+                      <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-muted-foreground">
+                        Your {getPaymentMethodLabel(completedMethod)} checkout
+                        flow is ready. Real payment processing will be connected
+                        when the backend and payment provider are integrated.
+                      </p>
+
+                      <button
+                        type="button"
+                        onClick={() => setCompletedMethod(null)}
+                        className="mt-6 rounded-xl border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+                      >
+                        Choose another method
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <button
+                        type="button"
+                        disabled={processingMethod !== null}
+                        onClick={() => handlePaymentMethodClick("card")}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary px-4 py-4 font-semibold text-primary transition-colors hover:bg-primary/10 disabled:pointer-events-none disabled:opacity-70"
+                      >
+                        <CreditCard className="h-5 w-5" />
+                        {processingMethod === "card"
+                          ? "Preparing card checkout..."
+                          : "Credit/Debit Card"}
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={processingMethod !== null}
+                        onClick={() => handlePaymentMethodClick("paypal")}
+                        className="group flex w-full items-center justify-center rounded-xl bg-[#ffc439] px-4 py-4 shadow-inner shadow-black/5 transition-all duration-300 hover:shadow-[0_0_22px_rgba(255,196,57,0.35)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70"
+                      >
+                        {processingMethod === "paypal" ? (
+                          <span className="font-semibold text-[#003087]">
+                            Connecting to PayPal...
+                          </span>
+                        ) : (
+                          <Image
+                            src="/essentials/paypal-logo.svg"
+                            alt="PayPal"
+                            width={92}
+                            height={26}
+                            className="transition-transform duration-300 group-hover:scale-[1.04]"
+                          />
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={processingMethod !== null}
+                        onClick={() => handlePaymentMethodClick("crypto")}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-4 font-semibold text-white transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-70"
+                      >
+                        <Coins className="h-5 w-5" />
+                        {processingMethod === "crypto"
+                          ? "Preparing crypto checkout..."
+                          : "Pay with Crypto"}
+                      </button>
+                    </div>
+                  )}
+
+                  <p className="text-center text-sm leading-6 text-muted-foreground">
+                    By placing your order, you agree to our{" "}
+                    <Link href="/terms" className="font-medium text-primary">
+                      terms of services
+                    </Link>{" "}
+                    and{" "}
+                    <Link href="/privacy" className="font-medium text-primary">
+                      privacy policy.
+                    </Link>
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-center text-muted-foreground">
+                    Continue to{" "}
+                    <Link href="/login" className="font-medium text-primary">
+                      sign in
+                    </Link>{" "}
+                    or{" "}
+                    <Link href="/signup" className="font-medium text-primary">
+                      sign up
+                    </Link>
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      router.replace("/cart?checkout=true", {
+                        scroll: false,
+                      })
+                    }
+                    className="w-full rounded-xl bg-primary py-4 font-semibold text-white transition-colors hover:bg-primary-hover"
+                  >
+                    Proceed to Checkout
+                  </button>
+
+                  <p className="text-center text-sm leading-6 text-muted-foreground">
+                    By clicking the “Proceed to Checkout” button, you are
+                    agreeing to our{" "}
+                    <Link href="/terms" className="font-medium text-primary">
+                      terms of services
+                    </Link>{" "}
+                    and{" "}
+                    <Link href="/privacy" className="font-medium text-primary">
+                      privacy policy.
+                    </Link>
+                  </p>
+                </>
+              )}
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {itemToRemove && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm">
+          <div className="w-full max-w-xl rounded-2xl bg-card px-6 py-10 text-center">
+            <div className="text-6xl font-semibold text-red-500">?</div>
+
+            <p className="mx-auto mt-8 max-w-md text-lg leading-8 text-foreground">
+              Are you sure you want to remove this item from your cart?
+            </p>
+
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:justify-center">
+              <button
+                type="button"
+                onClick={() => setItemToRemove(null)}
+                className="w-full rounded-xl border border-border bg-card px-6 py-4 font-semibold text-foreground transition-colors hover:bg-muted sm:max-w-xs"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                onClick={handleRemoveConfirmed}
+                className="w-full rounded-xl bg-red-600 px-6 py-4 font-semibold text-white transition-colors hover:bg-red-700 sm:max-w-xs"
+              >
+                Remove item
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}

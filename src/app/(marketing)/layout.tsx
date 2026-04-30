@@ -1,15 +1,45 @@
 import type { Metadata } from "next";
-import { Navbar } from "@/components/layouts/navbar/navbar";
 import { AudioPreviewProvider } from "@/components/audio/audio-preview-provider";
-import { Footer } from "@/components/layouts/footer/footer";
 import { StickyPlayerShell } from "@/components/beats/sticky-player-shell";
 import { CartToast } from "@/components/cart/cart-toast";
-
-
+import { Navbar } from "@/components/layouts/navbar/navbar";
+import { Footer } from "@/components/layouts/footer/footer";
 
 export const metadata: Metadata = {
-  title: "Trevor Beats",
-  description: "Premium beats for artists ready to stand out.",
+  metadataBase: new URL("https://trevorbeats.com"),
+  title: {
+    default: "Trevor Beats | Premium Beats for Artists",
+    template: "%s | Trevor Beats",
+  },
+  description:
+    "Discover premium trap, drill, afro, hip-hop, and R&B beats by Trevor Beats. Preview instrumentals, select licenses, and find the right sound for your next release.",
+  applicationName: "Trevor Beats",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "Trevor Beats | Premium Beats for Artists",
+    description:
+      "Preview premium beats, explore licenses, and find the right sound for your next release.",
+    url: "/",
+    siteName: "Trevor Beats",
+    type: "website",
+    images: [
+      {
+        url: "/essentials/trevor-og.png",
+        width: 1200,
+        height: 630,
+        alt: "Trevor Beats",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Trevor Beats | Premium Beats for Artists",
+    description:
+      "Discover premium beats and license the right sound for your next release.",
+    images: ["/essentials/trevor-og.png"],
+  },
 };
 
 export default function MarketingLayout({
@@ -21,8 +51,11 @@ export default function MarketingLayout({
     <AudioPreviewProvider>
       <div className="flex min-h-screen flex-col bg-background text-foreground">
         <Navbar />
-        <main className="flex-1">{children}</main>
+
+        <main className="flex-1 pb-28">{children}</main>
+
         <Footer />
+
         <StickyPlayerShell />
         <CartToast />
       </div>

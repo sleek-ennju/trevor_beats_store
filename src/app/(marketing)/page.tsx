@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { HeroSection } from "@/components/sections/hero-section";
 import { FeaturedBeatsSection } from "@/components/sections/featured-beats-section";
 import { BrowseByCategorySection } from "@/components/sections/browse-by-category-section";
@@ -5,6 +7,40 @@ import { MusicServicesSection } from "@/components/sections/music-services-secti
 import { WhyArtistsChooseSection } from "@/components/sections/why-artists-choose-section";
 import { CtaBannerSection } from "@/components/sections/cta-banner-section";
 import { TrustedByIndustryProsSection } from "@/components/sections/trusted-by-industry-pros-section";
+
+
+
+export const metadata: Metadata = {
+  title: "Premium Beats for Artists Ready to Stand Out",
+  description:
+    "Explore premium beats by Trevor Beats. Preview trap, drill, afro, hip-hop, and R&B instrumentals built for artists ready to release their next hit.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "Trevor Beats | Premium Beats for Artists",
+    description:
+      "Find your next sound. Preview premium beats and explore licensing options from Trevor Beats.",
+    url: "/",
+    siteName: "Trevor Beats",
+    type: "website",
+    images: [
+      {
+        url: "/essentials/trevor-og.png",
+        width: 1200,
+        height: 630,
+        alt: "Trevor Beats homepage",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Trevor Beats | Premium Beats for Artists",
+    description:
+      "Preview premium beats and license the right sound for your next release.",
+    images: ["/essentials/trevor-og.png"],
+  },
+};
 
 export default function HomePage() {
   return (
