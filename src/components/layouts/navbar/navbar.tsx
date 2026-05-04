@@ -11,9 +11,14 @@ import { CartButton } from "./cart-button";
 import { MobileDrawer } from "./mobile-drawer";
 import { NavLinks } from "./nav-links";
 import { NavSearch } from "./nav-search";
+import Link from "next/link";
+import { useAuthStore } from "@/store/auth-store";
+
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const logout = useAuthStore((s) => s.logout);
 
   return (
     <>
@@ -56,7 +61,20 @@ export function Navbar() {
             <div className="flex items-center gap-3 sm:gap-4">
               <CartButton />
 
-              <Button className="h-12 min-w-[6.9rem] px-6">Login</Button>
+              {isAuthenticated ? (
+                <Button
+                  className="h-12 min-w-[6.9rem] px-6"
+                  onClick={logout}
+                >
+                  Logout
+                </Button>
+              ) : (
+                <Link href="/login">
+                  <Button className="h-12 min-w-[6.9rem] px-6">
+                    Login
+                  </Button>
+                </Link>
+              )}
 
               <div className="hidden xl:flex xl:items-center xl:gap-4">
                 <LanguageSwitch />
