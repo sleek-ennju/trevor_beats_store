@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { signInWithPopup, signOut } from "firebase/auth";
 import { apiClient } from "@/lib/api/api-client";
+import { auth, googleProvider } from "@/lib/firebase";
 
 type AuthUser = {
   id: string;
@@ -11,14 +13,24 @@ type AuthUser = {
 };
 
 type AuthResponseData = {
-  message: string;
-  id: string;
+  message?: string;
+  id?: string;
+  uuid?: string;
   email: string;
   roles: string;
   status?: string;
   username: string;
   accessToken: string;
-  trevorbeats: boolean;
+  trevorbeats?: boolean;
+  success?: boolean;
+  provider?: string;
+};
+
+type RegisterPayload = {
+  username: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
 };
 
 type AuthState = {
@@ -27,18 +39,18 @@ type AuthState = {
   isAuthenticated: boolean;
 
   login: (email: string, password: string) => Promise<string>;
-  register: (payload: {
-    username: string;
-    email: string;
-    password: string;
-    confirmPassword: string;
-  }) => Promise<string>;
-  logout: () => void;
+  register: (payload: RegisterPayload) => Promise<string>;
+  loginWithGoogle: () => Promise<string>;
+  logout: () => Promise<void>;
 };
+
+function getUserId(data: AuthResponseData): string {
+  return data.id ?? data.uuid ?? "";
+}
 
 function mapAuthUser(data: AuthResponseData): AuthUser {
   return {
-    id: data.id,
+    id: getUserId(data),
     email: data.email,
     username: data.username,
     roles: data.roles,
@@ -65,7 +77,7 @@ export const useAuthStore = create<AuthState>()(
           isAuthenticated: true,
         });
 
-        return response.data.message;
+        return response.data.message ?? "Login successful";
       },
 
       register: async (payload) => {
@@ -80,10 +92,32 @@ export const useAuthStore = create<AuthState>()(
           isAuthenticated: true,
         });
 
-        return response.data.message;
+        return response.data.message ?? "Registration successful";
       },
 
-      logout: () => {
+      loginWithGoogle: async () => {
+        await signOut(auth);
+
+        const result = await signInWithPopup(auth, googleProvider);
+        const firebaseToken = await result.user.getIdToken();
+
+        const response = await apiClient<AuthResponseData>("/oauth/google", {
+          method: "POST",
+          body: JSON.stringify({ token: firebaseToken }),
+        });
+
+        set({
+          user: mapAuthUser(response.data),
+          token: response.data.accessToken,
+          isAuthenticated: true,
+        });
+
+        return "Google login successful";
+      },
+
+      logout: async () => {
+        await signOut(auth).catch(() => undefined);
+
         set({
           user: null,
           token: null,

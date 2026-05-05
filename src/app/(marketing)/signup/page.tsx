@@ -12,6 +12,8 @@ export default function SignupPage() {
   const router = useRouter();
 
   const register = useAuthStore((state) => state.register);
+  const loginWithGoogle = useAuthStore((state) => state.loginWithGoogle);
+
   const showToast = useCartToastStore((state) => state.showToast);
 
   const [username, setUsername] = useState("");
@@ -57,8 +59,22 @@ export default function SignupPage() {
     }
   };
 
-  const handleGoogleSignup = () => {
-    showToast("Google signup coming soon");
+  const handleGoogleSignup = async () => {
+    try {
+      setLoading(true);
+
+      const message = await loginWithGoogle();
+
+      showToast(message);
+      router.push("/beats");
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : "Google signup failed";
+
+      showToast(message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

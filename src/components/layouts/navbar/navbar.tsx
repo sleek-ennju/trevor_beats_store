@@ -66,7 +66,7 @@ export function Navbar() {
                   className="h-12 min-w-[6.9rem] px-6"
                   onClick={logout}
                 >
-                  Logout
+                  Log out
                 </Button>
               ) : (
                 <Link href="/login">

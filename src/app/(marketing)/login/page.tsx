@@ -12,6 +12,7 @@ export default function LoginPage() {
   const router = useRouter();
 
   const login = useAuthStore((state) => state.login);
+  const loginWithGoogle = useAuthStore((state) => state.loginWithGoogle);
   const showToast = useCartToastStore((state) => state.showToast);
 
   const [email, setEmail] = useState("");
@@ -48,8 +49,22 @@ export default function LoginPage() {
     }
   };
 
-  const handleGoogleLogin = () => {
-    showToast("Google login coming soon");
+  const handleGoogleLogin = async () => {
+    try {
+      setLoading(true);
+
+      const message = await loginWithGoogle();
+
+      showToast(message);
+      router.push("/beats");
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : "Google login failed";
+
+      showToast(message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

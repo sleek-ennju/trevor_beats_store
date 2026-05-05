@@ -8,7 +8,22 @@ export type ApiResponse<T> = {
   success: boolean;
   status: number;
   data: T;
+  message?: string;
 };
+
+async function parseResponse(response: Response): Promise<unknown> {
+  const text = await response.text();
+
+  if (!text) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+}
 
 export async function apiClient<T>(
   endpoint: string,
@@ -30,16 +45,56 @@ export async function apiClient<T>(
     },
   });
 
-  const json = await response.json();
+  const parsed = await parseResponse(response);
 
-  if (!response.ok || json.success === false) {
-    const message =
-      json?.data?.message ||
-      json?.message ||
-      "Something went wrong. Please try again.";
+  if (!response.ok) {
+  if (parsed && typeof parsed === "object") {
+    // case: { message: "..." }
+    if (
+      "message" in parsed &&
+      typeof parsed.message === "string"
+    ) {
+      throw new Error(parsed.message);
+    }
 
-    throw new Error(message);
+    // case: { data: { message: "..." } }
+    if (
+      "data" in parsed &&
+      parsed.data &&
+      typeof parsed.data === "object" &&
+      "message" in parsed.data &&
+      typeof parsed.data.message === "string"
+    ) {
+      throw new Error(parsed.data.message);
+    }
+
+    // ✅ case: { data: { error: "..." } }
+    if (
+      "data" in parsed &&
+      parsed.data &&
+      typeof parsed.data === "object" &&
+      "error" in parsed.data &&
+      typeof parsed.data.error === "string"
+    ) {
+      throw new Error(parsed.data.error);
+    }
   }
 
-  return json;
+  throw new Error(`Request failed with status ${response.status}`);
+}
+
+  if (
+    parsed &&
+    typeof parsed === "object" &&
+    "success" in parsed &&
+    parsed.success === false
+  ) {
+    if ("message" in parsed && typeof parsed.message === "string") {
+      throw new Error(parsed.message);
+    }
+
+    throw new Error("Something went wrong. Please try again.");
+  }
+
+  return parsed as ApiResponse<T>;
 }
