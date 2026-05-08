@@ -1,13 +1,46 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
+
 import { cn } from "@/lib/utils/utils";
+import { buildBeatsSearchParams } from "@/lib/beats/filter-query";
 
 type NavSearchProps = {
   className?: string;
 };
 
 export function NavSearch({ className }: NavSearchProps) {
+  const router = useRouter();
+
+  const [search, setSearch] = useState("");
+
+  const handleSubmit = (
+    event: React.FormEvent<HTMLFormElement>
+  ) => {
+    event.preventDefault();
+
+    const cleanSearch = search.trim();
+
+    if (!cleanSearch) {
+      router.push("/beats");
+      return;
+    }
+
+    const params = buildBeatsSearchParams(cleanSearch, {});
+
+    router.push(`/beats?${params.toString()}`);
+  };
+
   return (
-    <div className={cn("relative w-full max-w-60 xl:max-w-64", className)}>
+    <form
+      onSubmit={handleSubmit}
+      className={cn(
+        "relative w-full max-w-60 xl:max-w-64",
+        className
+      )}
+    >
       <label htmlFor="nav-search" className="sr-only">
         Search for beats
       </label>
@@ -20,6 +53,8 @@ export function NavSearch({ className }: NavSearchProps) {
       <input
         id="nav-search"
         type="search"
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
         placeholder="What beat do you want today?"
         className={cn(
           "h-11 w-full rounded-(--radius-4) border border-border bg-muted/80",
@@ -28,6 +63,6 @@ export function NavSearch({ className }: NavSearchProps) {
           "focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
         )}
       />
-    </div>
+    </form>
   );
 }
