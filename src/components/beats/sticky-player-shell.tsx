@@ -45,6 +45,7 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
   const selectedLicense = useBeatPurchaseStore(
     (state) => state.selectedLicense
   );
+  const clearSelection = useBeatPurchaseStore((state) => state.clearSelection);
 
   const activeTrack = usePreviewPlayerStore((state) => state.activeTrack);
   const isPlaying = usePreviewPlayerStore((state) => state.isPlaying);
@@ -163,6 +164,8 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
       licenseName: selectedLicense.name,
       price: selectedLicense.price,
     });
+
+    clearSelection();
 
     showToast(`${displayTrack.title} added to cart`);
     router.push("/cart");
