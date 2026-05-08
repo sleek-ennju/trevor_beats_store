@@ -1,14 +1,18 @@
 import Link from "next/link";
-import { getFeaturedBeats } from "@/data/beats";
+
+import { getFeaturedBeatsFromApi } from "@/lib/api/beats-api";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { BeatCard } from "@/components/beats/beat-card";
 
+export async function FeaturedBeatsSection() {
+  const featuredBeats = await getFeaturedBeatsFromApi(4).catch(() => []);
 
+  if (featuredBeats.length === 0) {
+    return null;
+  }
 
-export function FeaturedBeatsSection() {
-  const featuredBeats = getFeaturedBeats(4);
   return (
     <Section spacing="xl" ariaLabelledBy="featured-beats-heading">
       <Container size="wide">

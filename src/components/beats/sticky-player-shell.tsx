@@ -72,7 +72,10 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
 
   const soulTriggerKey = useSoulTransferStore((state) => state.triggerKey);
 
-  const displayTrack = activeTrack ?? selectedBeat;
+  const displayTrack =
+  selectedLicense && selectedBeat
+    ? selectedBeat
+    : activeTrack ?? selectedBeat;
 
   if (!displayTrack || (!activeTrack && !selectedLicense)) {
     return null;
