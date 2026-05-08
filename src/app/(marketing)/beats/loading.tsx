@@ -2,35 +2,46 @@ import { Container } from "@/components/ui/container";
 
 export default function BeatsStoreLoading() {
   return (
-    <Container size="wide" className="py-10">
-      <div className="h-36 animate-pulse rounded-3xl bg-card md:h-40" />
+    <Container size="wide" className="py-8 md:py-10">
+      <div className="space-y-10">
+        <section>
+          <div className="mb-8 flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <div className="h-3 w-24 animate-pulse rounded-full bg-primary/20" />
 
-      <div className="mt-6 h-14 animate-pulse rounded-xl bg-card" />
+              <div className="mt-4 h-10 w-64 animate-pulse rounded-2xl bg-muted" />
 
-      <div className="mt-5 flex flex-wrap gap-3">
-        {Array.from({ length: 6 }).map((_, index) => (
-          <div
-            key={index}
-            className="h-8 w-24 animate-pulse rounded-lg bg-card"
-          />
-        ))}
-      </div>
-
-      <div className="mt-10 grid grid-cols-2 gap-6 md:grid-cols-3 xl:grid-cols-4">
-        {Array.from({ length: 8 }).map((_, index) => (
-          <div
-            key={index}
-            className="overflow-hidden rounded-(--radius-4) border border-border bg-card/80"
-          >
-            <div className="aspect-[1.06/1] animate-pulse bg-muted" />
-
-            <div className="space-y-3 p-4">
-              <div className="h-4 w-3/4 animate-pulse rounded bg-muted" />
-              <div className="h-3 w-1/2 animate-pulse rounded bg-muted" />
-              <div className="h-9 w-full animate-pulse rounded-(--radius-3) bg-muted" />
+              <div className="mt-4 h-4 w-80 animate-pulse rounded bg-muted" />
             </div>
+
+            <div className="h-10 w-24 animate-pulse rounded-full bg-muted" />
           </div>
-        ))}
+
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <div
+                key={index}
+                className="overflow-hidden rounded-(--radius-4) border border-border bg-card/70"
+              >
+                <div className="aspect-square animate-pulse bg-muted/70" />
+
+                <div className="space-y-3 p-4">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="space-y-2">
+                      <div className="h-4 w-36 animate-pulse rounded bg-muted" />
+
+                      <div className="h-3 w-24 animate-pulse rounded bg-muted" />
+                    </div>
+
+                    <div className="h-4 w-14 animate-pulse rounded bg-muted" />
+                  </div>
+
+                  <div className="mt-2 h-11 w-full animate-pulse rounded-xl bg-muted/80" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
       </div>
     </Container>
   );
