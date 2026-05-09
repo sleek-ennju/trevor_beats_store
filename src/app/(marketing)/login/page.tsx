@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 
@@ -10,10 +10,11 @@ import { useCartToastStore } from "@/store/cart-toast-store";
 
 export default function LoginPage() {
   const router = useRouter();
-
+  const searchParams = useSearchParams();
   const login = useAuthStore((state) => state.login);
   const loginWithGoogle = useAuthStore((state) => state.loginWithGoogle);
   const showToast = useCartToastStore((state) => state.showToast);
+  const redirectTo = searchParams.get("redirect") ?? "/beats";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -36,7 +37,8 @@ export default function LoginPage() {
 
       showToast(message || "Login successful");
 
-      router.push("/beats"); // redirect after login
+      router.push(redirectTo);
+      
     } catch (error: unknown) {
         const message =
             error instanceof Error
@@ -56,7 +58,8 @@ export default function LoginPage() {
       const message = await loginWithGoogle();
 
       showToast(message);
-      router.push("/beats");
+      router.push(redirectTo);
+      
     } catch (error: unknown) {
       const message =
         error instanceof Error ? error.message : "Google login failed";

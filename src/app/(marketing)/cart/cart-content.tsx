@@ -18,6 +18,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils/utils";
 import { useCartStore } from "@/store/cart-store";
 import { useCartToastStore } from "@/store/cart-toast-store";
+import { useAuthStore } from "@/store/auth-store";
 
 const USD_TO_NGN = 1367.78;
 
@@ -44,9 +45,16 @@ export default function CartContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
+  const user = useAuthStore((state) => state.user);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const logout = useAuthStore((state) => state.logout);
+
   const items = useCartStore((state) => state.items);
   const removeFromCart = useCartStore((state) => state.removeFromCart);
   const showToast = useCartToastStore((state) => state.showToast);
+
+  const checkoutStarted = searchParams.get("checkout") === "true";
+  const checkoutIsProtected = checkoutStarted && !isAuthenticated;
 
   const [openBilling, setOpenBilling] = useState(false);
   const [processingMethod, setProcessingMethod] =
@@ -58,19 +66,23 @@ export default function CartContent() {
     licenseId: string;
   }>(null);
 
-  const checkoutStarted = searchParams.get("checkout") === "true";
-
   const total = items.reduce((acc, item) => acc + item.price, 0);
   const localTotal = total * USD_TO_NGN;
+  const checkoutUsername = user?.username?.trim() || user?.email || "user";
 
   const shareCart = async () => {
     const cartUrl = `${window.location.origin}/cart`;
 
     const cartSummary = items
-      .map((item) => `${item.title} - ${item.licenseName} (${formatUSD(item.price)})`)
+      .map(
+        (item) =>
+          `${item.title} - ${item.licenseName} (${formatUSD(item.price)})`
+      )
       .join("\n");
 
-    const shareText = `Trevor Beats Cart\n\n${cartSummary}\n\nTotal: ${formatUSD(total)} / ${formatNGN(localTotal)}`;
+    const shareText = `Trevor Beats Cart\n\n${cartSummary}\n\nTotal: ${formatUSD(
+      total
+    )} / ${formatNGN(localTotal)}`;
 
     try {
       if (navigator.share) {
@@ -97,6 +109,12 @@ export default function CartContent() {
   };
 
   const handlePaymentMethodClick = (method: PaymentMethod) => {
+    if (checkoutIsProtected) {
+      showToast("Please sign in to continue checkout");
+      router.push("/login?redirect=/cart?checkout=true");
+      return;
+    }
+
     setProcessingMethod(method);
 
     window.setTimeout(() => {
@@ -117,6 +135,28 @@ export default function CartContent() {
     }
   };
 
+  const proceedToCheckout = () => {
+    if (!isAuthenticated) {
+      showToast("Please sign in to continue checkout");
+      router.push("/login?redirect=/cart?checkout=true");
+      return;
+    }
+
+    router.replace("/cart?checkout=true", { scroll: false });
+  };
+
+  const handleLoginForCheckout = () => {
+    showToast("Please sign in to continue checkout");
+    router.push("/login?redirect=/cart?checkout=true");
+  };
+
+  const handleLogoutDuringCheckout = async () => {
+    await logout();
+    setCompletedMethod(null);
+    showToast("Logged out");
+    router.push("/login?redirect=/cart?checkout=true");
+  };
+
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-10 pb-44 md:px-6 lg:py-14">
       <h1 className="mb-8 font-heading text-3xl font-semibold text-foreground">
@@ -126,7 +166,7 @@ export default function CartContent() {
       {items.length === 0 ? (
         <section className="relative overflow-hidden rounded-3xl border border-border bg-card/80 px-6 py-20 text-center md:px-10 md:py-24">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(34,197,94,0.10),transparent_45%)]" />
-          <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
+          <div className="absolute inset-x-10 top-0 h-px bg-linear-to-r from-transparent via-primary/40 to-transparent" />
 
           <div className="relative mx-auto flex max-w-xl flex-col items-center">
             <div className="mb-6 inline-flex h-16 w-16 items-center justify-center rounded-2xl border border-primary/30 bg-primary/10 text-primary shadow-[0_0_24px_rgba(34,197,94,0.14)]">
@@ -321,99 +361,161 @@ export default function CartContent() {
               </div>
 
               {checkoutStarted ? (
-                <>
-                  <p className="text-center text-sm text-muted-foreground">
-                    You are checking out as{" "}
-                    <span className="text-foreground">@johndoe</span>, not you?{" "}
-                    <button type="button" className="font-medium text-primary">
-                      Logout
-                    </button>
-                  </p>
-
-                  {completedMethod ? (
-                    <div className="rounded-2xl border border-primary/30 bg-primary/10 px-5 py-8 text-center">
-                      <div className="mx-auto mb-5 inline-flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-[0_0_24px_rgba(34,197,94,0.25)]">
-                        <CheckCircle2 className="h-7 w-7" />
+                checkoutIsProtected ? (
+                  <>
+                    <div className="rounded-2xl border border-border bg-background/70 px-5 py-8 text-center">
+                      <div className="mx-auto mb-5 inline-flex h-14 w-14 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-primary">
+                        <CreditCard className="h-6 w-6" />
                       </div>
 
                       <h3 className="text-xl font-semibold text-foreground">
-                        Payment setup complete
+                        Sign in to continue checkout
                       </h3>
 
                       <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-muted-foreground">
-                        Your {getPaymentMethodLabel(completedMethod)} checkout
-                        flow is ready. Real payment processing will be connected
-                        when the backend and payment provider are integrated.
+                        Your cart is ready. Please sign in or create an account
+                        to continue to payment.
                       </p>
 
                       <button
                         type="button"
-                        onClick={() => setCompletedMethod(null)}
-                        className="mt-6 rounded-xl border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+                        onClick={handleLoginForCheckout}
+                        className="mt-6 w-full rounded-xl bg-primary px-5 py-3 font-semibold text-white transition-colors hover:bg-primary-hover"
                       >
-                        Choose another method
+                        Sign in to checkout
                       </button>
+
+                      <p className="mt-4 text-sm text-muted-foreground">
+                        Don&apos;t have an account?{" "}
+                        <Link
+                          href="/signup"
+                          className="font-medium text-primary underline-offset-4 hover:underline"
+                        >
+                          Sign up
+                        </Link>
+                      </p>
                     </div>
-                  ) : (
-                    <div className="space-y-4">
+
+                    <p className="text-center text-sm leading-6 text-muted-foreground">
+                      By continuing, you agree to our{" "}
+                      <Link href="/terms" className="font-medium text-primary">
+                        terms of services
+                      </Link>{" "}
+                      and{" "}
+                      <Link
+                        href="/privacy"
+                        className="font-medium text-primary"
+                      >
+                        privacy policy.
+                      </Link>
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-center text-sm text-muted-foreground">
+                      You are checking out as{" "}
+                      <span className="font-medium text-foreground">
+                        @{checkoutUsername}
+                      </span>
+                      , not you?{" "}
                       <button
                         type="button"
-                        disabled={processingMethod !== null}
-                        onClick={() => handlePaymentMethodClick("card")}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary px-4 py-4 font-semibold text-primary transition-colors hover:bg-primary/10 disabled:pointer-events-none disabled:opacity-70"
+                        onClick={handleLogoutDuringCheckout}
+                        className="font-medium text-primary underline-offset-4 hover:underline"
                       >
-                        <CreditCard className="h-5 w-5" />
-                        {processingMethod === "card"
-                          ? "Preparing card checkout..."
-                          : "Credit/Debit Card"}
+                        Logout
                       </button>
+                    </p>
 
-                      <button
-                        type="button"
-                        disabled={processingMethod !== null}
-                        onClick={() => handlePaymentMethodClick("paypal")}
-                        className="group flex w-full items-center justify-center rounded-xl bg-[#ffc439] px-4 py-4 shadow-inner shadow-black/5 transition-all duration-300 hover:shadow-[0_0_22px_rgba(255,196,57,0.35)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70"
+                    {completedMethod ? (
+                      <div className="rounded-2xl border border-primary/30 bg-primary/10 px-5 py-8 text-center">
+                        <div className="mx-auto mb-5 inline-flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-[0_0_24px_rgba(34,197,94,0.25)]">
+                          <CheckCircle2 className="h-7 w-7" />
+                        </div>
+
+                        <h3 className="text-xl font-semibold text-foreground">
+                          Payment setup complete
+                        </h3>
+
+                        <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-muted-foreground">
+                          Your {getPaymentMethodLabel(completedMethod)} checkout
+                          flow is ready. Real payment processing will be
+                          connected when the backend and payment provider are
+                          integrated.
+                        </p>
+
+                        <button
+                          type="button"
+                          onClick={() => setCompletedMethod(null)}
+                          className="mt-6 rounded-xl border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+                        >
+                          Choose another method
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        <button
+                          type="button"
+                          disabled={processingMethod !== null}
+                          onClick={() => handlePaymentMethodClick("card")}
+                          className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary px-4 py-4 font-semibold text-primary transition-colors hover:bg-primary/10 disabled:pointer-events-none disabled:opacity-70"
+                        >
+                          <CreditCard className="h-5 w-5" />
+                          {processingMethod === "card"
+                            ? "Preparing card checkout..."
+                            : "Credit/Debit Card"}
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={processingMethod !== null}
+                          onClick={() => handlePaymentMethodClick("paypal")}
+                          className="group flex w-full items-center justify-center rounded-xl bg-[#ffc439] px-4 py-4 shadow-inner shadow-black/5 transition-all duration-300 hover:shadow-[0_0_22px_rgba(255,196,57,0.35)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70"
+                        >
+                          {processingMethod === "paypal" ? (
+                            <span className="font-semibold text-[#003087]">
+                              Connecting to PayPal...
+                            </span>
+                          ) : (
+                            <Image
+                              src="/essentials/paypal-logo.svg"
+                              alt="PayPal"
+                              width={92}
+                              height={26}
+                              className="transition-transform duration-300 group-hover:scale-[1.04]"
+                            />
+                          )}
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={processingMethod !== null}
+                          onClick={() => handlePaymentMethodClick("crypto")}
+                          className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-4 font-semibold text-white transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-70"
+                        >
+                          <Coins className="h-5 w-5" />
+                          {processingMethod === "crypto"
+                            ? "Preparing crypto checkout..."
+                            : "Pay with Crypto"}
+                        </button>
+                      </div>
+                    )}
+
+                    <p className="text-center text-sm leading-6 text-muted-foreground">
+                      By placing your order, you agree to our{" "}
+                      <Link href="/terms" className="font-medium text-primary">
+                        terms of services
+                      </Link>{" "}
+                      and{" "}
+                      <Link
+                        href="/privacy"
+                        className="font-medium text-primary"
                       >
-                        {processingMethod === "paypal" ? (
-                          <span className="font-semibold text-[#003087]">
-                            Connecting to PayPal...
-                          </span>
-                        ) : (
-                          <Image
-                            src="/essentials/paypal-logo.svg"
-                            alt="PayPal"
-                            width={92}
-                            height={26}
-                            className="transition-transform duration-300 group-hover:scale-[1.04]"
-                          />
-                        )}
-                      </button>
-
-                      <button
-                        type="button"
-                        disabled={processingMethod !== null}
-                        onClick={() => handlePaymentMethodClick("crypto")}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-4 font-semibold text-white transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-70"
-                      >
-                        <Coins className="h-5 w-5" />
-                        {processingMethod === "crypto"
-                          ? "Preparing crypto checkout..."
-                          : "Pay with Crypto"}
-                      </button>
-                    </div>
-                  )}
-
-                  <p className="text-center text-sm leading-6 text-muted-foreground">
-                    By placing your order, you agree to our{" "}
-                    <Link href="/terms" className="font-medium text-primary">
-                      terms of services
-                    </Link>{" "}
-                    and{" "}
-                    <Link href="/privacy" className="font-medium text-primary">
-                      privacy policy.
-                    </Link>
-                  </p>
-                </>
+                        privacy policy.
+                      </Link>
+                    </p>
+                  </>
+                )
               ) : (
                 <>
                   <p className="text-center text-muted-foreground">
@@ -429,11 +531,7 @@ export default function CartContent() {
 
                   <button
                     type="button"
-                    onClick={() =>
-                      router.replace("/cart?checkout=true", {
-                        scroll: false,
-                      })
-                    }
+                    onClick={proceedToCheckout}
                     className="w-full rounded-xl bg-primary py-4 font-semibold text-white transition-colors hover:bg-primary-hover"
                   >
                     Proceed to Checkout

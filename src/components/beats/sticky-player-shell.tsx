@@ -15,6 +15,7 @@ import {
 import { motion } from "framer-motion";
 
 import { cn } from "@/lib/utils/utils";
+import { useAuthStore } from "@/store/auth-store";
 import { useBeatPurchaseStore } from "@/store/beat-purchase-store";
 import { usePreviewPlayerStore } from "@/store/preview-player-store";
 import { useCartStore } from "@/store/cart-store";
@@ -40,6 +41,7 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
   const pathname = usePathname();
 
   const [optionsOpen, setOptionsOpen] = useState(false);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   const selectedBeat = useBeatPurchaseStore((state) => state.selectedBeat);
   const selectedLicense = useBeatPurchaseStore(
@@ -139,6 +141,12 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
     if (!displayTrack) return;
 
     if (isCartPage && cartHasItems) {
+      if (!isAuthenticated) {
+        showToast("Please sign in to continue checkout");
+        router.push("/login?redirect=/cart?checkout=true");
+        return;
+      }
+
       router.push("/cart?checkout=true");
       return;
     }
