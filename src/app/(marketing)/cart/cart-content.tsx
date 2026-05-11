@@ -19,6 +19,10 @@ import { cn } from "@/lib/utils/utils";
 import { useCartStore } from "@/store/cart-store";
 import { useCartToastStore } from "@/store/cart-toast-store";
 import { useAuthStore } from "@/store/auth-store";
+import {
+  initiateCheckout,
+  type PaymentMethod as BackendPaymentMethod,
+} from "@/lib/api/checkout-api";
 
 const USD_TO_NGN = 1367.78;
 
@@ -41,11 +45,13 @@ function getPaymentMethodLabel(method: PaymentMethod) {
   return "crypto";
 }
 
+
 export default function CartContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const user = useAuthStore((state) => state.user);
+  const token = useAuthStore((state) => state.token);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const logout = useAuthStore((state) => state.logout);
 
@@ -108,19 +114,54 @@ export default function CartContent() {
     }
   };
 
-  const handlePaymentMethodClick = (method: PaymentMethod) => {
-    if (checkoutIsProtected) {
+  const handlePaymentMethodClick = async (method: PaymentMethod) => {
+    if (checkoutIsProtected || !token) {
       showToast("Please sign in to continue checkout");
       router.push("/login?redirect=/cart?checkout=true");
       return;
     }
 
-    setProcessingMethod(method);
+    try {
+      setProcessingMethod(method);
 
-    window.setTimeout(() => {
+      const backendMethod: BackendPaymentMethod =
+        method === "card" ? "stripe" : method;
+
+      const response = await initiateCheckout(
+        {
+          items: items.map((item) => ({
+            beat_uuid: item.id,
+            license_tier_uuid: item.licenseId,
+            price: item.price,
+          })),
+          payment_method: backendMethod,
+          currency: "USD",
+        },
+        token
+      );
+
+      const paymentUrl = response.data.payment_url;
+
+      if (paymentUrl) {
+        window.location.href = paymentUrl;
+        return;
+      }
+
+      if (backendMethod === "crypto") {
+        showToast("Crypto payment details received");
+        setCompletedMethod(method);
+        return;
+      }
+
+      showToast("Payment link was not returned");
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : "Could not start checkout";
+
+      showToast(message);
+    } finally {
       setProcessingMethod(null);
-      setCompletedMethod(method);
-    }, 1400);
+    }
   };
 
   const handleRemoveConfirmed = () => {

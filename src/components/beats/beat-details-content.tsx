@@ -72,6 +72,8 @@ function mapLicenseToOption(license: BeatLicense): LicenseOption {
   };
 }
 
+
+
 export function BeatDetailsContent({
   beat,
   relatedBeats,
@@ -143,6 +145,7 @@ export function BeatDetailsContent({
     });
   };
 
+  console.log(beat);
   return (
     <>
       <Container size="wide" className="py-10 pb-32">
