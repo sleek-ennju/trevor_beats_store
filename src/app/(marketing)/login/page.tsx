@@ -108,7 +108,10 @@ export default function LoginPage() {
                 Password
               </label>
 
-              <span className="text-xs text-primary cursor-pointer">
+              <span 
+                className="text-xs text-primary cursor-pointer"
+                onClick={() => router.push("/forgot-password")}
+              >
                 Forgot password?
               </span>
             </div>
