@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Heart, ListMusic, Pause, Play, Share2 } from "lucide-react";
+import { Heart, Pause, Play, Share2 } from "lucide-react";
 import { cn } from "@/lib/utils/utils";
 
 
@@ -15,7 +15,7 @@ type BeatHeaderProps = {
   isPlaying?: boolean;
   onPlay?: () => void;
   onLike?: () => void;
-  onAddToPlaylist?: () => void;
+  // onAddToPlaylist?: () => void;
   onShare?: () => void;
   className?: string;
 };
@@ -29,7 +29,7 @@ export function BeatHeader({
   isPlaying = false,
   onPlay,
   onLike,
-  onAddToPlaylist,
+  // onAddToPlaylist,
   onShare,
   className,
 }: BeatHeaderProps) {
@@ -90,14 +90,14 @@ export function BeatHeader({
                 <span>{likeCount}</span>
               </button>
 
-              <button
+              {/* <button
                 type="button"
                 onClick={onAddToPlaylist}
                 aria-label={`Add ${title} to playlist`}
                 className="inline-flex items-center justify-center text-foreground transition-colors hover:text-primary"
               >
                 <ListMusic className="h-5 w-5" />
-              </button>
+              </button> */}
 
               <button
                 type="button"

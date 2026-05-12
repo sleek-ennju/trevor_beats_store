@@ -1,14 +1,17 @@
 "use client";
 
+import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Pause, Play } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils/utils";
 import {
   type PreviewTrack,
   usePreviewPlayerStore,
 } from "@/store/preview-player-store";
+import { recordBeatPlay } from "@/lib/api/beats-api";
 
 type BeatCardProps = {
   id: string;
@@ -37,6 +40,8 @@ export function BeatCard({
   producer = "Trevor Beats",
   className,
 }: BeatCardProps) {
+  const playTrackedRef = useRef(false);
+
   const activeTrack = usePreviewPlayerStore((state) => state.activeTrack);
   const isPlaying = usePreviewPlayerStore((state) => state.isPlaying);
   const toggleTrack = usePreviewPlayerStore((state) => state.toggleTrack);
@@ -54,7 +59,14 @@ export function BeatCard({
   const showPause = isActive && isPlaying;
 
   const handlePreviewClick = () => {
+    const shouldRecordPlay = !showPause && !playTrackedRef.current;
+
     toggleTrack(track);
+
+    if (shouldRecordPlay) {
+      playTrackedRef.current = true;
+      void recordBeatPlay(id);
+    }
   };
 
   return (
@@ -130,11 +142,7 @@ export function BeatCard({
           </p>
         </div>
 
-        <Link
-          href={href}
-          aria-label={`Get license for ${title}`}
-          className="block"
-        >
+        <Link href={href} aria-label={`Get license for ${title}`} className="block">
           <Button
             variant="outline"
             className={cn(

@@ -66,6 +66,20 @@ type SingleBeatApiData = {
   beat: BackendBeat;
 };
 
+type RecordBeatPlayData = {
+  success: boolean;
+  message: string;
+  played: boolean;
+  response: boolean;
+};
+
+type RecordBeatLikeData = {
+  success: boolean;
+  message: string;
+  liked: boolean;
+  response: boolean;
+};
+
 export type BeatsQueryParams = {
   search?: string;
   category?: string;
@@ -263,4 +277,20 @@ export async function getRelatedBeatsFromApi({
     })
     .map((item) => item.beat)
     .slice(0, limit);
+}
+
+export async function recordBeatPlay(uuid: string) {
+  try {
+    await apiClient<RecordBeatPlayData>(`/beat/play/${uuid}`, {
+      method: "POST",
+    });
+  } catch {
+    // Play tracking should not break audio playback.
+  }
+}
+
+export async function recordBeatLike(uuid: string) {
+  return apiClient<RecordBeatLikeData>(`/beat/likes/${uuid}`, {
+    method: "POST",
+  });
 }

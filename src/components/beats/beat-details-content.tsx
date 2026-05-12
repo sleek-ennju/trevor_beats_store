@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import { BeatHeader } from "@/components/beats/beat-header";
 import {
@@ -16,7 +16,9 @@ import { Container } from "@/components/ui/container";
 import type { Beat, BeatLicense } from "@/types/beat";
 import type { Comment } from "@/types/comment";
 
+import { recordBeatPlay, recordBeatLike } from "@/lib/api/beats-api";
 import { useBeatPurchaseStore } from "@/store/beat-purchase-store";
+import { useCartToastStore } from "@/store/cart-toast-store";
 import {
   type PreviewTrack,
   usePreviewPlayerStore,
@@ -39,7 +41,11 @@ function buildLicenseFeatures(license: BeatLicense) {
   if (license.maxDownloads === null) {
     features.push("Unlimited downloads");
   } else {
-    features.push(`${license.maxDownloads} download${license.maxDownloads === 1 ? "" : "s"}`);
+    features.push(
+      `${license.maxDownloads} download${
+        license.maxDownloads === 1 ? "" : "s"
+      }`
+    );
   }
 
   if (license.maxStreams === null) {
@@ -72,13 +78,17 @@ function mapLicenseToOption(license: BeatLicense): LicenseOption {
   };
 }
 
-
-
 export function BeatDetailsContent({
   beat,
   relatedBeats,
 }: BeatDetailsContentProps) {
   const [commentModalOpen, setCommentModalOpen] = useState(false);
+  const playTrackedRef = useRef(false);
+
+  const [likeCount, setLikeCount] = useState(beat.likes);
+  const [likeLoading, setLikeLoading] = useState(false);
+  const [hasLiked, setHasLiked] = useState(false);
+  const showToast = useCartToastStore((state) => state.showToast);
 
   const selectedLicense = useBeatPurchaseStore((state) => state.selectedLicense);
   const setSelectedBeat = useBeatPurchaseStore((state) => state.setSelectedBeat);
@@ -125,7 +135,64 @@ export function BeatDetailsContent({
   const showPause = Boolean(isActive && isPlaying);
 
   const handlePlay = () => {
+    const shouldRecordPlay = !showPause && !playTrackedRef.current;
+
     toggleTrack(track, detailsQueue);
+
+    if (shouldRecordPlay) {
+      playTrackedRef.current = true;
+      void recordBeatPlay(beat.id);
+    }
+  };
+
+  const handleLike = async () => {
+    if (likeLoading || hasLiked) return;
+
+    try {
+      setLikeLoading(true);
+
+      const response = await recordBeatLike(beat.id);
+
+      if (response.data.liked) {
+        setHasLiked(true);
+        setLikeCount((prev) => prev + 1);
+      }
+    } catch {
+      // Like should not break the page.
+    } finally {
+      setLikeLoading(false);
+    }
+  };
+
+  const handleShareBeat = async () => {
+    const beatUrl =
+      typeof window === "undefined"
+        ? `/beats/${beat.slug}`
+        : `${window.location.origin}/beats/${beat.slug}`;
+
+    const shareText = `Listen to "${beat.title}" by Trevor Beats\n\n${beat.genre} • ${beat.bpm} BPM • ${beat.key}`;
+
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: `${beat.title} | Trevor Beats`,
+          text: shareText,
+          url: beatUrl,
+        });
+
+        return;
+      }
+
+      await navigator.clipboard.writeText(`${shareText}\n\n${beatUrl}`);
+      showToast("Beat link copied");
+    } catch {
+      try {
+        await navigator.clipboard.writeText(`${shareText}\n\n${beatUrl}`);
+        showToast("Beat shared");
+      } catch {
+        // silently fail
+      }
+    }
   };
 
   const handleSelectLicense = (license: LicenseOption) => {
@@ -145,7 +212,6 @@ export function BeatDetailsContent({
     });
   };
 
-  console.log(beat);
   return (
     <>
       <Container size="wide" className="py-10 pb-32">
@@ -155,12 +221,12 @@ export function BeatDetailsContent({
             producer="Trevor Beats"
             artworkSrc={beat.image}
             playCount={beat.plays}
-            likeCount={beat.likes}
+            likeCount={likeCount}
+            onLike={handleLike}
             isPlaying={showPause}
             onPlay={handlePlay}
-            onLike={() => {}}
-            onAddToPlaylist={() => {}}
-            onShare={() => {}}
+            // onAddToPlaylist={() => {}}
+            onShare={handleShareBeat}
           />
 
           <div className="grid gap-4 lg:grid-cols-[1.6fr_0.8fr] lg:items-start">

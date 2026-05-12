@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,6 +8,7 @@ import { Pause, Play } from "lucide-react";
 
 import { cn } from "@/lib/utils/utils";
 import type { Beat } from "@/types/beat";
+import { recordBeatPlay } from "@/lib/api/beats-api";
 import { usePreviewPlayerStore } from "@/store/preview-player-store";
 
 type HeroPlayerCardProps = {
@@ -28,6 +30,7 @@ const bars = [
 
 export function HeroPlayerCard({ beat, className }: HeroPlayerCardProps) {
   const reduceMotion = useReducedMotion();
+  const playTrackedRef = useRef(false);
 
   const activeTrack = usePreviewPlayerStore((state) => state.activeTrack);
   const isPlaying = usePreviewPlayerStore((state) => state.isPlaying);
@@ -39,6 +42,8 @@ export function HeroPlayerCard({ beat, className }: HeroPlayerCardProps) {
   const handlePlay = () => {
     if (!beat) return;
 
+    const shouldRecordPlay = !showPause && !playTrackedRef.current;
+
     toggleTrack({
       id: beat.id,
       slug: beat.slug,
@@ -47,6 +52,11 @@ export function HeroPlayerCard({ beat, className }: HeroPlayerCardProps) {
       artworkSrc: beat.image,
       previewSrc: beat.audioUrl,
     });
+
+    if (shouldRecordPlay) {
+      playTrackedRef.current = true;
+      void recordBeatPlay(beat.id);
+    }
   };
 
   return (
@@ -59,7 +69,8 @@ export function HeroPlayerCard({ beat, className }: HeroPlayerCardProps) {
         "border border-white/10 bg-white/10 p-5 backdrop-blur-xl",
         "shadow-[0_10px_40px_rgba(0,0,0,0.35)] dark:shadow-[0_10px_50px_rgba(0,0,0,0.6)]",
         "before:absolute before:inset-0 before:bg-green-500/5 before:blur-2xl",
-        isActive && "border-primary/35 shadow-[0_10px_60px_rgba(30,166,84,0.22)]",
+        isActive &&
+          "border-primary/35 shadow-[0_10px_60px_rgba(30,166,84,0.22)]",
         className
       )}
     >
@@ -107,6 +118,7 @@ export function HeroPlayerCard({ beat, className }: HeroPlayerCardProps) {
               <p className="truncate font-heading text-lg font-semibold text-white">
                 {beat?.title ?? "Latest Beat Loading"}
               </p>
+
               <p className="truncate text-sm text-white/70">
                 {beat
                   ? `${beat.bpm} BPM · ${beat.genre}`
@@ -140,7 +152,10 @@ export function HeroPlayerCard({ beat, className }: HeroPlayerCardProps) {
         </div>
 
         <div className="mt-6">
-          <div className="flex items-end justify-between gap-2" aria-hidden="true">
+          <div
+            className="flex items-end justify-between gap-2"
+            aria-hidden="true"
+          >
             {bars.map((bar, index) => (
               <motion.span
                 key={index}
