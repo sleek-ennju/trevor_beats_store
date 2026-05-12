@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -23,8 +23,9 @@ import {
   initiateCheckout,
   type PaymentMethod as BackendPaymentMethod,
 } from "@/lib/api/checkout-api";
+import { getUsdToNgnRate } from "@/lib/api/exchange-rate-api";
 
-const USD_TO_NGN = 1367.78;
+const FALLBACK_USD_TO_NGN = 1367.78;
 
 type PaymentMethod = "card" | "paypal" | "crypto";
 
@@ -62,6 +63,8 @@ export default function CartContent() {
   const checkoutStarted = searchParams.get("checkout") === "true";
   const checkoutIsProtected = checkoutStarted && !isAuthenticated;
 
+  const [usdToNgnRate, setUsdToNgnRate] = useState(FALLBACK_USD_TO_NGN);
+
   const [openBilling, setOpenBilling] = useState(false);
   const [processingMethod, setProcessingMethod] =
     useState<PaymentMethod | null>(null);
@@ -73,7 +76,8 @@ export default function CartContent() {
   }>(null);
 
   const total = items.reduce((acc, item) => acc + item.price, 0);
-  const localTotal = total * USD_TO_NGN;
+  const localTotal = total * usdToNgnRate;
+  
   const checkoutUsername = user?.username?.trim() || user?.email || "user";
 
   const shareCart = async () => {
@@ -197,6 +201,30 @@ export default function CartContent() {
     showToast("Logged out");
     router.push("/login?redirect=/cart?checkout=true");
   };
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchRate = async () => {
+      try {
+        const rate = await getUsdToNgnRate();
+
+        if (!isMounted) return;
+
+        setUsdToNgnRate(rate);
+      } catch {
+        if (!isMounted) return;
+
+        setUsdToNgnRate(FALLBACK_USD_TO_NGN);
+      }
+    };
+
+    fetchRate();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-10 pb-44 md:px-6 lg:py-14">
