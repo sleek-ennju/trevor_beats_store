@@ -1,0 +1,122 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, LogOut, Settings, ShoppingBag, User } from "lucide-react";
+
+import { cn } from "@/lib/utils/utils";
+import { useAuthStore } from "@/store/auth-store";
+import { useCartToastStore } from "@/store/cart-toast-store";
+
+type AuthDropdownProps = {
+  className?: string;
+};
+
+export function AuthDropdown({ className }: AuthDropdownProps) {
+  const [open, setOpen] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+
+  const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
+  const showToast = useCartToastStore((state) => state.showToast);
+
+  const username = user?.username?.trim() || "user";
+  const email = user?.email;
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (!wrapperRef.current) return;
+
+      if (!wrapperRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  const handlePlaceholderClick = (label: string) => {
+    setOpen(false);
+    showToast(`${label} will be available soon`);
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    setOpen(false);
+    showToast("Logged out");
+  };
+
+  return (
+    <div ref={wrapperRef} className={cn("relative", className)}>
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        className={cn(
+          "inline-flex h-12 items-center gap-3 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground",
+          "transition-colors hover:bg-muted"
+        )}
+      >
+        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <User className="h-4 w-4" />
+        </span>
+
+        <span className="max-w-28 truncate">@{username}</span>
+
+        <ChevronDown
+          className={cn(
+            "h-4 w-4 text-muted-foreground transition-transform",
+            open && "rotate-180"
+          )}
+        />
+      </button>
+
+      {open && (
+        <div className="absolute right-0 top-[calc(100%+0.75rem)] z-50 w-72 overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
+          <div className="border-b border-border px-4 py-4">
+            <p className="text-sm font-semibold text-foreground">
+              @{username}
+            </p>
+
+            {email && (
+              <p className="mt-1 truncate text-xs text-muted-foreground">
+                {email}
+              </p>
+            )}
+          </div>
+
+          <div className="p-2">
+            <button
+              type="button"
+              onClick={() => handlePlaceholderClick("My purchases")}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-foreground transition-colors hover:bg-muted"
+            >
+              <ShoppingBag className="h-4 w-4 text-primary" />
+              My Purchases
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handlePlaceholderClick("Account settings")}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-foreground transition-colors hover:bg-muted"
+            >
+              <Settings className="h-4 w-4 text-primary" />
+              Account Settings
+            </button>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-red-500 transition-colors hover:bg-red-500/10"
+            >
+              <LogOut className="h-4 w-4" />
+              Logout
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

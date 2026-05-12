@@ -13,12 +13,15 @@ import { NavLinks } from "./nav-links";
 import { NavSearch } from "./nav-search";
 import Link from "next/link";
 import { useAuthStore } from "@/store/auth-store";
+import { AuthDropdown } from "../auth-dropdown"; 
+
 
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const logout = useAuthStore((s) => s.logout);
+  
+  
 
   return (
     <>
@@ -62,19 +65,15 @@ export function Navbar() {
               <CartButton />
 
               {isAuthenticated ? (
-                <Button
-                  className="h-12 min-w-[6.9rem] px-6"
-                  onClick={logout}
-                >
-                  Log out
-                </Button>
-              ) : (
-                <Link href="/login">
-                  <Button className="h-12 min-w-[6.9rem] px-6">
-                    Login
-                  </Button>
-                </Link>
-              )}
+                  <AuthDropdown />
+                ) : (
+                  <Link href="/login" className="inline-block">
+                    <Button className="h-12 min-w-[6.9rem] px-6">
+                      Login
+                    </Button>
+                  </Link>
+                )
+              }
 
               <div className="hidden xl:flex xl:items-center xl:gap-4">
                 <LanguageSwitch />
