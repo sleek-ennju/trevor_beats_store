@@ -1,6 +1,12 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import { BeatHeader } from "@/components/beats/beat-header";
 import {
@@ -10,11 +16,10 @@ import {
 import { CommentsCard } from "@/components/beats/comments-card";
 import { BeatInfoCard } from "@/components/beats/beat-info-card";
 import { RelatedBeatsSection } from "@/components/beats/related-beats-section";
-import { CommentPlaceholderModal } from "@/components/beats/comment-placeholder-modal";
 import { Container } from "@/components/ui/container";
 
 import type { Beat, BeatLicense } from "@/types/beat";
-import type { Comment } from "@/types/comment";
+
 
 import { recordBeatPlay, recordBeatLike } from "@/lib/api/beats-api";
 import { useBeatPurchaseStore } from "@/store/beat-purchase-store";
@@ -23,13 +28,17 @@ import {
   type PreviewTrack,
   usePreviewPlayerStore,
 } from "@/store/preview-player-store";
+import { useAuthStore } from "@/store/auth-store";
+import {
+  BeatComment,
+  createBeatComment,
+  getBeatComments,
+} from "@/lib/api/comments-api";
 
 type BeatDetailsContentProps = {
   beat: Beat;
   relatedBeats: Beat[];
 };
-
-const comments: Comment[] = [];
 
 function getLicensePrice(license: BeatLicense) {
   return license.price;
@@ -78,13 +87,29 @@ function mapLicenseToOption(license: BeatLicense): LicenseOption {
   };
 }
 
+const COMMENTS_LIMIT = 5;
+
 export function BeatDetailsContent({
   beat,
   relatedBeats,
 }: BeatDetailsContentProps) {
-  const [commentModalOpen, setCommentModalOpen] = useState(false);
-  const playTrackedRef = useRef(false);
+  const token = useAuthStore((state) => state.token);
+  const isAuthenticated = useAuthStore(
+    (state) => state.isAuthenticated
+  );
 
+  const [comments, setComments] = useState<BeatComment[]>([]);
+  const [loadingComments, setLoadingComments] = useState(true);
+
+  const [comment, setComment] = useState("");
+  const [submittingComment, setSubmittingComment] = useState(false);
+
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  
+
+  
+  const playTrackedRef = useRef(false);
   const [likeCount, setLikeCount] = useState(beat.likes);
   const [likeLoading, setLikeLoading] = useState(false);
   const [hasLiked, setHasLiked] = useState(false);
@@ -134,9 +159,47 @@ export function BeatDetailsContent({
   const isActive = activeTrack?.slug === beat.slug;
   const showPause = Boolean(isActive && isPlaying);
 
+  const fetchComments = useCallback(
+    async (targetPage = 1, append = false) => {
+      try {
+        setLoadingComments(true);
+
+        const response = await getBeatComments(
+          beat.id,
+          targetPage,
+          COMMENTS_LIMIT,
+          token ?? undefined
+        );
+
+        const incomingComments = response.data.data;
+        const pagination = response.data.pagination;
+
+        setComments((prev) =>
+          append ? [...prev, ...incomingComments] : incomingComments
+        );
+
+        setPage(targetPage);
+        setHasMore(targetPage < pagination.total_pages);
+      } catch {
+        showToast("Could not load comments");
+      } finally {
+        setLoadingComments(false);
+      }
+    },
+    [beat.id, token, showToast]
+  );
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      fetchComments();
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, [fetchComments]);
   const handlePlay = () => {
     const shouldRecordPlay = !showPause && !playTrackedRef.current;
-
     toggleTrack(track, detailsQueue);
 
     if (shouldRecordPlay) {
@@ -195,6 +258,48 @@ export function BeatDetailsContent({
     }
   };
 
+  const handleSubmitComment = async () => {
+    const cleanComment = comment.trim();
+
+    if (!isAuthenticated || !token) {
+      showToast("Please sign in to leave a comment");
+      return;
+    }
+
+    if (!cleanComment) {
+      showToast("Please type your comment");
+      return;
+    }
+
+    try {
+      setSubmittingComment(true);
+
+      const response = await createBeatComment(
+        beat.id,
+        cleanComment,
+        token
+      );
+
+      setComments((prev) => [response.data.data, ...prev]);
+
+      setComment("");
+
+      showToast(response.data.message || "Comment posted");
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Could not post comment";
+
+      showToast(message);
+    } finally {
+      setSubmittingComment(false);
+    }
+  };
+
+  const handleLoadMoreComments = () => {
+    fetchComments(page + 1, true);
+  };
   const handleSelectLicense = (license: LicenseOption) => {
     setSelectedBeat({
       id: beat.id,
@@ -257,7 +362,14 @@ export function BeatDetailsContent({
             <div className="space-y-4">
               <CommentsCard
                 comments={comments}
-                onAddComment={() => setCommentModalOpen(true)}
+                loading={loadingComments}
+                comment={comment}
+                submitting={submittingComment}
+                isAuthenticated={isAuthenticated}
+                hasMore={hasMore}
+                onCommentChange={setComment}
+                onSubmitComment={handleSubmitComment}
+                onLoadMore={handleLoadMoreComments}
               />
 
               <BeatInfoCard
@@ -270,11 +382,6 @@ export function BeatDetailsContent({
           </div>
         </div>
       </Container>
-
-      <CommentPlaceholderModal
-        open={commentModalOpen}
-        onClose={() => setCommentModalOpen(false)}
-      />
     </>
   );
 }

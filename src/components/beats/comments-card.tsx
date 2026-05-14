@@ -1,17 +1,34 @@
+"use client";
+
 import Image from "next/image";
-import { MessageCircle, Plus } from "lucide-react";
+import { Loader2, MessageCircle, Plus, Send } from "lucide-react";
+
 import { cn } from "@/lib/utils/utils";
-import type { Comment } from "@/types/comment";
+import type { BeatComment } from "@/lib/api/comments-api";
 
 type CommentsCardProps = {
-  comments: Comment[];
-  onAddComment?: () => void;
+  comments: BeatComment[];
+  loading: boolean;
+  comment: string;
+  submitting: boolean;
+  isAuthenticated: boolean;
+  hasMore: boolean;
+  onCommentChange: (value: string) => void;
+  onSubmitComment: () => void;
+  onLoadMore: () => void;
   className?: string;
 };
 
 export function CommentsCard({
   comments,
-  onAddComment,
+  loading,
+  comment,
+  submitting,
+  isAuthenticated,
+  hasMore,
+  onCommentChange,
+  onSubmitComment,
+  onLoadMore,
   className,
 }: CommentsCardProps) {
   const hasComments = comments.length > 0;
@@ -28,54 +45,132 @@ export function CommentsCard({
           Comments
         </h2>
 
-        <button
-          type="button"
-          onClick={onAddComment}
-          aria-label="Add comment"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white transition-all duration-200 hover:bg-primary-hover active:scale-95"
-        >
-          <Plus className="h-5 w-5" />
-        </button>
+        <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <MessageCircle className="h-5 w-5" />
+        </div>
       </div>
 
-      <div className="px-5 py-5">
-        {hasComments ? (
-          <div className="max-h-112 space-y-5 overflow-y-auto pr-1">
-            {comments.map((comment) => (
-              <article
-                key={comment.id}
-                className="flex items-start gap-4 rounded-(--radius-3) border border-border/70 bg-background/40 p-4"
-              >
-                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full">
-                  <Image
-                    src={comment.avatar}
-                    alt={`${comment.name} avatar`}
-                    fill
-                    className="object-cover"
-                    sizes="48px"
-                  />
-                </div>
+      <div className="space-y-5 px-5 py-5">
+        <div className="rounded-(--radius-3) border border-border/70 bg-background/40 p-4">
+          <label
+            htmlFor="beat-comment"
+            className="mb-2 block text-sm font-medium text-foreground"
+          >
+            Leave a comment
+          </label>
 
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-sm font-semibold text-foreground">
-                      {comment.name}
-                    </h3>
+          <textarea
+            id="beat-comment"
+            value={comment}
+            onChange={(event) => onCommentChange(event.target.value)}
+            disabled={!isAuthenticated || submitting}
+            placeholder={
+              isAuthenticated
+                ? "Share your thoughts about this beat..."
+                : "Sign in to leave a comment"
+            }
+            rows={4}
+            className={cn(
+              "w-full resize-none rounded-xl border border-border bg-card px-3 py-3 text-sm text-foreground",
+              "outline-none transition-colors placeholder:text-muted-foreground",
+              "focus:border-primary/60 focus:ring-2 focus:ring-primary/20",
+              (!isAuthenticated || submitting) &&
+                "cursor-not-allowed opacity-70"
+            )}
+          />
 
-                    <span className="text-xs text-muted-foreground">•</span>
+          <button
+            type="button"
+            onClick={onSubmitComment}
+            disabled={submitting}
+            className={cn(
+              "mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white",
+              "transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-70"
+            )}
+          >
+            {submitting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Posting comment...
+              </>
+            ) : isAuthenticated ? (
+              <>
+                <Send className="h-4 w-4" />
+                Post Comment
+              </>
+            ) : (
+              <>
+                <Plus className="h-4 w-4" />
+                Sign in to comment
+              </>
+            )}
+          </button>
+        </div>
 
-                    <span className="text-xs text-muted-foreground">
-                      {comment.createdAtLabel}
-                    </span>
+        {loading ? (
+          <div className="flex min-h-44 flex-col items-center justify-center text-center">
+            <Loader2 className="mb-4 h-6 w-6 animate-spin text-primary" />
+
+            <p className="text-sm text-muted-foreground">
+              Loading comments...
+            </p>
+          </div>
+        ) : hasComments ? (
+          <>
+            <div className="max-h-112 space-y-5 overflow-y-auto pr-1">
+              {comments.map((commentItem) => (
+                <article
+                  key={commentItem.uuid}
+                  className="flex items-start gap-4 rounded-(--radius-3) border border-border/70 bg-background/40 p-4"
+                >
+                  <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-muted">
+                    <Image
+                      src={commentItem.user.avatar}
+                      alt={`${commentItem.user.name} avatar`}
+                      fill
+                      className="object-cover"
+                      sizes="48px"
+                    />
                   </div>
 
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                    {comment.message}
-                  </p>
-                </div>
-              </article>
-            ))}
-          </div>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-sm font-semibold text-foreground">
+                        {commentItem.user.name}
+                      </h3>
+
+                      {commentItem.user.is_current_user && (
+                        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[0.65rem] font-medium text-primary">
+                          You
+                        </span>
+                      )}
+
+                      <span className="text-xs text-muted-foreground">•</span>
+
+                      <span className="text-xs text-muted-foreground">
+                        {commentItem.time_ago}
+                      </span>
+                    </div>
+
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                      {commentItem.comment}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {hasMore && (
+              <button
+                type="button"
+                onClick={onLoadMore}
+                disabled={loading}
+                className="w-full rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-70"
+              >
+                Load more comments
+              </button>
+            )}
+          </>
         ) : (
           <div className="flex min-h-44 flex-col items-center justify-center text-center">
             <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full border border-border bg-background">
@@ -90,14 +185,6 @@ export function CommentsCard({
               This beat does not have any comments yet. Be the first to share
               your thoughts.
             </p>
-
-            <button
-              type="button"
-              onClick={onAddComment}
-              className="mt-5 rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary transition-all duration-200 hover:bg-primary/10 active:scale-95"
-            >
-              Add Comment
-            </button>
           </div>
         )}
       </div>
