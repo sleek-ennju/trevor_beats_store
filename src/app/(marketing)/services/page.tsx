@@ -25,7 +25,7 @@ const services = [
   {
     title: "Beat Customization",
     slug: "beat-customization",
-    price: 500,
+    price: 0,
     description:
       "Get a beat tailored to your style with custom arrangements and unique sound elements.",
     image: "/essentials/service-customization.png",
@@ -118,10 +118,19 @@ export default function ServicesPage() {
                       {service.title}
                     </h2>
                   </Link>
+                
+                  
+                  {
+                    service.slug === "beat-customization" ? (
+                      <p className="shrink-0 text-sm font-semibold text-primary">
+                        Custom
+                      </p>
+                    ) : <p className="shrink-0 text-sm font-semibold text-primary">
+                          ${service.price}
+                        </p>
+                  }
 
-                  <p className="shrink-0 text-sm font-semibold text-primary">
-                    ${service.price}
-                  </p>
+                  
                 </div>
 
                 <p className="text-sm leading-6 text-muted-foreground">
