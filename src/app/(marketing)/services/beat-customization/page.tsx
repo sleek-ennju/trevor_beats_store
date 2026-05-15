@@ -6,7 +6,7 @@ import { ArrowLeft, CheckCircle2, MessageCircle, Music2, Sparkles } from "lucide
 import { Container } from "@/components/ui/container";
 
 const whatsappMessage = encodeURIComponent(
-  "Hello Trevor Beats, I want to discuss beat customization for my song/project."
+  "Hello Trevor Beats, I want to discuss an exclusive beat creation for my song/project."
 );
 
 const whatsappUrl = `https://wa.me/2348104894869?text=${whatsappMessage}`;
