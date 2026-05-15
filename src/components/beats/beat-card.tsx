@@ -3,15 +3,14 @@
 import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Pause, Play } from "lucide-react";
-
+import { Download, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
+
 import { cn } from "@/lib/utils/utils";
-import {
-  type PreviewTrack,
-  usePreviewPlayerStore,
-} from "@/store/preview-player-store";
+import { type PreviewTrack, usePreviewPlayerStore, } from "@/store/preview-player-store";
+import { useCartToastStore } from "@/store/cart-toast-store";
 import { recordBeatPlay } from "@/lib/api/beats-api";
+import { downloadAudioFile } from "@/lib/utils/download-audio";
 
 type BeatCardProps = {
   id: string;
@@ -45,6 +44,7 @@ export function BeatCard({
   const activeTrack = usePreviewPlayerStore((state) => state.activeTrack);
   const isPlaying = usePreviewPlayerStore((state) => state.isPlaying);
   const toggleTrack = usePreviewPlayerStore((state) => state.toggleTrack);
+  const showToast = useCartToastStore((state) => state.showToast);
 
   const track: PreviewTrack = {
     id,
@@ -66,6 +66,19 @@ export function BeatCard({
     if (shouldRecordPlay) {
       playTrackedRef.current = true;
       void recordBeatPlay(id);
+    }
+  };
+
+  const handleDownload = () => {
+    try {
+      downloadAudioFile(
+        previewSrc,
+        `${title}-preview.mp3`
+      );
+
+      showToast("Preview download started");
+    } catch {
+      showToast("Could not download preview");
     }
   };
 
@@ -98,25 +111,42 @@ export function BeatCard({
           </div>
         </Link>
 
-        <button
-          type="button"
-          onClick={handlePreviewClick}
-          aria-label={`${showPause ? "Pause" : "Play"} preview for ${title}`}
-          className={cn(
-            "absolute left-1/2 top-1/2 z-10 inline-flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full",
-            "border border-white/15 bg-black/45 text-white backdrop-blur-md",
-            "transition-all duration-300 hover:scale-[1.04] hover:bg-primary hover:text-white",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent",
-            "opacity-100 md:opacity-0 md:group-hover/card:opacity-100",
-            isActive && "bg-primary text-white opacity-100 md:opacity-100"
-          )}
-        >
-          {showPause ? (
-            <Pause className="h-5 w-5 fill-current" />
-          ) : (
-            <Play className="h-5 w-5 fill-current" />
-          )}
-        </button>
+        <div className="absolute inset-0 z-10 flex items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={handlePreviewClick}
+            aria-label={`${showPause ? "Pause" : "Play"} preview for ${title}`}
+            className={cn(
+              "inline-flex h-14 w-14 items-center justify-center rounded-full",
+              "border border-white/15 bg-black/45 text-white backdrop-blur-md",
+              "transition-all duration-300 hover:scale-[1.04] hover:bg-primary hover:text-white",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40",
+              "opacity-100 md:opacity-0 md:group-hover/card:opacity-100",
+              isActive && "bg-primary text-white opacity-100 md:opacity-100"
+            )}
+          >
+            {showPause ? (
+              <Pause className="h-5 w-5 fill-current" />
+            ) : (
+              <Play className="h-5 w-5 fill-current" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDownload}
+            aria-label={`Download preview for ${title}`}
+            className={cn(
+              "inline-flex h-12 w-12 items-center justify-center rounded-full",
+              "border border-white/15 bg-black/45 text-white backdrop-blur-md",
+              "transition-all duration-300 hover:scale-[1.04] hover:bg-primary hover:text-white",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40",
+              "opacity-100 md:opacity-0 md:group-hover/card:opacity-100"
+            )}
+          >
+            <Download className="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
       <div className="space-y-3 p-4">

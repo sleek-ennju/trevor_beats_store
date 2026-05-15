@@ -22,6 +22,7 @@ import type { Beat, BeatLicense } from "@/types/beat";
 
 
 import { recordBeatPlay, recordBeatLike } from "@/lib/api/beats-api";
+import { downloadAudioFile } from "@/lib/utils/download-audio";
 import { useBeatPurchaseStore } from "@/store/beat-purchase-store";
 import { useCartToastStore } from "@/store/cart-toast-store";
 import {
@@ -198,6 +199,7 @@ export function BeatDetailsContent({
       window.clearTimeout(timeoutId);
     };
   }, [fetchComments]);
+
   const handlePlay = () => {
     const shouldRecordPlay = !showPause && !playTrackedRef.current;
     toggleTrack(track, detailsQueue);
@@ -255,6 +257,19 @@ export function BeatDetailsContent({
       } catch {
         // silently fail
       }
+    }
+  };
+
+  const handleDownloadBeat = () => {
+    try {
+      downloadAudioFile(
+        beat.audioUrl,
+        `${beat.title}-preview.mp3`
+      );
+
+      showToast("Preview download started");
+    } catch {
+      showToast("Could not download preview");
     }
   };
 
@@ -330,6 +345,7 @@ export function BeatDetailsContent({
             onLike={handleLike}
             isPlaying={showPause}
             onPlay={handlePlay}
+            onDownload={handleDownloadBeat}
             // onAddToPlaylist={() => {}}
             onShare={handleShareBeat}
           />

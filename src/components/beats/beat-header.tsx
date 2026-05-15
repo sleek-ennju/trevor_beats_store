@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { Heart, Pause, Play, Share2 } from "lucide-react";
 import { cn } from "@/lib/utils/utils";
+import { Download } from "lucide-react";
 
 
 
@@ -16,6 +17,7 @@ type BeatHeaderProps = {
   onPlay?: () => void;
   onLike?: () => void;
   // onAddToPlaylist?: () => void;
+  onDownload?: () => void;
   onShare?: () => void;
   className?: string;
 };
@@ -30,6 +32,7 @@ export function BeatHeader({
   onPlay,
   onLike,
   // onAddToPlaylist,
+  onDownload,
   onShare,
   className,
 }: BeatHeaderProps) {
@@ -106,6 +109,15 @@ export function BeatHeader({
                 className="inline-flex items-center justify-center text-foreground transition-colors hover:text-primary"
               >
                 <Share2 className="h-5 w-5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={onDownload}
+                aria-label="Download preview"
+                className="inline-flex h-11 w-11 items-center justify-center  bg-card text-foreground transition-all duration-200 hover:border-primary hover:text-primary active:scale-95"
+              >
+                <Download className="h-5 w-5" />
               </button>
             </div>
           </div>
