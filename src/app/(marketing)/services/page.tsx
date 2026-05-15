@@ -69,9 +69,9 @@ export default function ServicesPage() {
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_left,rgba(30,166,84,0.35),transparent_45%)]" />
 
           <div className="relative z-10 max-w-2xl">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-primary">
+            {/* <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-primary">
               Trevor Services
-            </p>
+            </p> */}
 
             <h1 className="font-heading text-3xl font-semibold text-white md:text-4xl">
               Trevor Services

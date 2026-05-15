@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils/utils";
 const navItems = [
   { label: "Beats", href: "/beats" },
   { label: "Services", href: "/services" },
-  { label: "Studio Booking", href: "/booking" },
-  { label: "Promotion", href: "/promotion" },
+  { label: "Studio Booking", href: "/services/studio-booking" },
+  { label: "Promotion", href: "/services/promotion" },
   { label: "Signup", href: "/signup" },
 ];
 

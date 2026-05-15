@@ -18,8 +18,8 @@ const quickLinks = [
   { label: "Home", href: "/" },
   { label: "Beats", href: "/beats" },
   { label: "Services", href: "/services" },
-  { label: "Studio Booking", href: "/booking" },
-  { label: "Promotion", href: "/promotion" },
+  { label: "Studio Booking", href: "/services/studio-booking" },
+  { label: "Promotion", href: "/services/promotion" },
 ];
 
 const serviceLinks = [
@@ -34,16 +34,16 @@ const connectLinks = [
   { label: "Home", href: "/" },
   { label: "Beats", href: "/beats" },
   { label: "Services", href: "/services" },
-  { label: "Studio Booking", href: "/booking" },
-  { label: "Promotion", href: "/promotion" },
+  { label: "Studio Booking", href: "/services/studio-booking" },
+  { label: "Promotion", href: "/services/promotion" },
 ];
 
 const socialLinks = [
-  { label: "Facebook", href: "#", icon: SiFacebook },
-  { label: "Instagram", href: "#", icon: SiInstagram },
-  { label: "YouTube", href: "#", icon: SiYoutube },
-  { label: "X", href: "#", icon: SiX },
-  { label: "TikTok", href: "#", icon: SiTiktok },
+  { label: "Facebook", href: "https://www.facebook.com/share/1AisxtrpsK/", icon: SiFacebook },
+  { label: "Instagram", href: "https://www.instagram.com/trevor_beatss?igsh=cmhmc3Qxb3BubHV0", icon: SiInstagram },
+  { label: "YouTube", href: "https://youtube.com/@beatsbytrevor?si=3hbTM5RTfbpGx7-H", icon: SiYoutube },
+  { label: "X", href: "https://x.com/Trevorbeatss", icon: SiX },
+  { label: "TikTok", href: "https://www.tiktok.com/@trevorbeatss?_r=1&_t=ZS-96NjNpTRtYO", icon: SiTiktok },
 ];
 
 function FooterLinkGroup({
