@@ -9,7 +9,7 @@ const whatsappMessage = encodeURIComponent(
   "Hello Trevor Beats, I want to discuss beat customization for my song/project."
 );
 
-const whatsappUrl = `https://wa.me/234XXXXXXXXXX?text=${whatsappMessage}`;
+const whatsappUrl = `https://wa.me/2348104894869?text=${whatsappMessage}`;
 
 export const metadata: Metadata = {
   title: "Beat Customization | Trevor Beats",
