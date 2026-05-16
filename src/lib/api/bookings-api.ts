@@ -1,6 +1,6 @@
 import { apiClient } from "@/lib/api/api-client";
 
-export type BookingPaymentMethod = "stripe" | "paypal" | "crypto";
+export type BookingPaymentMethod = "stripe" | "paypal" | "crypto" | "paystack";
 
 export type SubmitBookingPayload = {
   fullname: string;

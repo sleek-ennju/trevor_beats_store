@@ -27,7 +27,7 @@ import { getUsdToNgnRate } from "@/lib/api/exchange-rate-api";
 
 const FALLBACK_USD_TO_NGN = 1367.78;
 
-type PaymentMethod = "card" | "paypal" | "crypto";
+type PaymentMethod = "card" | "paypal" | "crypto" | "paystack";
 
 function formatUSD(value: number) {
   return `$${value.toFixed(2)}`;
@@ -43,6 +43,7 @@ function formatNGN(value: number) {
 function getPaymentMethodLabel(method: PaymentMethod) {
   if (method === "card") return "card";
   if (method === "paypal") return "PayPal";
+  if (method === "paystack") return "Paystack";
   return "crypto";
 }
 
@@ -527,13 +528,50 @@ export default function CartContent() {
                           type="button"
                           disabled={processingMethod !== null}
                           onClick={() => handlePaymentMethodClick("card")}
-                          className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary px-4 py-4 font-semibold text-primary transition-colors hover:bg-primary/10 disabled:pointer-events-none disabled:opacity-70"
+                          className="group flex w-full items-center justify-center rounded-xl border border-[#635BFF]/15 bg-white px-4 py-4 shadow-sm transition-all duration-300 hover:border-[#635BFF]/35 hover:shadow-[0_0_25px_rgba(99,91,255,0.12)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70 dark:bg-[#0F1115]"
                         >
-                          <CreditCard className="h-5 w-5" />
-                          {processingMethod === "card"
-                            ? "Preparing card checkout..."
-                            : "Credit/Debit Card"}
+                          {processingMethod === "card" ? (
+                            <span className="font-semibold text-foreground">
+                              Preparing Stripe checkout...
+                            </span>
+                          ) : (
+                            <Image
+                              src="/essentials/stripe-4.svg"
+                              alt="Stripe"
+                              width={70}
+                              height={25}
+                              className="transition-transform duration-300 group-hover:scale-[1.03]"
+                            />
+                          )}
                         </button>
+                       
+
+                        <div className="space-y-2">
+                          <button
+                            type="button"
+                            disabled={processingMethod !== null}
+                            onClick={() => handlePaymentMethodClick("paystack")}
+                            className="group flex w-full items-center justify-center rounded-xl border border-[#00C3F7]/15 bg-white px-4 py-4 shadow-sm transition-all duration-300 hover:border-[#00C3F7]/35 hover:shadow-[0_0_25px_rgba(0,195,247,0.12)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70 dark:bg-[#0F1115]"
+                          >
+                            {processingMethod === "paystack" ? (
+                              <span className="font-semibold text-foreground">
+                                Connecting to Paystack...
+                              </span>
+                            ) : (
+                              <Image
+                                src="/essentials/paystack.svg"
+                                alt="Paystack"
+                                width={118}
+                                height={30}
+                                className="transition-transform duration-300 group-hover:scale-[1.03]"
+                              />
+                            )}
+                          </button>
+
+                          <p className="px-2 text-center text-[11px] leading-5 text-muted-foreground">
+                            Recommended for Naira payments, Nigerian cards, transfers, and local checkout.
+                          </p>
+                        </div>
 
                         <button
                           type="button"

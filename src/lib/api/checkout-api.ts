@@ -1,6 +1,6 @@
 import { apiClient } from "@/lib/api/api-client";
 
-export type PaymentMethod = "stripe" | "paypal" | "crypto";
+export type PaymentMethod = "stripe" | "paypal" | "crypto" | "paystack";
 
 export type CheckoutItemPayload = {
   beat_uuid: string;

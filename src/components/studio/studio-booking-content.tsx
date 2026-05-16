@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/auth-store";
 import Image from "next/image";
-import { Coins, CreditCard, Headphones, Mic2, Music2, PenLine } from "lucide-react";
+import { Coins, Headphones, Mic2, Music2, PenLine } from "lucide-react";
 
 import {
   getStudioAvailability,
@@ -14,7 +14,6 @@ import {
   type StudioAvailableSlot,
 } from "@/lib/api/bookings-api";
 import { Container } from "@/components/ui/container";
-import { cn } from "@/lib/utils/utils";
 import { useCartToastStore } from "@/store/cart-toast-store";
 
 const HOURLY_RATE = 30;
@@ -567,26 +566,67 @@ export function StudioBookingContent() {
                   type="button"
                   disabled={processingMethod !== null}
                   onClick={() => handlePayment("stripe")}
-                  className={cn(
-                    "flex w-full items-center justify-center gap-2 rounded-xl border border-primary px-4 py-4 font-semibold text-primary",
-                    "transition-colors hover:bg-primary/10 disabled:pointer-events-none disabled:opacity-70"
-                  )}
+                  className="group flex w-full items-center justify-center rounded-xl border border-[#635BFF]/15 bg-white px-4 py-4 shadow-sm transition-all duration-300 hover:border-[#635BFF]/35 hover:shadow-[0_0_25px_rgba(99,91,255,0.12)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70 dark:bg-[#0F1115]"
                 >
-                  <CreditCard className="h-5 w-5" />
-                  {processingMethod === "stripe"
-                    ? "Preparing card checkout..."
-                    : "Credit/Debit Card"}
+                  {processingMethod === "stripe" ? (
+                    <span className="font-semibold text-foreground">
+                      Preparing Stripe checkout...
+                    </span>
+                  ) : (
+                    <Image
+                      src="/essentials/stripe-4.svg"
+                      alt="Stripe"
+                      width={70}
+                      height={25}
+                      className="transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  )}
                 </button>
 
                 <button
                   type="button"
                   disabled={processingMethod !== null}
-                  onClick={() => handlePayment("paypal")}
-                  className="flex w-full items-center justify-center rounded-xl bg-[#ffc439] px-4 py-4 font-semibold text-[#003087] transition-all hover:shadow-[0_0_22px_rgba(255,196,57,0.35)] disabled:pointer-events-none disabled:opacity-70"
+                  onClick={() => handlePayment("paystack")}
+                  className="group flex w-full items-center justify-center rounded-xl border border-[#00C3F7]/15 bg-white px-4 py-4 shadow-sm transition-all duration-300 hover:border-[#00C3F7]/35 hover:shadow-[0_0_25px_rgba(0,195,247,0.12)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70 dark:bg-[#0F1115]"
                 >
-                  {processingMethod === "paypal"
-                    ? "Connecting to PayPal..."
-                    : "PayPal"}
+                  {processingMethod === "paystack" ? (
+                    <span className="font-semibold text-foreground">
+                      Connecting to Paystack...
+                    </span>
+                  ) : (
+                    <Image
+                      src="/essentials/paystack.svg"
+                      alt="Paystack"
+                      width={118}
+                      height={30}
+                      className="transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  )}
+                </button>
+
+                <p className="-mt-1 px-2 text-center text-[11px] leading-5 text-muted-foreground">
+                  Recommended for Naira payments, Nigerian cards, transfers, and local checkout.
+                </p>
+
+                <button
+                  type="button"
+                  disabled={processingMethod !== null}
+                  onClick={() => handlePayment("paypal")}
+                  className="group flex w-full items-center justify-center rounded-xl bg-[#ffc439] px-4 py-4 shadow-inner shadow-black/5 transition-all duration-300 hover:shadow-[0_0_22px_rgba(255,196,57,0.35)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70"
+                >
+                  {processingMethod === "paypal" ? (
+                    <span className="font-semibold text-[#003087]">
+                      Connecting to PayPal...
+                    </span>
+                  ) : (
+                    <Image
+                      src="/essentials/paypal-logo.svg"
+                      alt="PayPal"
+                      width={92}
+                      height={26}
+                      className="transition-transform duration-300 group-hover:scale-[1.04]"
+                    />
+                  )}
                 </button>
 
                 <button
