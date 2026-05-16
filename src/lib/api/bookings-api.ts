@@ -26,6 +26,28 @@ export type SubmitBookingResponse = {
   order_uuid: string;
 };
 
+export type StudioAvailableSlot = {
+  start_time: string;
+  end_time: string;
+};
+
+export type StudioAvailabilityData = {
+  success: boolean;
+  data: {
+    date: string;
+    timezone: string;
+    hourly_rate: number;
+    available_slots: StudioAvailableSlot[];
+  };
+};
+
+export type StudioUnavailableDatesData = {
+  success: boolean;
+  data: {
+    dates: string[];
+  };
+};
+
 export async function submitBooking(
   payload: SubmitBookingPayload,
   token: string
@@ -37,4 +59,22 @@ export async function submitBooking(
     },
     body: JSON.stringify(payload),
   });
+}
+
+export async function getStudioUnavailableDates() {
+  return apiClient<StudioUnavailableDatesData>(
+    "/bookings/studio/unavailable-dates",
+    {
+      method: "GET",
+    }
+  );
+}
+
+export async function getStudioAvailability(date: string) {
+  return apiClient<StudioAvailabilityData>(
+    `/bookings/studio/availability?date=${encodeURIComponent(date)}`,
+    {
+      method: "GET",
+    }
+  );
 }

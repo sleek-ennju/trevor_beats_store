@@ -7,8 +7,11 @@ import Image from "next/image";
 import { Coins, CreditCard, Headphones, Mic2, Music2, PenLine } from "lucide-react";
 
 import {
+  getStudioAvailability,
+  getStudioUnavailableDates,
   submitBooking,
   type BookingPaymentMethod,
+  type StudioAvailableSlot,
 } from "@/lib/api/bookings-api";
 import { Container } from "@/components/ui/container";
 import { cn } from "@/lib/utils/utils";
@@ -54,6 +57,12 @@ export function StudioBookingContent() {
     const token = useAuthStore((state) => state.token);
     const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
+    const [hourlyRate, setHourlyRate] = useState(HOURLY_RATE);
+    const [unavailableDates, setUnavailableDates] = useState<string[]>([]);
+    const [availableSlots, setAvailableSlots] = useState<StudioAvailableSlot[]>([]);
+    const [loadingDates, setLoadingDates] = useState(false);
+    const [loadingSlots, setLoadingSlots] = useState(false);
+
     
 
     const [form, setForm] = useState<FormState>(initialForm);
@@ -74,8 +83,68 @@ export function StudioBookingContent() {
     }, []);
 
     const amount = useMemo(() => {
-        return form.durationHours * HOURLY_RATE;
-    }, [form.durationHours]);
+      return form.durationHours * hourlyRate;
+    }, [form.durationHours, hourlyRate]);
+
+    // Fetch unavailable dates
+    useEffect(() => {
+      const timeoutId = window.setTimeout(async () => {
+        try {
+          setLoadingDates(true);
+
+          const response = await getStudioUnavailableDates();
+
+          setUnavailableDates(response.data.data.dates || []);
+        } catch {
+          showToast("Could not load unavailable dates");
+        } finally {
+          setLoadingDates(false);
+        }
+      }, 0);
+
+      return () => {
+        window.clearTimeout(timeoutId);
+      };
+    }, [showToast]);
+
+    // Fetch slots when date changes
+    useEffect(() => {
+      if (!form.selectedDate) {
+        setAvailableSlots([]);
+        return;
+      }
+
+      const timeoutId = window.setTimeout(async () => {
+        try {
+          setLoadingSlots(true);
+
+          const response = await getStudioAvailability(form.selectedDate);
+
+          const availability = response.data.data;
+
+          setHourlyRate(availability.hourly_rate);
+          setAvailableSlots(availability.available_slots || []);
+
+          if (
+            form.selectedTime &&
+            !availability.available_slots.some(
+              (slot: StudioAvailableSlot) => slot.start_time === form.selectedTime
+            )
+          ) {
+            updateForm("selectedTime", "");
+          }
+        } catch {
+          setAvailableSlots([]);
+          showToast("Could not load available time slots");
+        } finally {
+          setLoadingSlots(false);
+        }
+      }, 0);
+
+      return () => {
+        window.clearTimeout(timeoutId);
+      };
+    }, [form.selectedDate, form.selectedTime, showToast]);
 
     const updateForm = <K extends keyof FormState>(
         key: K,
@@ -331,21 +400,63 @@ export function StudioBookingContent() {
                 <input
                   type="date"
                   value={form.selectedDate}
-                  onChange={(e) => updateForm("selectedDate", e.target.value)}
+                  min={new Date().toISOString().split("T")[0]}
+                  onChange={(e) => {
+                    const nextDate = e.target.value;
+
+                    if (unavailableDates.includes(nextDate)) {
+                      showToast("This date is unavailable. Please choose another date.");
+                      updateForm("selectedDate", "");
+                      updateForm("selectedTime", "");
+                      return;
+                    }
+
+                    updateForm("selectedDate", nextDate);
+                    updateForm("selectedTime", "");
+                    setCheckoutStarted(false);
+                  }}
                   className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus:border-primary"
                 />
+                {loadingDates ? (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Checking unavailable dates...
+                  </p>
+                ) : Array.isArray(unavailableDates) && unavailableDates.includes(form.selectedDate) ? (
+                  <p className="mt-2 text-xs text-red-500">
+                    This date is unavailable.
+                  </p>
+                ) : null}
               </div>
 
               <div>
                 <label className="text-sm font-medium text-muted-foreground">
                   Select Time
                 </label>
-                <input
-                  type="time"
+                <select
                   value={form.selectedTime}
-                  onChange={(e) => updateForm("selectedTime", e.target.value)}
-                  className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus:border-primary"
-                />
+                  disabled={!form.selectedDate || loadingSlots || availableSlots.length === 0}
+                  onChange={(e) => {
+                    updateForm("selectedTime", e.target.value);
+                    setCheckoutStarted(false);
+                  }}
+                  className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus:border-primary disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  <option value="">
+                    {!form.selectedDate
+                      ? "Select date first"
+                      : loadingSlots
+                        ? "Loading available times..."
+                        : availableSlots.length === 0
+                          ? "No available slots"
+                          : "Select time"}
+                  </option>
+
+                  {availableSlots.map((slot) => (
+                    <option key={`${slot.start_time}-${slot.end_time}`} value={slot.start_time}>
+                      {slot.start_time} - {slot.end_time}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
@@ -431,7 +542,7 @@ export function StudioBookingContent() {
               <div className="flex justify-between gap-4 border-t border-border pt-4">
                 <span className="text-muted-foreground">Hourly Rate</span>
                 <span className="font-medium text-foreground">
-                  {formatUSD(HOURLY_RATE)}
+                  {formatUSD(hourlyRate)}
                 </span>
               </div>
 
