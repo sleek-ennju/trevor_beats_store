@@ -208,7 +208,7 @@ export function StudioBookingContent() {
                 fullname: form.fullname.trim(),
                 email: form.email.trim(),
                 phone: form.phone.trim(),
-                duration: getDurationLabel(form.durationHours),
+                duration: form.durationHours,
                 session_type: form.sessionType,
                 selected_date: form.selectedDate,
                 selected_time: form.selectedTime,

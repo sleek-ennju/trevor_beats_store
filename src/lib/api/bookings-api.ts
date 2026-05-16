@@ -6,7 +6,7 @@ export type SubmitBookingPayload = {
   fullname: string;
   email: string;
   phone: string;
-  duration: string;
+  duration: number;
   session_type: string;
   selected_date: string;
   selected_time: string;
