@@ -24,7 +24,9 @@ export default function PaymentSuccessPage() {
     return (
       searchParams.get("session_id") ||
       searchParams.get("token") ||
-      searchParams.get("NP_id")
+      searchParams.get("NP_id") ||
+      searchParams.get("trxref") ||
+      searchParams.get("reference")
     );
   }, [searchParams]);
 
