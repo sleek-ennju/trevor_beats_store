@@ -9,7 +9,7 @@ const navItems = [
   { label: "Beats", href: "/beats" },
   { label: "Services", href: "/services" },
   { label: "Studio Booking", href: "/services/studio-booking" },
-  { label: "Promotion", href: "/services/promotion" },
+  { label: "Promotion", href: "/services/music-promotion" },
   { label: "Signup", href: "/signup" },
 ];
 

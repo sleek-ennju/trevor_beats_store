@@ -35,3 +35,51 @@ export async function submitMixMastering(
     body: JSON.stringify(payload),
   });
 }
+
+export type SubmitSongwritingPayload = {
+  fullname: string;
+  email: string;
+  phone: string;
+  numberSongs: number;
+  currency: "USD";
+  amount: number;
+  service_type: "songwriting";
+  backup: false;
+  payment_method: ServicePaymentMethod;
+};
+
+export async function submitSongwriting(
+  payload: SubmitSongwritingPayload,
+  token: string
+) {
+  return apiClient<SubmitServicePaymentResponse>("/submit/songwriting", {
+    method: "POST",
+    token,
+    body: JSON.stringify(payload),
+  });
+}
+
+export type SubmitPromotionPayload = {
+  fullname: string;
+  email: string;
+  track_title: string;
+  track_link: string;
+  promotion_type: "tier_1" | "tier_2";
+  currency: "USD";
+  amount: number;
+  message: string;
+  service_type: "promotions";
+  backup: false;
+  payment_method: ServicePaymentMethod;
+};
+
+export async function submitPromotion(
+  payload: SubmitPromotionPayload,
+  token: string
+) {
+  return apiClient<SubmitServicePaymentResponse>("/submit/promotion", {
+    method: "POST",
+    token,
+    body: JSON.stringify(payload),
+  });
+}
