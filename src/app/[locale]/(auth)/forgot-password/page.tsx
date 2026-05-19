@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 
 import { requestPasswordReset } from "@/lib/api/password-api";
 import { useCartToastStore } from "@/store/cart-toast-store";
@@ -84,9 +84,7 @@ export default function ForgotPasswordPage() {
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               <div>
-                <label className="text-sm text-muted-foreground">
-                  Email
-                </label>
+                <label className="text-sm text-muted-foreground">Email</label>
 
                 <input
                   type="email"

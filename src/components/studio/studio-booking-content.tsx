@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useAuthStore } from "@/store/auth-store";
 import Image from "next/image";
 import { Coins, Headphones, Mic2, Music2, PenLine } from "lucide-react";
@@ -51,195 +51,196 @@ function getDurationLabel(hours: number) {
 }
 
 export function StudioBookingContent() {
-    const showToast = useCartToastStore((state) => state.showToast);
-    const router = useRouter();
-    const token = useAuthStore((state) => state.token);
-    const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const showToast = useCartToastStore((state) => state.showToast);
+  const router = useRouter();
+  const token = useAuthStore((state) => state.token);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
-    const [hourlyRate, setHourlyRate] = useState(HOURLY_RATE);
-    const [unavailableDates, setUnavailableDates] = useState<string[]>([]);
-    const [availableSlots, setAvailableSlots] = useState<StudioAvailableSlot[]>([]);
-    const [loadingDates, setLoadingDates] = useState(false);
-    const [loadingSlots, setLoadingSlots] = useState(false);
+  const [hourlyRate, setHourlyRate] = useState(HOURLY_RATE);
+  const [unavailableDates, setUnavailableDates] = useState<string[]>([]);
+  const [availableSlots, setAvailableSlots] = useState<StudioAvailableSlot[]>(
+    [],
+  );
+  const [loadingDates, setLoadingDates] = useState(false);
+  const [loadingSlots, setLoadingSlots] = useState(false);
 
-    
+  const [form, setForm] = useState<FormState>(initialForm);
+  const [checkoutStarted, setCheckoutStarted] = useState(false);
+  const [processingMethod, setProcessingMethod] =
+    useState<BookingPaymentMethod | null>(null);
 
-    const [form, setForm] = useState<FormState>(initialForm);
-    const [checkoutStarted, setCheckoutStarted] = useState(false);
-    const [processingMethod, setProcessingMethod] = useState<BookingPaymentMethod | null>(null);
+  useEffect(() => {
+    const savedDraft = sessionStorage.getItem("BOOKING_DRAFT_KEY");
 
-    useEffect(() => {
-        const savedDraft = sessionStorage.getItem("BOOKING_DRAFT_KEY");
+    if (!savedDraft) return;
 
-        if (!savedDraft) return;
+    try {
+      const parsed = JSON.parse(savedDraft) as FormState;
+      setForm(parsed);
+    } catch {
+      sessionStorage.removeItem("BOOKING_DRAFT_KEY");
+    }
+  }, []);
 
-        try {
-            const parsed = JSON.parse(savedDraft) as FormState;
-            setForm(parsed);
-        } catch {
-            sessionStorage.removeItem("BOOKING_DRAFT_KEY");
+  const amount = useMemo(() => {
+    return form.durationHours * hourlyRate;
+  }, [form.durationHours, hourlyRate]);
+
+  // Fetch unavailable dates
+  useEffect(() => {
+    const timeoutId = window.setTimeout(async () => {
+      try {
+        setLoadingDates(true);
+
+        const response = await getStudioUnavailableDates();
+
+        setUnavailableDates(response.data.data.dates || []);
+      } catch {
+        showToast("Could not load unavailable dates");
+      } finally {
+        setLoadingDates(false);
+      }
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, [showToast]);
+
+  // Fetch slots when date changes
+  useEffect(() => {
+    if (!form.selectedDate) {
+      setAvailableSlots([]);
+      return;
+    }
+
+    const timeoutId = window.setTimeout(async () => {
+      try {
+        setLoadingSlots(true);
+
+        const response = await getStudioAvailability(form.selectedDate);
+
+        const availability = response.data.data;
+
+        setHourlyRate(availability.hourly_rate);
+        setAvailableSlots(availability.available_slots || []);
+
+        if (
+          form.selectedTime &&
+          !availability.available_slots.some(
+            (slot: StudioAvailableSlot) =>
+              slot.start_time === form.selectedTime,
+          )
+        ) {
+          updateForm("selectedTime", "");
         }
-    }, []);
-
-    const amount = useMemo(() => {
-      return form.durationHours * hourlyRate;
-    }, [form.durationHours, hourlyRate]);
-
-    // Fetch unavailable dates
-    useEffect(() => {
-      const timeoutId = window.setTimeout(async () => {
-        try {
-          setLoadingDates(true);
-
-          const response = await getStudioUnavailableDates();
-
-          setUnavailableDates(response.data.data.dates || []);
-        } catch {
-          showToast("Could not load unavailable dates");
-        } finally {
-          setLoadingDates(false);
-        }
-      }, 0);
-
-      return () => {
-        window.clearTimeout(timeoutId);
-      };
-    }, [showToast]);
-
-    // Fetch slots when date changes
-    useEffect(() => {
-      if (!form.selectedDate) {
+      } catch {
         setAvailableSlots([]);
+        showToast("Could not load available time slots");
+      } finally {
+        setLoadingSlots(false);
+      }
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, [form.selectedDate, form.selectedTime, showToast]);
+
+  const updateForm = <K extends keyof FormState>(
+    key: K,
+    value: FormState[K],
+  ) => {
+    setForm((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
+  };
+
+  const validateForm = () => {
+    if (!form.fullname.trim()) return "Please enter your full name";
+    if (!form.email.trim()) return "Please enter your email";
+    if (!form.phone.trim()) return "Please enter your phone number";
+    if (!form.selectedDate) return "Please select a booking date";
+    if (!form.selectedTime) return "Please select a booking time";
+
+    return "";
+  };
+
+  const handleProceed = () => {
+    const error = validateForm();
+
+    if (error) {
+      showToast(error);
+      return;
+    }
+
+    if (!isAuthenticated) {
+      // save form draft
+      sessionStorage.setItem("BOOKING_DRAFT_KEY", JSON.stringify(form));
+
+      showToast("Please sign in to book a session");
+      router.push("/login?redirect=/services/studio-booking");
+      return;
+    }
+
+    setCheckoutStarted(true);
+  };
+
+  const handlePayment = async (paymentMethod: BookingPaymentMethod) => {
+    const error = validateForm();
+
+    if (error) {
+      showToast(error);
+      setCheckoutStarted(false);
+      return;
+    }
+
+    try {
+      setProcessingMethod(paymentMethod);
+
+      if (!token) {
+        showToast("Please sign in again to continue");
+        router.push("/login?redirect=/services/studio-booking");
         return;
       }
 
-      const timeoutId = window.setTimeout(async () => {
-        try {
-          setLoadingSlots(true);
+      const response = await submitBooking(
+        {
+          fullname: form.fullname.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+          duration: form.durationHours,
+          session_type: form.sessionType,
+          selected_date: form.selectedDate,
+          selected_time: form.selectedTime,
+          currency: "USD",
+          amount,
+          notes: form.notes.trim(),
+          service_type: "bookings",
+          backup: form.backup,
+          payment_method: paymentMethod,
+        },
+        token,
+      );
 
-          const response = await getStudioAvailability(form.selectedDate);
+      showToast(response.data.message || "Payment initiated successfully");
 
-          const availability = response.data.data;
-
-          setHourlyRate(availability.hourly_rate);
-          setAvailableSlots(availability.available_slots || []);
-
-          if (
-            form.selectedTime &&
-            !availability.available_slots.some(
-              (slot: StudioAvailableSlot) => slot.start_time === form.selectedTime
-            )
-          ) {
-            updateForm("selectedTime", "");
-          }
-        } catch {
-          setAvailableSlots([]);
-          showToast("Could not load available time slots");
-        } finally {
-          setLoadingSlots(false);
-        }
-      }, 0);
-
-      return () => {
-        window.clearTimeout(timeoutId);
-      };
-    }, [form.selectedDate, form.selectedTime, showToast]);
-
-    const updateForm = <K extends keyof FormState>(
-        key: K,
-        value: FormState[K]
-    ) => {
-        setForm((prev) => ({
-        ...prev,
-        [key]: value,
-        }));
-    };
-
-    const validateForm = () => {
-        if (!form.fullname.trim()) return "Please enter your full name";
-        if (!form.email.trim()) return "Please enter your email";
-        if (!form.phone.trim()) return "Please enter your phone number";
-        if (!form.selectedDate) return "Please select a booking date";
-        if (!form.selectedTime) return "Please select a booking time";
-
-        return "";
-    };
-
-    const handleProceed = () => {
-        const error = validateForm();
-
-        if (error) {
-            showToast(error);
-            return;
-        }
-
-       if (!isAuthenticated) {
-            // save form draft
-            sessionStorage.setItem("BOOKING_DRAFT_KEY", JSON.stringify(form));
-
-            showToast("Please sign in to book a session");
-            router.push("/login?redirect=/services/studio-booking");
-            return;
-        }
-
-        setCheckoutStarted(true);
-    };
-
-    const handlePayment = async (paymentMethod: BookingPaymentMethod) => {
-        const error = validateForm();
-
-        if (error) {
-        showToast(error);
-        setCheckoutStarted(false);
+      if (response.data.payment_url) {
+        window.location.href = response.data.payment_url;
         return;
-        }
+      }
 
-        try {
-        setProcessingMethod(paymentMethod);
-
-        if (!token) {
-            showToast("Please sign in again to continue");
-            router.push("/login?redirect=/services/studio-booking");
-            return;
-        }
-
-        const response = await submitBooking(
-            {
-                fullname: form.fullname.trim(),
-                email: form.email.trim(),
-                phone: form.phone.trim(),
-                duration: form.durationHours,
-                session_type: form.sessionType,
-                selected_date: form.selectedDate,
-                selected_time: form.selectedTime,
-                currency: "USD",
-                amount,
-                notes: form.notes.trim(),
-                service_type: "bookings",
-                backup: form.backup,
-                payment_method: paymentMethod,
-            },
-            token
-        );
-
-        showToast(response.data.message || "Payment initiated successfully");
-
-        if (response.data.payment_url) {
-            window.location.href = response.data.payment_url;
-            return;
-        }
-
-        showToast("Payment link was not returned");
-        } catch (error: unknown) {
-            const message = error instanceof Error ? error.message : "Could not submit booking";
-            showToast(message);
-        } finally {
-            setProcessingMethod(null);
-            sessionStorage.removeItem("BOOKING_DRAFT_KEY");
-        }
-    };
-
-    
+      showToast("Payment link was not returned");
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : "Could not submit booking";
+      showToast(message);
+    } finally {
+      setProcessingMethod(null);
+      sessionStorage.removeItem("BOOKING_DRAFT_KEY");
+    }
+  };
 
   return (
     <main>
@@ -404,7 +405,9 @@ export function StudioBookingContent() {
                     const nextDate = e.target.value;
 
                     if (unavailableDates.includes(nextDate)) {
-                      showToast("This date is unavailable. Please choose another date.");
+                      showToast(
+                        "This date is unavailable. Please choose another date.",
+                      );
                       updateForm("selectedDate", "");
                       updateForm("selectedTime", "");
                       return;
@@ -420,7 +423,8 @@ export function StudioBookingContent() {
                   <p className="mt-2 text-xs text-muted-foreground">
                     Checking unavailable dates...
                   </p>
-                ) : Array.isArray(unavailableDates) && unavailableDates.includes(form.selectedDate) ? (
+                ) : Array.isArray(unavailableDates) &&
+                  unavailableDates.includes(form.selectedDate) ? (
                   <p className="mt-2 text-xs text-red-500">
                     This date is unavailable.
                   </p>
@@ -433,7 +437,11 @@ export function StudioBookingContent() {
                 </label>
                 <select
                   value={form.selectedTime}
-                  disabled={!form.selectedDate || loadingSlots || availableSlots.length === 0}
+                  disabled={
+                    !form.selectedDate ||
+                    loadingSlots ||
+                    availableSlots.length === 0
+                  }
                   onChange={(e) => {
                     updateForm("selectedTime", e.target.value);
                     setCheckoutStarted(false);
@@ -451,7 +459,10 @@ export function StudioBookingContent() {
                   </option>
 
                   {availableSlots.map((slot) => (
-                    <option key={`${slot.start_time}-${slot.end_time}`} value={slot.start_time}>
+                    <option
+                      key={`${slot.start_time}-${slot.end_time}`}
+                      value={slot.start_time}
+                    >
                       {slot.start_time} - {slot.end_time}
                     </option>
                   ))}
@@ -605,7 +616,8 @@ export function StudioBookingContent() {
                 </button>
 
                 <p className="-mt-1 px-2 text-center text-[11px] leading-5 text-muted-foreground">
-                  Recommended for Naira payments, Nigerian cards, transfers, and local checkout.
+                  Recommended for Naira payments, Nigerian cards, transfers, and
+                  local checkout.
                 </p>
 
                 <button

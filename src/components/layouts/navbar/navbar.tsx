@@ -1,25 +1,31 @@
 "use client";
 
+
 import { useState } from "react";
+import { Link } from "@/i18n/navigation";
+
+
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { ThemeToggleCompact } from "@/components/ui/theme-toggle-compact";
-import { LanguageSwitch } from "@/components/ui/language-switch";
+
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils/utils";
 import { BrandLockup } from "./brand-lockup";
 import { CartButton } from "./cart-button";
 import { MobileDrawer } from "./mobile-drawer";
 import { NavLinks } from "./nav-links";
 import { NavSearch } from "./nav-search";
-import Link from "next/link";
 import { useAuthStore } from "@/store/auth-store";
 import { AuthDropdown } from "../auth-dropdown"; 
+import { LanguageSwitcher } from "../language-switcher";
 
 
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const t = useTranslations("Navbar");
   
   
 
@@ -37,7 +43,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                aria-label="Open menu"
+                aria-label={t("openMenu")}
                 aria-expanded={mobileOpen}
                 aria-controls="mobile-navigation"
                 className="inline-flex h-10 w-10 items-center justify-center text-foreground"
@@ -69,14 +75,14 @@ export function Navbar() {
                 ) : (
                   <Link href="/login" className="inline-block">
                     <Button className="h-12 min-w-[6.9rem] px-6">
-                      Login
+                      {t("login")}
                     </Button>
                   </Link>
                 )
               }
 
               <div className="hidden xl:flex xl:items-center xl:gap-4">
-                <LanguageSwitch />
+                <LanguageSwitcher />
                 <ThemeToggleCompact />
               </div>
             </div>

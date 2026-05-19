@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ShoppingCart, Trash2, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -18,6 +19,8 @@ function formatUSD(value: number) {
 }
 
 export function CartButton({ className }: CartButtonProps) {
+  const t = useTranslations("CartButton");
+
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
 
@@ -40,9 +43,7 @@ export function CartButton({ className }: CartButtonProps) {
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-      }
+      if (event.key === "Escape") setOpen(false);
     };
 
     document.addEventListener("mousedown", handlePointerDown);
@@ -60,7 +61,7 @@ export function CartButton({ className }: CartButtonProps) {
         key={`cart-button-${count}`}
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        aria-label={count > 0 ? `Cart with ${count} items` : "Open cart"}
+        aria-label={count > 0 ? t("cartWithItems", { count }) : t("openCart")}
         aria-expanded={open}
         initial={{ scale: 0.96 }}
         animate={{ scale: [0.96, 1.1, 1] }}
@@ -92,11 +93,7 @@ export function CartButton({ className }: CartButtonProps) {
               initial={{ scale: 0.4, y: -4, opacity: 0 }}
               animate={{ scale: 1, y: 0, opacity: 1 }}
               exit={{ scale: 0.4, opacity: 0 }}
-              transition={{
-                type: "spring",
-                stiffness: 500,
-                damping: 22,
-              }}
+              transition={{ type: "spring", stiffness: 500, damping: 22 }}
               className={cn(
                 "absolute right-0 top-0 inline-flex h-4 min-w-4 items-center justify-center rounded-full",
                 "bg-red-500 px-1 text-[10px] font-semibold text-white shadow-[0_0_12px_rgba(239,68,68,0.45)]"
@@ -123,18 +120,18 @@ export function CartButton({ className }: CartButtonProps) {
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
               <div>
                 <h3 className="text-sm font-semibold text-foreground">
-                  Your Cart
+                  {t("yourCart")}
                 </h3>
 
                 <p className="text-xs text-muted-foreground">
-                  {count} {count === 1 ? "item" : "items"}
+                  {t("itemCount", { count })}
                 </p>
               </div>
 
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Close mini cart"
+                aria-label={t("closeMiniCart")}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 <X className="h-4 w-4" />
@@ -144,11 +141,11 @@ export function CartButton({ className }: CartButtonProps) {
             {count === 0 ? (
               <div className="px-4 py-8 text-center">
                 <p className="text-sm font-medium text-foreground">
-                  Your cart is empty
+                  {t("emptyTitle")}
                 </p>
 
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Add a beat license to see it here.
+                  {t("emptyDescription")}
                 </p>
 
                 <Link
@@ -156,7 +153,7 @@ export function CartButton({ className }: CartButtonProps) {
                   onClick={() => setOpen(false)}
                   className="mt-5 inline-flex rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
                 >
-                  Browse Beats
+                  {t("browseBeats")}
                 </Link>
               </div>
             ) : (
@@ -171,7 +168,7 @@ export function CartButton({ className }: CartButtonProps) {
                         <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg">
                           <Image
                             src={item.artworkSrc}
-                            alt={`${item.title} artwork`}
+                            alt={t("artworkAlt", { title: item.title })}
                             fill
                             className="object-cover"
                             sizes="48px"
@@ -197,7 +194,9 @@ export function CartButton({ className }: CartButtonProps) {
                           onClick={() =>
                             removeFromCart(item.id, item.licenseId)
                           }
-                          aria-label={`Remove ${item.title} from cart`}
+                          aria-label={t("removeFromCart", {
+                            title: item.title,
+                          })}
                           className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-red-500"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -207,8 +206,9 @@ export function CartButton({ className }: CartButtonProps) {
 
                     {items.length > previewItems.length && (
                       <p className="text-center text-xs text-muted-foreground">
-                        +{items.length - previewItems.length} more item
-                        {items.length - previewItems.length > 1 ? "s" : ""}
+                        {t("moreItems", {
+                          count: items.length - previewItems.length,
+                        })}
                       </p>
                     )}
                   </div>
@@ -217,7 +217,7 @@ export function CartButton({ className }: CartButtonProps) {
                 <div className="border-t border-border px-4 py-4">
                   <div className="mb-4 flex items-center justify-between">
                     <span className="text-sm text-muted-foreground">
-                      Total
+                      {t("total")}
                     </span>
 
                     <span className="text-base font-semibold text-foreground">
@@ -231,7 +231,7 @@ export function CartButton({ className }: CartButtonProps) {
                       onClick={() => setOpen(false)}
                       className="inline-flex items-center justify-center rounded-xl border border-border px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
                     >
-                      View Cart
+                      {t("viewCart")}
                     </Link>
 
                     <Link
@@ -239,7 +239,7 @@ export function CartButton({ className }: CartButtonProps) {
                       onClick={() => setOpen(false)}
                       className="inline-flex items-center justify-center rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
                     >
-                      Checkout
+                      {t("checkout")}
                     </Link>
                   </div>
                 </div>

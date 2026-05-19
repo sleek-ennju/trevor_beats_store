@@ -6,6 +6,7 @@ import { ChevronDown, LogOut, Settings, ShoppingBag, User } from "lucide-react";
 import { cn } from "@/lib/utils/utils";
 import { useAuthStore } from "@/store/auth-store";
 import { useCartToastStore } from "@/store/cart-toast-store";
+import { useTranslations } from "next-intl";
 
 type AuthDropdownProps = {
   className?: string;
@@ -21,6 +22,8 @@ export function AuthDropdown({ className }: AuthDropdownProps) {
 
   const username = user?.username?.trim() || "user";
   const email = user?.email;
+
+  const t = useTranslations("AuthDropdown");
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -40,13 +43,13 @@ export function AuthDropdown({ className }: AuthDropdownProps) {
 
   const handlePlaceholderClick = (label: string) => {
     setOpen(false);
-    showToast(`${label} will be available soon`);
+    showToast(t("availableSoon", { label }));
   };
 
   const handleLogout = async () => {
     await logout();
     setOpen(false);
-    showToast("Logged out");
+    showToast(t("loggedOut"));
   };
 
   return (
@@ -94,7 +97,7 @@ export function AuthDropdown({ className }: AuthDropdownProps) {
               className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-foreground transition-colors hover:bg-muted"
             >
               <ShoppingBag className="h-4 w-4 text-primary" />
-              My Purchases
+              {t("myPurchases")}
             </button>
 
             <button
@@ -103,7 +106,7 @@ export function AuthDropdown({ className }: AuthDropdownProps) {
               className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-foreground transition-colors hover:bg-muted"
             >
               <Settings className="h-4 w-4 text-primary" />
-              Account Settings
+              {t("accountSettings")}
             </button>
 
             <button
@@ -112,7 +115,7 @@ export function AuthDropdown({ className }: AuthDropdownProps) {
               className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-red-500 transition-colors hover:bg-red-500/10"
             >
               <LogOut className="h-4 w-4" />
-              Logout
+              {t("logout")}
             </button>
           </div>
         </div>

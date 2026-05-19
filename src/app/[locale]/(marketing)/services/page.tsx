@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ArrowUpRight } from "lucide-react";
 
 import { Container } from "@/components/ui/container";
@@ -90,7 +90,7 @@ export default function ServicesPage() {
               key={service.slug}
               className={cn(
                 "group overflow-hidden rounded-(--radius-4) border border-border bg-card/80",
-                "transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-(--shadow-glow-sm)"
+                "transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-(--shadow-glow-sm)",
               )}
             >
               <Link
@@ -118,19 +118,16 @@ export default function ServicesPage() {
                       {service.title}
                     </h2>
                   </Link>
-                
-                  
-                  {
-                    service.slug === "beat-customization" ? (
-                      <p className="shrink-0 text-sm font-semibold text-primary">
-                        Custom
-                      </p>
-                    ) : <p className="shrink-0 text-sm font-semibold text-primary">
-                          ${service.price}
-                        </p>
-                  }
 
-                  
+                  {service.slug === "beat-customization" ? (
+                    <p className="shrink-0 text-sm font-semibold text-primary">
+                      Custom
+                    </p>
+                  ) : (
+                    <p className="shrink-0 text-sm font-semibold text-primary">
+                      ${service.price}
+                    </p>
+                  )}
                 </div>
 
                 <p className="text-sm leading-6 text-muted-foreground">

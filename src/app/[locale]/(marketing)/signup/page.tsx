@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 
@@ -97,10 +97,7 @@ export default function SignupPage() {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label
-              htmlFor="username"
-              className="text-sm text-muted-foreground"
-            >
+            <label htmlFor="username" className="text-sm text-muted-foreground">
               Username
             </label>
 
@@ -130,10 +127,7 @@ export default function SignupPage() {
           </div>
 
           <div>
-            <label
-              htmlFor="password"
-              className="text-sm text-muted-foreground"
-            >
+            <label htmlFor="password" className="text-sm text-muted-foreground">
               Password
             </label>
 

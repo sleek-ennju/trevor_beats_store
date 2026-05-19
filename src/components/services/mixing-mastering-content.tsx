@@ -2,13 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import {
-  CheckCircle2,
-  Coins,
-  FileAudio,
-  PenLine,
-} from "lucide-react";
+import { useRouter } from "@/i18n/navigation";
+import { CheckCircle2, Coins, FileAudio, PenLine } from "lucide-react";
 
 import {
   submitMixMastering,
@@ -43,126 +38,122 @@ function formatUSD(value: number) {
 }
 
 export function MixingMasteringContent() {
-    const router = useRouter();
+  const router = useRouter();
 
-    const token = useAuthStore((state) => state.token);
-    const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-    const showToast = useCartToastStore((state) => state.showToast);
+  const token = useAuthStore((state) => state.token);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const showToast = useCartToastStore((state) => state.showToast);
 
-    const [form, setForm] = useState<FormState>(initialForm);
-    const [checkoutStarted, setCheckoutStarted] = useState(false);
-    const [processingMethod, setProcessingMethod] = useState<ServicePaymentMethod | null>(null);
+  const [form, setForm] = useState<FormState>(initialForm);
+  const [checkoutStarted, setCheckoutStarted] = useState(false);
+  const [processingMethod, setProcessingMethod] =
+    useState<ServicePaymentMethod | null>(null);
 
+  useEffect(() => {
+    const savedDraft = sessionStorage.getItem(MIXING_MASTERING_DRAFT_KEY);
 
+    if (!savedDraft) return;
 
-    useEffect(() => {
-        const savedDraft = sessionStorage.getItem(MIXING_MASTERING_DRAFT_KEY);
+    try {
+      const parsed = JSON.parse(savedDraft) as FormState;
+      setForm(parsed);
+    } catch {
+      sessionStorage.removeItem(MIXING_MASTERING_DRAFT_KEY);
+    }
+  }, []);
 
-        if (!savedDraft) return;
+  const amount = useMemo(() => {
+    return form.backup ? BASE_PRICE + BACKUP_PRICE : BASE_PRICE;
+  }, [form.backup]);
 
-        try {
-            const parsed = JSON.parse(savedDraft) as FormState;
-            setForm(parsed);
-        } catch {
-            sessionStorage.removeItem(MIXING_MASTERING_DRAFT_KEY);
-        }
-    }, []);
+  const updateForm = <K extends keyof FormState>(
+    key: K,
+    value: FormState[K],
+  ) => {
+    setForm((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
 
-    const amount = useMemo(() => {
-        return form.backup ? BASE_PRICE + BACKUP_PRICE : BASE_PRICE;
-    }, [form.backup]);
+    setCheckoutStarted(false);
+  };
 
-    const updateForm = <K extends keyof FormState>(
-        key: K,
-        value: FormState[K]
-    ) => {
-        setForm((prev) => ({
-        ...prev,
-        [key]: value,
-        }));
+  const validateForm = () => {
+    if (!form.fullname.trim()) return "Please enter your artist name/full name";
+    if (!form.email.trim()) return "Please enter your email";
 
-        setCheckoutStarted(false);
-    };
+    return "";
+  };
 
-    const validateForm = () => {
-        if (!form.fullname.trim()) return "Please enter your artist name/full name";
-        if (!form.email.trim()) return "Please enter your email";
+  const handleProceed = () => {
+    const error = validateForm();
 
-        return "";
-    };
+    if (error) {
+      showToast(error);
+      return;
+    }
 
-    const handleProceed = () => {
-        const error = validateForm();
+    if (!isAuthenticated) {
+      sessionStorage.setItem(MIXING_MASTERING_DRAFT_KEY, JSON.stringify(form));
 
-        if (error) {
-        showToast(error);
+      showToast("Please sign in to book this service");
+      router.push("/login?redirect=/services/mixing-and-mastering");
+      return;
+    }
+
+    setCheckoutStarted(true);
+  };
+
+  const handlePayment = async (paymentMethod: ServicePaymentMethod) => {
+    const error = validateForm();
+
+    if (error) {
+      showToast(error);
+      setCheckoutStarted(false);
+      return;
+    }
+
+    if (!token) {
+      showToast("Please sign in again to continue");
+      router.push("/login?redirect=/services/mixing-and-mastering");
+      return;
+    }
+
+    try {
+      setProcessingMethod(paymentMethod);
+
+      const response = await submitMixMastering(
+        {
+          fullname: form.fullname.trim(),
+          email: form.email.trim(),
+          currency: "USD",
+          amount,
+          description: form.description.trim(),
+          service_type: "mix_mastering",
+          backup: form.backup,
+          payment_method: paymentMethod,
+        },
+        token,
+      );
+
+      showToast(response.data.message || "Payment initiated successfully");
+
+      if (response.data.payment_url) {
+        sessionStorage.removeItem(MIXING_MASTERING_DRAFT_KEY);
+        window.location.href = response.data.payment_url;
         return;
-        }
+      }
 
-        if (!isAuthenticated) {
-        sessionStorage.setItem(
-            MIXING_MASTERING_DRAFT_KEY,
-            JSON.stringify(form)
-        );
+      showToast("Payment link was not returned");
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : "Could not submit service";
 
-        showToast("Please sign in to book this service");
-        router.push("/login?redirect=/services/mixing-and-mastering");
-        return;
-        }
-
-        setCheckoutStarted(true);
-    };
-
-    const handlePayment = async (paymentMethod: ServicePaymentMethod) => {
-        const error = validateForm();
-
-        if (error) {
-        showToast(error);
-        setCheckoutStarted(false);
-        return;
-        }
-
-        if (!token) {
-        showToast("Please sign in again to continue");
-        router.push("/login?redirect=/services/mixing-and-mastering");
-        return;
-        }
-
-        try {
-        setProcessingMethod(paymentMethod);
-
-        const response = await submitMixMastering(
-            {
-            fullname: form.fullname.trim(),
-            email: form.email.trim(),
-            currency: "USD",
-            amount,
-            description: form.description.trim(),
-            service_type: "mix_mastering",
-            backup: form.backup,
-            payment_method: paymentMethod,
-            },
-            token
-        );
-
-        showToast(response.data.message || "Payment initiated successfully");
-
-        if (response.data.payment_url) {
-            sessionStorage.removeItem(MIXING_MASTERING_DRAFT_KEY);
-            window.location.href = response.data.payment_url;
-            return;
-        }
-
-        showToast("Payment link was not returned");
-        } catch (error: unknown) {
-        const message =
-            error instanceof Error ? error.message : "Could not submit service";
-
-        showToast(message);
-        } finally {
-        setProcessingMethod(null);
-        }
-    };
+      showToast(message);
+    } finally {
+      setProcessingMethod(null);
+    }
+  };
 
   return (
     <main>
@@ -288,7 +279,7 @@ export function MixingMasteringContent() {
                       "rounded-xl border px-4 py-3 text-sm font-medium transition-colors",
                       form.backup
                         ? "border-primary bg-primary/10 text-primary"
-                        : "border-border bg-background text-muted-foreground hover:text-foreground"
+                        : "border-border bg-background text-muted-foreground hover:text-foreground",
                     )}
                   >
                     Yes
@@ -301,7 +292,7 @@ export function MixingMasteringContent() {
                       "rounded-xl border px-4 py-3 text-sm font-medium transition-colors",
                       !form.backup
                         ? "border-primary bg-primary/10 text-primary"
-                        : "border-border bg-background text-muted-foreground hover:text-foreground"
+                        : "border-border bg-background text-muted-foreground hover:text-foreground",
                     )}
                   >
                     No

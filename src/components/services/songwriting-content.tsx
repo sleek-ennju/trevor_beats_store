@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { CheckCircle2, Coins, FileText, PenLine } from "lucide-react";
 
 import {
@@ -39,9 +39,7 @@ export function SongwritingContent() {
   const router = useRouter();
 
   const token = useAuthStore((state) => state.token);
-  const isAuthenticated = useAuthStore(
-    (state) => state.isAuthenticated
-  );
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   const showToast = useCartToastStore((state) => state.showToast);
 
@@ -57,9 +55,7 @@ export function SongwritingContent() {
   }, [form.numberSongs]);
 
   useEffect(() => {
-    const savedDraft = sessionStorage.getItem(
-      SONGWRITING_DRAFT_KEY
-    );
+    const savedDraft = sessionStorage.getItem(SONGWRITING_DRAFT_KEY);
 
     if (!savedDraft) return;
 
@@ -67,15 +63,13 @@ export function SongwritingContent() {
       const parsed = JSON.parse(savedDraft) as FormState;
       setForm(parsed);
     } catch {
-      sessionStorage.removeItem(
-        SONGWRITING_DRAFT_KEY
-      );
+      sessionStorage.removeItem(SONGWRITING_DRAFT_KEY);
     }
   }, []);
 
   const updateForm = <K extends keyof FormState>(
     key: K,
-    value: FormState[K]
+    value: FormState[K],
   ) => {
     setForm((prev) => ({
       ...prev,
@@ -114,16 +108,11 @@ export function SongwritingContent() {
     }
 
     if (!isAuthenticated) {
-      sessionStorage.setItem(
-        SONGWRITING_DRAFT_KEY,
-        JSON.stringify(form)
-      );
+      sessionStorage.setItem(SONGWRITING_DRAFT_KEY, JSON.stringify(form));
 
       showToast("Please sign in to book this service");
 
-      router.push(
-        "/login?redirect=/services/songwriting"
-      );
+      router.push("/login?redirect=/services/songwriting");
 
       return;
     }
@@ -131,9 +120,7 @@ export function SongwritingContent() {
     setCheckoutStarted(true);
   };
 
-  const handlePayment = async (
-    paymentMethod: ServicePaymentMethod
-  ) => {
+  const handlePayment = async (paymentMethod: ServicePaymentMethod) => {
     const error = validateForm();
 
     if (error) {
@@ -145,9 +132,7 @@ export function SongwritingContent() {
     if (!token) {
       showToast("Please sign in again to continue");
 
-      router.push(
-        "/login?redirect=/services/songwriting"
-      );
+      router.push("/login?redirect=/services/songwriting");
 
       return;
     }
@@ -167,21 +152,15 @@ export function SongwritingContent() {
           backup: false,
           payment_method: paymentMethod,
         },
-        token
+        token,
       );
 
-      showToast(
-        response.data.message ||
-          "Payment initiated successfully"
-      );
+      showToast(response.data.message || "Payment initiated successfully");
 
       if (response.data.payment_url) {
-        sessionStorage.removeItem(
-          SONGWRITING_DRAFT_KEY
-        );
+        sessionStorage.removeItem(SONGWRITING_DRAFT_KEY);
 
-        window.location.href =
-          response.data.payment_url;
+        window.location.href = response.data.payment_url;
 
         return;
       }
@@ -189,9 +168,7 @@ export function SongwritingContent() {
       showToast("Payment link was not returned");
     } catch (error: unknown) {
       const message =
-        error instanceof Error
-          ? error.message
-          : "Could not submit service";
+        error instanceof Error ? error.message : "Could not submit service";
 
       showToast(message);
     } finally {
@@ -224,10 +201,8 @@ export function SongwritingContent() {
             </h1>
 
             <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
-              Bring your ideas to life with
-              professionally written lyrics and song
-              concepts tailored to your style,
-              genre, and message.
+              Bring your ideas to life with professionally written lyrics and
+              song concepts tailored to your style, genre, and message.
             </p>
 
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -260,8 +235,7 @@ export function SongwritingContent() {
           </h2>
 
           <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
-            Fill out the form below and review
-            your songwriting summary before
+            Fill out the form below and review your songwriting summary before
             checkout.
           </p>
         </section>
@@ -282,12 +256,7 @@ export function SongwritingContent() {
 
                 <input
                   value={form.fullname}
-                  onChange={(e) =>
-                    updateForm(
-                      "fullname",
-                      e.target.value
-                    )
-                  }
+                  onChange={(e) => updateForm("fullname", e.target.value)}
                   placeholder="Enter full name"
                   className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus:border-primary"
                 />
@@ -301,12 +270,7 @@ export function SongwritingContent() {
                 <input
                   type="email"
                   value={form.email}
-                  onChange={(e) =>
-                    updateForm(
-                      "email",
-                      e.target.value
-                    )
-                  }
+                  onChange={(e) => updateForm("email", e.target.value)}
                   placeholder="Enter email"
                   className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus:border-primary"
                 />
@@ -319,12 +283,7 @@ export function SongwritingContent() {
 
                 <input
                   value={form.phone}
-                  onChange={(e) =>
-                    updateForm(
-                      "phone",
-                      e.target.value
-                    )
-                  }
+                  onChange={(e) => updateForm("phone", e.target.value)}
                   placeholder="Enter phone number"
                   className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus:border-primary"
                 />
@@ -342,10 +301,7 @@ export function SongwritingContent() {
                   onChange={(e) =>
                     updateForm(
                       "numberSongs",
-                      Math.max(
-                        1,
-                        Number(e.target.value)
-                      )
+                      Math.max(1, Number(e.target.value)),
                     )
                   }
                   placeholder="e.g. 2"
@@ -373,19 +329,13 @@ export function SongwritingContent() {
 
             <div className="mt-6 space-y-4 text-sm">
               <div className="flex justify-between gap-4">
-                <span className="text-muted-foreground">
-                  Service
-                </span>
+                <span className="text-muted-foreground">Service</span>
 
-                <span className="font-medium text-foreground">
-                  Songwriting
-                </span>
+                <span className="font-medium text-foreground">Songwriting</span>
               </div>
 
               <div className="flex justify-between gap-4">
-                <span className="text-muted-foreground">
-                  Price Per Song
-                </span>
+                <span className="text-muted-foreground">Price Per Song</span>
 
                 <span className="font-medium text-foreground">
                   {formatUSD(PRICE_PER_SONG)}
@@ -393,9 +343,7 @@ export function SongwritingContent() {
               </div>
 
               <div className="flex justify-between gap-4">
-                <span className="text-muted-foreground">
-                  Number of Songs
-                </span>
+                <span className="text-muted-foreground">Number of Songs</span>
 
                 <span className="font-medium text-foreground">
                   {form.numberSongs}
@@ -403,9 +351,7 @@ export function SongwritingContent() {
               </div>
 
               <div className="flex justify-between gap-4 border-t border-border pt-4 text-lg">
-                <span className="font-semibold text-foreground">
-                  Total
-                </span>
+                <span className="font-semibold text-foreground">Total</span>
 
                 <span className="font-semibold text-primary">
                   {formatUSD(amount)}
@@ -415,26 +361,19 @@ export function SongwritingContent() {
 
             {!checkoutStarted ? (
               <p className="mt-6 rounded-2xl border border-primary/20 bg-primary/10 p-4 text-xs leading-6 text-muted-foreground">
-                Payment options will appear here
-                after you complete the form.
+                Payment options will appear here after you complete the form.
               </p>
             ) : (
               <div className="mt-6 space-y-3">
                 <button
                   type="button"
-                  disabled={
-                    processingMethod !== null
-                  }
-                  onClick={() =>
-                    handlePayment("stripe")
-                  }
+                  disabled={processingMethod !== null}
+                  onClick={() => handlePayment("stripe")}
                   className="group flex w-full items-center justify-center rounded-xl border border-[#635BFF]/15 bg-white px-4 py-4 shadow-sm transition-all duration-300 hover:border-[#635BFF]/35 hover:shadow-[0_0_25px_rgba(99,91,255,0.12)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70 dark:bg-[#0F1115]"
                 >
-                  {processingMethod ===
-                  "stripe" ? (
+                  {processingMethod === "stripe" ? (
                     <span className="font-semibold text-foreground">
-                      Preparing Stripe
-                      checkout...
+                      Preparing Stripe checkout...
                     </span>
                   ) : (
                     <Image
@@ -449,16 +388,11 @@ export function SongwritingContent() {
 
                 <button
                   type="button"
-                  disabled={
-                    processingMethod !== null
-                  }
-                  onClick={() =>
-                    handlePayment("paystack")
-                  }
+                  disabled={processingMethod !== null}
+                  onClick={() => handlePayment("paystack")}
                   className="group flex w-full items-center justify-center rounded-xl border border-[#00C3F7]/15 bg-white px-4 py-4 shadow-sm transition-all duration-300 hover:border-[#00C3F7]/35 hover:shadow-[0_0_25px_rgba(0,195,247,0.12)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70 dark:bg-[#0F1115]"
                 >
-                  {processingMethod ===
-                  "paystack" ? (
+                  {processingMethod === "paystack" ? (
                     <span className="font-semibold text-foreground">
                       Connecting to Paystack...
                     </span>
@@ -474,23 +408,17 @@ export function SongwritingContent() {
                 </button>
 
                 <p className="-mt-1 px-2 text-center text-[11px] leading-5 text-muted-foreground">
-                  Recommended for Naira
-                  payments, Nigerian cards,
-                  transfers, and local checkout.
+                  Recommended for Naira payments, Nigerian cards, transfers, and
+                  local checkout.
                 </p>
 
                 <button
                   type="button"
-                  disabled={
-                    processingMethod !== null
-                  }
-                  onClick={() =>
-                    handlePayment("paypal")
-                  }
+                  disabled={processingMethod !== null}
+                  onClick={() => handlePayment("paypal")}
                   className="group flex w-full items-center justify-center rounded-xl bg-[#ffc439] px-4 py-4 shadow-inner shadow-black/5 transition-all duration-300 hover:shadow-[0_0_22px_rgba(255,196,57,0.35)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70"
                 >
-                  {processingMethod ===
-                  "paypal" ? (
+                  {processingMethod === "paypal" ? (
                     <span className="font-semibold text-[#003087]">
                       Connecting to PayPal...
                     </span>
@@ -507,27 +435,20 @@ export function SongwritingContent() {
 
                 <button
                   type="button"
-                  disabled={
-                    processingMethod !== null
-                  }
-                  onClick={() =>
-                    handlePayment("crypto")
-                  }
+                  disabled={processingMethod !== null}
+                  onClick={() => handlePayment("crypto")}
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-4 font-semibold text-white transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-70"
                 >
                   <Coins className="h-5 w-5" />
 
-                  {processingMethod ===
-                  "crypto"
+                  {processingMethod === "crypto"
                     ? "Preparing crypto checkout..."
                     : "Pay with Crypto"}
                 </button>
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setCheckoutStarted(false)
-                  }
+                  onClick={() => setCheckoutStarted(false)}
                   className="w-full rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
                 >
                   Edit service details
@@ -549,10 +470,8 @@ export function SongwritingContent() {
               </h2>
 
               <p className="mt-2 text-sm leading-7 text-muted-foreground">
-                After payment, Trevor Beats
-                will contact you to collect your
-                theme, references, preferred
-                genre, mood, and any message you
+                After payment, Trevor Beats will contact you to collect your
+                theme, references, preferred genre, mood, and any message you
                 want the song to communicate.
               </p>
             </div>

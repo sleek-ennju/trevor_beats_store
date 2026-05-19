@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   CheckCircle2,
@@ -47,7 +47,6 @@ function getPaymentMethodLabel(method: PaymentMethod) {
   return "crypto";
 }
 
-
 export default function CartContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -69,8 +68,9 @@ export default function CartContent() {
   const [openBilling, setOpenBilling] = useState(false);
   const [processingMethod, setProcessingMethod] =
     useState<PaymentMethod | null>(null);
-  const [completedMethod, setCompletedMethod] =
-    useState<PaymentMethod | null>(null);
+  const [completedMethod, setCompletedMethod] = useState<PaymentMethod | null>(
+    null,
+  );
   const [itemToRemove, setItemToRemove] = useState<null | {
     id: string;
     licenseId: string;
@@ -78,7 +78,7 @@ export default function CartContent() {
 
   const total = items.reduce((acc, item) => acc + item.price, 0);
   const localTotal = total * usdToNgnRate;
-  
+
   const checkoutUsername = user?.username?.trim() || user?.email || "user";
 
   const shareCart = async () => {
@@ -87,12 +87,12 @@ export default function CartContent() {
     const cartSummary = items
       .map(
         (item) =>
-          `${item.title} - ${item.licenseName} (${formatUSD(item.price)})`
+          `${item.title} - ${item.licenseName} (${formatUSD(item.price)})`,
       )
       .join("\n");
 
     const shareText = `Trevor Beats Cart\n\n${cartSummary}\n\nTotal: ${formatUSD(
-      total
+      total,
     )} / ${formatNGN(localTotal)}`;
 
     try {
@@ -142,7 +142,7 @@ export default function CartContent() {
           payment_method: backendMethod,
           currency: "USD",
         },
-        token
+        token,
       );
 
       const paymentUrl = response.data.payment_url;
@@ -289,15 +289,15 @@ export default function CartContent() {
                 <ChevronDown
                   className={cn(
                     "h-5 w-5 text-foreground transition-transform duration-200",
-                    openBilling && "rotate-180"
+                    openBilling && "rotate-180",
                   )}
                 />
               </button>
 
               {openBilling && (
                 <div className="border-t border-border px-5 py-4 text-sm leading-6 text-muted-foreground">
-                  Your selected license determines the usage rights, file access,
-                  and distribution terms for each beat.
+                  Your selected license determines the usage rights, file
+                  access, and distribution terms for each beat.
                 </div>
               )}
             </div>
@@ -322,7 +322,7 @@ export default function CartContent() {
                     }}
                     className={cn(
                       "flex gap-4 py-7",
-                      index !== items.length - 1 && "border-b border-border"
+                      index !== items.length - 1 && "border-b border-border",
                     )}
                   >
                     <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg md:h-24 md:w-24">
@@ -414,9 +414,7 @@ export default function CartContent() {
                     {items.length === 1 ? "item" : "items"})
                   </p>
 
-                  <p className="mt-5 text-muted-foreground">
-                    Local equivalent
-                  </p>
+                  <p className="mt-5 text-muted-foreground">Local equivalent</p>
                 </div>
 
                 <div className="text-right">
@@ -544,7 +542,6 @@ export default function CartContent() {
                             />
                           )}
                         </button>
-                       
 
                         <div className="space-y-2">
                           <button
@@ -569,7 +566,8 @@ export default function CartContent() {
                           </button>
 
                           <p className="px-2 text-center text-[11px] leading-5 text-muted-foreground">
-                            Recommended for Naira payments, Nigerian cards, transfers, and local checkout.
+                            Recommended for Naira payments, Nigerian cards,
+                            transfers, and local checkout.
                           </p>
                         </div>
 

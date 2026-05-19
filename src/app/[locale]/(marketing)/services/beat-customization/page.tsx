@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowLeft, CheckCircle2, MessageCircle, Music2, Sparkles } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  MessageCircle,
+  Music2,
+  Sparkles,
+} from "lucide-react";
 
 import { Container } from "@/components/ui/container";
 
 const whatsappMessage = encodeURIComponent(
-  "Hello Trevor Beats, I want to discuss an exclusive beat creation for my song/project."
+  "Hello Trevor Beats, I want to discuss an exclusive beat creation for my song/project.",
 );
 
 const whatsappUrl = `https://wa.me/2348104894869?text=${whatsappMessage}`;

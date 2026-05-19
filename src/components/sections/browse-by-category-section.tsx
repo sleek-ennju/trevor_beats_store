@@ -1,5 +1,7 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
+
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { CategoryCard } from "@/components/categories/category-card";
@@ -44,7 +46,9 @@ const categories = [
   },
 ];
 
-export function BrowseByCategorySection() {
+export async function BrowseByCategorySection() {
+  const t = await getTranslations("BrowseByCategory");
+
   return (
     <Section spacing="lg" ariaLabelledBy="browse-by-category-heading">
       <Container size="wide">
@@ -54,11 +58,11 @@ export function BrowseByCategorySection() {
               id="browse-by-category-heading"
               className="font-heading text-2xl font-semibold text-foreground md:text-3xl"
             >
-              Browse by Category
+              {t("title")}
             </h2>
 
             <p className="mt-2 text-body-sm text-muted-foreground">
-              Find beats that match your sound and style.
+              {t("description")}
             </p>
           </div>
 
@@ -68,7 +72,8 @@ export function BrowseByCategorySection() {
               "hidden items-center gap-2 text-sm font-medium text-foreground transition-colors hover:text-primary md:inline-flex group"
             )}
           >
-            <span>See more</span>
+            <span>{t("seeMore")}</span>
+
             <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
         </div>
@@ -92,7 +97,8 @@ export function BrowseByCategorySection() {
               "inline-flex items-center gap-2 text-sm font-medium text-foreground transition-colors hover:text-primary"
             )}
           >
-            <span>See more</span>
+            <span>{t("seeMore")}</span>
+
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

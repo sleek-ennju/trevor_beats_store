@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
+import { Link } from "@/i18n/navigation";
 import { useTheme } from "next-themes";
+import { useTranslations } from "next-intl";
 import {
   SiFacebook,
   SiInstagram,
@@ -15,44 +16,67 @@ import { Container } from "@/components/ui/container";
 import { cn } from "@/lib/utils/utils";
 
 const quickLinks = [
-  { label: "Home", href: "/" },
-  { label: "Beats", href: "/beats" },
-  { label: "Services", href: "/services" },
-  { label: "Studio Booking", href: "/services/studio-booking" },
-  { label: "Promotion", href: "/services/promotion" },
-];
+  { labelKey: "home", href: "/" },
+  { labelKey: "beats", href: "/beats" },
+  { labelKey: "services", href: "/services" },
+  { labelKey: "studioBooking", href: "/services/studio-booking" },
+  { labelKey: "musicPromotion", href: "/services/music-promotion" },
+] as const;
 
 const serviceLinks = [
-  { label: "Mixing & Mastering", href: "/services/mixing-and-mastering" },
-  { label: "Beat Customization", href: "/services/beat-customization" },
-  { label: "Vocal Recording", href: "/services/vocal-recording" },
-  { label: "Songwriting", href: "/services/songwriting" },
-  { label: "Music Promotion", href: "/services/music-promotion" },
-];
+  { labelKey: "mixingMastering", href: "/services/mixing-and-mastering" },
+  { labelKey: "beatCustomization", href: "/services/beat-customization" },
+  { labelKey: "studioBooking", href: "/services/studio-booking" },
+  { labelKey: "songwriting", href: "/services/songwriting" },
+  { labelKey: "musicPromotion", href: "/services/music-promotion" },
+] as const;
 
-const connectLinks = [
-  { label: "Home", href: "/" },
-  { label: "Beats", href: "/beats" },
-  { label: "Services", href: "/services" },
-  { label: "Studio Booking", href: "/services/studio-booking" },
-  { label: "Promotion", href: "/services/promotion" },
-];
+const supportLinks = [
+  { labelKey: "licenseRules", href: "/license-rules" },
+  { labelKey: "terms", href: "/terms" },
+  { labelKey: "privacy", href: "/privacy" },
+  { labelKey: "faq", href: "/faq" },
+  { labelKey: "contact", href: "/contact" },
+] as const;
 
 const socialLinks = [
-  { label: "Facebook", href: "https://www.facebook.com/share/1AisxtrpsK/", icon: SiFacebook },
-  { label: "Instagram", href: "https://www.instagram.com/trevor_beatss?igsh=cmhmc3Qxb3BubHV0", icon: SiInstagram },
-  { label: "YouTube", href: "https://youtube.com/@beatsbytrevor?si=3hbTM5RTfbpGx7-H", icon: SiYoutube },
+  {
+    label: "Facebook",
+    href: "https://www.facebook.com/share/1AisxtrpsK/",
+    icon: SiFacebook,
+  },
+  {
+    label: "Instagram",
+    href: "https://www.instagram.com/trevor_beatss?igsh=cmhmc3Qxb3BubHV0",
+    icon: SiInstagram,
+  },
+  {
+    label: "YouTube",
+    href: "https://youtube.com/@beatsbytrevor?si=3hbTM5RTfbpGx7-H",
+    icon: SiYoutube,
+  },
   { label: "X", href: "https://x.com/Trevorbeatss", icon: SiX },
-  { label: "TikTok", href: "https://www.tiktok.com/@trevorbeatss?_r=1&_t=ZS-96NjNpTRtYO", icon: SiTiktok },
+  {
+    label: "TikTok",
+    href: "https://www.tiktok.com/@trevorbeatss?_r=1&_t=ZS-96NjNpTRtYO",
+    icon: SiTiktok,
+  },
 ];
+
+type FooterLink = {
+  labelKey: string;
+  href: string;
+};
 
 function FooterLinkGroup({
   title,
   links,
 }: {
   title: string;
-  links: { label: string; href: string }[];
+  links: readonly FooterLink[];
 }) {
+  const t = useTranslations("Footer");
+
   return (
     <div>
       <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground/80">
@@ -61,7 +85,7 @@ function FooterLinkGroup({
 
       <ul className="mt-5 space-y-2.5">
         {links.map((link) => (
-          <li key={link.label}>
+          <li key={link.labelKey}>
             <Link
               href={link.href}
               className={cn(
@@ -70,7 +94,7 @@ function FooterLinkGroup({
                 "after:transition-all after:duration-300 hover:after:w-full"
               )}
             >
-              {link.label}
+              {t(link.labelKey)}
             </Link>
           </li>
         ))}
@@ -80,6 +104,7 @@ function FooterLinkGroup({
 }
 
 export function Footer() {
+  const t = useTranslations("Footer");
   const { resolvedTheme } = useTheme();
 
   const logoSrc =
@@ -103,7 +128,7 @@ export function Footer() {
               />
 
               <p className="mt-4 text-sm text-muted-foreground">
-                Premium beats and professional music services for artists ready to stand out.
+                {t("description")}
               </p>
 
               <div className="mt-7 flex items-center gap-3">
@@ -133,14 +158,14 @@ export function Footer() {
               </div>
             </div>
 
-            <FooterLinkGroup title="Quick Links" links={quickLinks} />
-            <FooterLinkGroup title="Services" links={serviceLinks} />
-            <FooterLinkGroup title="Connect" links={connectLinks} />
+            <FooterLinkGroup title={t("quickLinks")} links={quickLinks} />
+            <FooterLinkGroup title={t("servicesTitle")} links={serviceLinks} />
+            <FooterLinkGroup title={t("supportTitle")} links={supportLinks} />
           </div>
 
           <div className="mt-14 border-t border-border pt-6">
             <p className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} Trevor Beats. All rights reserved.
+              {t("copyright", { year: new Date().getFullYear() })}
             </p>
           </div>
         </div>

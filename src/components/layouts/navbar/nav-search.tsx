@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { Search } from "lucide-react";
 
 import { cn } from "@/lib/utils/utils";
@@ -12,13 +13,12 @@ type NavSearchProps = {
 };
 
 export function NavSearch({ className }: NavSearchProps) {
+  const t = useTranslations("NavSearch");
   const router = useRouter();
 
   const [search, setSearch] = useState("");
 
-  const handleSubmit = (
-    event: React.FormEvent<HTMLFormElement>
-  ) => {
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const cleanSearch = search.trim();
@@ -36,13 +36,10 @@ export function NavSearch({ className }: NavSearchProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className={cn(
-        "relative w-full max-w-60 xl:max-w-64",
-        className
-      )}
+      className={cn("relative w-full max-w-60 xl:max-w-64", className)}
     >
       <label htmlFor="nav-search" className="sr-only">
-        Search for beats
+        {t("label")}
       </label>
 
       <Search
@@ -55,7 +52,7 @@ export function NavSearch({ className }: NavSearchProps) {
         type="search"
         value={search}
         onChange={(event) => setSearch(event.target.value)}
-        placeholder="What beat do you want today?"
+        placeholder={t("placeholder")}
         className={cn(
           "h-11 w-full rounded-(--radius-4) border border-border bg-muted/80",
           "pl-11 pr-4 text-sm text-foreground placeholder:text-muted-foreground",

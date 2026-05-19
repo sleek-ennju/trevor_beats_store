@@ -19,22 +19,24 @@ export function TestimonialCard({
   return (
     <article
       className={cn(
-        "rounded-(--radius-4) border border-white/6 bg-[#141414] p-5 shadow-[0_10px_30px_rgba(0,0,0,0.18)]",
+        "rounded-(--radius-4) border p-5 shadow-sm",
+        "border-border bg-card text-foreground",
+        "dark:border-white/8 dark:bg-secondary dark:text-white",
         className
       )}
     >
-      <div className="mb-4 flex items-center gap-1 text-white/80">
-        <span className="h-1.5 w-1.5 rounded-full bg-white/80" />
-        <span className="h-1.5 w-1.5 rounded-full bg-white/80" />
-        <span className="h-1.5 w-1.5 rounded-full bg-white/80" />
+      <div className="mb-4 flex items-center gap-1">
+        <span className="h-1.5 w-1.5 rounded-full bg-primary/80" />
+        <span className="h-1.5 w-1.5 rounded-full bg-primary/60" />
+        <span className="h-1.5 w-1.5 rounded-full bg-primary/40" />
       </div>
 
-      <p className="text-base leading-7 text-white/90">
+      <p className="text-base leading-7 text-foreground/82 dark:text-white/90">
         “{quote}”
       </p>
 
       <div className="mt-5 flex items-center gap-3">
-        <div className="relative h-11 w-11 overflow-hidden rounded-full">
+        <div className="relative h-11 w-11 overflow-hidden rounded-full border border-border dark:border-white/10">
           <Image
             src={imageSrc}
             alt={`${name} profile photo`}
@@ -45,10 +47,11 @@ export function TestimonialCard({
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-[0.03em] text-white">
+          <h3 className="text-sm font-semibold uppercase tracking-[0.03em] text-foreground dark:text-white">
             {name}
           </h3>
-          <p className="text-xs uppercase tracking-[0.08em] text-white/55">
+
+          <p className="text-xs uppercase tracking-[0.08em] text-muted-foreground dark:text-white/55">
             {role}
           </p>
         </div>

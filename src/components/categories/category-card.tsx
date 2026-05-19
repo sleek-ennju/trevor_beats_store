@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils/utils";
 
 type CategoryCardProps = {
@@ -24,7 +24,7 @@ export function CategoryCard({
       className={cn(
         "group relative block overflow-hidden rounded-(--radius-4) border border-border/60",
         "transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-(--shadow-glow-sm)",
-        className
+        className,
       )}
     >
       <div className="relative aspect-1.75/1 overflow-hidden">

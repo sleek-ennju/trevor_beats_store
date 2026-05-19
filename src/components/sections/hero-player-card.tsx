@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Pause, Play } from "lucide-react";
 
 import { cn } from "@/lib/utils/utils";
@@ -71,7 +71,7 @@ export function HeroPlayerCard({ beat, className }: HeroPlayerCardProps) {
         "before:absolute before:inset-0 before:bg-green-500/5 before:blur-2xl",
         isActive &&
           "border-primary/35 shadow-[0_10px_60px_rgba(30,166,84,0.22)]",
-        className
+        className,
       )}
     >
       <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-white/8 via-transparent to-primary/10" />
@@ -104,11 +104,13 @@ export function HeroPlayerCard({ beat, className }: HeroPlayerCardProps) {
             <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-(--radius-3)">
               <Image
                 src={beat?.image ?? "/essentials/hero-beat-cover.png"}
-                alt={beat ? `${beat.title} cover art` : "Trevor Beats cover art"}
+                alt={
+                  beat ? `${beat.title} cover art` : "Trevor Beats cover art"
+                }
                 fill
                 className={cn(
                   "object-cover transition-transform duration-500",
-                  isActive && isPlaying && "scale-110"
+                  isActive && isPlaying && "scale-110",
                 )}
                 sizes="48px"
               />
@@ -140,7 +142,7 @@ export function HeroPlayerCard({ beat, className }: HeroPlayerCardProps) {
               "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full",
               "bg-primary text-white transition-transform duration-200 hover:scale-[1.03]",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent",
-              !beat && "cursor-not-allowed opacity-60"
+              !beat && "cursor-not-allowed opacity-60",
             )}
           >
             {showPause ? (

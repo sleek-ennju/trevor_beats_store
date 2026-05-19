@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { CheckCircle2, Loader2, RefreshCcw, XCircle } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 
@@ -59,7 +59,7 @@ export default function PaymentSuccessPage() {
       setState("failed");
       setMessage(
         response.data.message ||
-          `Payment status is ${response.data.status}. Please try again or contact support.`
+          `Payment status is ${response.data.status}. Please try again or contact support.`,
       );
     } catch (error: unknown) {
       const errorMessage =

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils/utils";
 
@@ -27,7 +27,7 @@ export function ServiceCard({
         "dark:border-white/5 dark:bg-[#141414]",
         "transition-all duration-300 hover:-translate-y-1",
         "hover:border-primary/25 dark:hover:border-primary/30 hover:shadow-(--shadow-glow-sm)",
-        className
+        className,
       )}
     >
       <div className="flex h-full flex-col">
@@ -37,9 +37,7 @@ export function ServiceCard({
           {title}
         </h3>
 
-        <p className="mt-4 text-body-sm text-muted-foreground">
-          {description}
-        </p>
+        <p className="mt-4 text-body-sm text-muted-foreground">{description}</p>
 
         <div className="mt-auto flex items-center justify-end pt-8">
           <span className="inline-flex items-center gap-1 text-sm font-medium text-foreground transition-colors group-hover:text-primary">

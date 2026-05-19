@@ -2,12 +2,15 @@
 
 import { useRef } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Download, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 import { cn } from "@/lib/utils/utils";
-import { type PreviewTrack, usePreviewPlayerStore, } from "@/store/preview-player-store";
+import {
+  type PreviewTrack,
+  usePreviewPlayerStore,
+} from "@/store/preview-player-store";
 import { useCartToastStore } from "@/store/cart-toast-store";
 import { recordBeatPlay } from "@/lib/api/beats-api";
 import { downloadAudioFile } from "@/lib/utils/download-audio";
@@ -71,10 +74,7 @@ export function BeatCard({
 
   const handleDownload = () => {
     try {
-      downloadAudioFile(
-        previewSrc,
-        `${title}-preview.mp3`
-      );
+      downloadAudioFile(previewSrc, `${title}-preview.mp3`);
 
       showToast("Preview download started");
     } catch {
@@ -87,7 +87,7 @@ export function BeatCard({
       className={cn(
         "group/card overflow-hidden rounded-(--radius-4) border border-primary/20 bg-card/80",
         "transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-(--shadow-glow-sm)",
-        className
+        className,
       )}
     >
       <div className="relative">
@@ -122,7 +122,7 @@ export function BeatCard({
               "transition-all duration-300 hover:scale-[1.04] hover:bg-primary hover:text-white",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40",
               "opacity-100 md:opacity-0 md:group-hover/card:opacity-100",
-              isActive && "bg-primary text-white opacity-100 md:opacity-100"
+              isActive && "bg-primary text-white opacity-100 md:opacity-100",
             )}
           >
             {showPause ? (
@@ -141,7 +141,7 @@ export function BeatCard({
               "border border-white/15 bg-black/45 text-white backdrop-blur-md",
               "transition-all duration-300 hover:scale-[1.04] hover:bg-primary hover:text-white",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40",
-              "opacity-100 md:opacity-0 md:group-hover/card:opacity-100"
+              "opacity-100 md:opacity-0 md:group-hover/card:opacity-100",
             )}
           >
             <Download className="h-4 w-4" />
@@ -172,13 +172,17 @@ export function BeatCard({
           </p>
         </div>
 
-        <Link href={href} aria-label={`Get license for ${title}`} className="block">
+        <Link
+          href={href}
+          aria-label={`Get license for ${title}`}
+          className="block"
+        >
           <Button
             variant="outline"
             className={cn(
               "h-9 w-full rounded-(--radius-3)",
               "border-primary/50 bg-transparent text-primary",
-              "hover:bg-primary/15 hover:text-primary"
+              "hover:bg-primary/15 hover:text-primary",
             )}
           >
             Get License

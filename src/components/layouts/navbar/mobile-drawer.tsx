@@ -5,10 +5,11 @@ import { X } from "lucide-react";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggleCompact } from "@/components/ui/theme-toggle-compact";
-import { LanguageSwitch } from "@/components/ui/language-switch";
 import { BrandLockup } from "./brand-lockup";
 import { NavLinks } from "./nav-links";
 import { cn } from "@/lib/utils/utils";
+import { LanguageSwitcher } from "../language-switcher";
+import { useTranslations } from "next-intl";
 
 type MobileDrawerProps = {
   open: boolean;
@@ -16,6 +17,9 @@ type MobileDrawerProps = {
 };
 
 export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
+
+  const t = useTranslations("Navbar");
+
   useEffect(() => {
     if (!open) return;
 
@@ -38,7 +42,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
         <>
           <motion.button
             type="button"
-            aria-label="Close menu overlay"
+            aria-label={t("closeMenuOverlay")}
             className="fixed inset-0 z-79 bg-black/55"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -48,7 +52,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
 
           <motion.aside
             id="mobile-navigation"
-            aria-label="Mobile menu"
+            aria-label={t("mobileMenu")}
             className={cn(
               "fixed left-0 top-0 z-80 flex h-dvh w-[86%] max-w-98 flex-col",
               "border-r border-border bg-background px-5 pb-8 pt-5"
@@ -62,7 +66,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close menu"
+                aria-label={t("closeMenu")}
                 className="inline-flex h-10 w-10 items-center justify-center text-foreground"
               >
                 <X className="h-7 w-7" />
@@ -79,11 +83,12 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
 
             <div className="space-y-4 pt-8">
               <div className="flex items-center gap-3">
-                <LanguageSwitch compact className="flex-1 justify-center" />
+                
+                <LanguageSwitcher />
                 <ThemeToggleCompact />
               </div>
 
-              <Button className="w-full justify-center">Login</Button>
+              <Button className="w-full justify-center">{t("login")}</Button>
             </div>
           </motion.aside>
         </>

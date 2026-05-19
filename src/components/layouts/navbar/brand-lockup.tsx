@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
@@ -15,14 +15,11 @@ function useHasHydrated() {
   return useSyncExternalStore(
     () => () => {},
     () => true,
-    () => false
+    () => false,
   );
 }
 
-export function BrandLockup({
-  className,
-  priority = false,
-}: BrandLockupProps) {
+export function BrandLockup({ className, priority = false }: BrandLockupProps) {
   const { resolvedTheme } = useTheme();
   const hasHydrated = useHasHydrated();
 

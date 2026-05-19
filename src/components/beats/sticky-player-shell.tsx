@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { usePathname, useRouter } from "next/navigation";
 import {
   MoreVertical,
@@ -45,7 +45,7 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
 
   const selectedBeat = useBeatPurchaseStore((state) => state.selectedBeat);
   const selectedLicense = useBeatPurchaseStore(
-    (state) => state.selectedLicense
+    (state) => state.selectedLicense,
   );
   const clearSelection = useBeatPurchaseStore((state) => state.clearSelection);
 
@@ -59,14 +59,12 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
   const resume = usePreviewPlayerStore((state) => state.resume);
   const playTrack = usePreviewPlayerStore((state) => state.playTrack);
   const setVolume = usePreviewPlayerStore((state) => state.setVolume);
-  const setCurrentTime = usePreviewPlayerStore(
-    (state) => state.setCurrentTime
-  );
+  const setCurrentTime = usePreviewPlayerStore((state) => state.setCurrentTime);
   const playNext = usePreviewPlayerStore((state) => state.playNext);
   const playPrevious = usePreviewPlayerStore((state) => state.playPrevious);
   const hasNextTrack = usePreviewPlayerStore((state) => state.hasNextTrack);
   const hasPreviousTrack = usePreviewPlayerStore(
-    (state) => state.hasPreviousTrack
+    (state) => state.hasPreviousTrack,
   );
 
   const cartItems = useCartStore((state) => state.items);
@@ -76,9 +74,9 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
   const soulTriggerKey = useSoulTransferStore((state) => state.triggerKey);
 
   const displayTrack =
-  selectedLicense && selectedBeat
-    ? selectedBeat
-    : activeTrack ?? selectedBeat;
+    selectedLicense && selectedBeat
+      ? selectedBeat
+      : (activeTrack ?? selectedBeat);
 
   if (!displayTrack || (!activeTrack && !selectedLicense)) {
     return null;
@@ -93,7 +91,7 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
     cartItems.some(
       (item) =>
         item.slug === displayTrack.slug &&
-        item.licenseId === selectedLicense.id
+        item.licenseId === selectedLicense.id,
     );
 
   const buyLabel = (() => {
@@ -232,7 +230,7 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
         key={`sticky-player-${soulTriggerKey}`}
         className={cn(
           "fixed inset-x-0 bottom-0 z-40 overflow-hidden border-t border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/85",
-          className
+          className,
         )}
         initial={false}
         animate={
@@ -252,7 +250,6 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
           duration: 0.52,
           ease: [0.25, 1, 0.5, 1],
         }}
-      
       >
         {soulTriggerKey > 0 && (
           <motion.div
@@ -315,7 +312,7 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
                 fill
                 className={cn(
                   "object-cover transition-transform duration-300",
-                  isPlaying && "scale-105"
+                  isPlaying && "scale-105",
                 )}
                 sizes="48px"
               />
@@ -344,7 +341,7 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
                   "inline-flex h-9 w-9 items-center justify-center transition-colors",
                   canPlayPrevious || currentTime > 3
                     ? "text-foreground/75 hover:text-primary"
-                    : "cursor-not-allowed text-muted-foreground/40"
+                    : "cursor-not-allowed text-muted-foreground/40",
                 )}
               >
                 <SkipBack className="h-4 w-4 fill-current" />
@@ -372,7 +369,7 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
                   "inline-flex h-9 w-9 items-center justify-center transition-colors",
                   canPlayNext
                     ? "text-foreground/75 hover:text-primary"
-                    : "cursor-not-allowed text-muted-foreground/40"
+                    : "cursor-not-allowed text-muted-foreground/40",
                 )}
               >
                 <SkipForward className="h-4 w-4 fill-current" />
@@ -388,7 +385,7 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
                 "inline-flex h-11 flex-1 items-center justify-center rounded-xl px-4 text-sm font-semibold transition-all duration-200",
                 selectedLicense || isCartPage
                   ? "bg-primary text-white hover:bg-primary-hover active:scale-95"
-                  : "bg-primary/40 text-white/70"
+                  : "bg-primary/40 text-white/70",
               )}
             >
               {buyLabel}
@@ -415,7 +412,7 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
                 fill
                 className={cn(
                   "object-cover transition-transform duration-300",
-                  isPlaying && "scale-105"
+                  isPlaying && "scale-105",
                 )}
                 sizes="48px"
               />
@@ -445,7 +442,7 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
                 "transition-colors",
                 canPlayPrevious || currentTime > 3
                   ? "text-foreground/70 hover:text-primary"
-                  : "cursor-not-allowed text-muted-foreground/40"
+                  : "cursor-not-allowed text-muted-foreground/40",
               )}
             >
               <SkipBack className="h-4 w-4 fill-current" />
@@ -473,7 +470,7 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
                 "transition-colors",
                 canPlayNext
                   ? "text-foreground/70 hover:text-primary"
-                  : "cursor-not-allowed text-muted-foreground/40"
+                  : "cursor-not-allowed text-muted-foreground/40",
               )}
             >
               <SkipForward className="h-4 w-4 fill-current" />
@@ -517,7 +514,7 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
               "ml-auto inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold transition-all duration-200",
               selectedLicense || isCartPage
                 ? "bg-primary text-white hover:bg-primary-hover active:scale-95"
-                : "bg-primary/40 text-white/70"
+                : "bg-primary/40 text-white/70",
             )}
           >
             {buyLabel}
@@ -549,20 +546,17 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
             </button>
           </div>
         </div>
-
-      
       </motion.div>
       <MobilePlayerOptionsSheet
-          open={optionsOpen}
-          track={displayTrack}
-          hasSelectedLicense={Boolean(selectedLicense)}
-          onClose={() => setOptionsOpen(false)}
-          onCopyLink={handleCopyLink}
-          onShare={handleShareBeat}
-          onSelectLicense={handleSelectLicense}
-          onFavoritePlaceholder={handleFavoritePlaceholder}
-        />
+        open={optionsOpen}
+        track={displayTrack}
+        hasSelectedLicense={Boolean(selectedLicense)}
+        onClose={() => setOptionsOpen(false)}
+        onCopyLink={handleCopyLink}
+        onShare={handleShareBeat}
+        onSelectLicense={handleSelectLicense}
+        onFavoritePlaceholder={handleFavoritePlaceholder}
+      />
     </>
-    
   );
 }

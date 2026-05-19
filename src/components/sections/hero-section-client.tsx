@@ -2,7 +2,8 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { Play } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ type HeroSectionClientProps = {
 };
 
 export function HeroSectionClient({ latestBeat }: HeroSectionClientProps) {
+  const t = useTranslations("HomeHero");
   const reduceMotion = useReducedMotion();
 
   const toggleTrack = usePreviewPlayerStore((state) => state.toggleTrack);
@@ -86,7 +88,7 @@ export function HeroSectionClient({ latestBeat }: HeroSectionClientProps) {
               }}
               className="heading-hero max-w-[18ch] text-white"
             >
-              Premium Beats for Artists Ready to Stand Out
+              {t("title")}
             </motion.h1>
 
             <motion.p
@@ -99,8 +101,7 @@ export function HeroSectionClient({ latestBeat }: HeroSectionClientProps) {
               }}
               className="mt-5 max-w-120 text-body-md text-white/82"
             >
-              Browse high-quality trap, drill, afro, and hip-hop beats produced
-              by Trevor Beats.
+              {t("description")}
             </motion.p>
 
             <motion.div
@@ -115,7 +116,7 @@ export function HeroSectionClient({ latestBeat }: HeroSectionClientProps) {
             >
               <Link href="/beats">
                 <Button size="lg" className="min-w-44">
-                  Browse Beats
+                  {t("browseBeats")}
                 </Button>
               </Link>
 
@@ -131,7 +132,7 @@ export function HeroSectionClient({ latestBeat }: HeroSectionClientProps) {
                   "border-white/20 bg-white/5 text-white hover:bg-white/10"
                 )}
               >
-                Listen to Beats
+                {t("listenToBeats")}
               </Button>
             </motion.div>
           </div>

@@ -1,20 +1,10 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Copy,
-  Heart,
-  ListMusic,
-  Share2,
-  ShoppingBag,
-  X,
-} from "lucide-react";
+import { Copy, Heart, ListMusic, Share2, ShoppingBag, X } from "lucide-react";
 import { cn } from "@/lib/utils/utils";
 import type { PreviewTrack } from "@/store/preview-player-store";
-
-
-
 
 type MobilePlayerOptionsSheetProps = {
   open: boolean;
@@ -37,12 +27,7 @@ export function MobilePlayerOptionsSheet({
   onSelectLicense,
   onFavoritePlaceholder,
 }: MobilePlayerOptionsSheetProps) {
-  
-
-  
-
   if (!track) return null;
-
 
   return (
     <AnimatePresence>
@@ -141,19 +126,14 @@ type OptionButtonProps = {
   onClick: () => void;
 };
 
-function OptionButton({
-  icon,
-  label,
-  helper,
-  onClick,
-}: OptionButtonProps) {
+function OptionButton({ icon, label, helper, onClick }: OptionButtonProps) {
   return (
     <button
       type="button"
       onClick={onClick}
       className={cn(
         "flex w-full items-center justify-between rounded-2xl border border-border bg-card px-4 py-4 text-left",
-        "transition-colors hover:bg-muted"
+        "transition-colors hover:bg-muted",
       )}
     >
       <span className="flex items-center gap-3 text-sm font-medium text-foreground">
@@ -161,7 +141,9 @@ function OptionButton({
         {label}
       </span>
 
-      {helper && <span className="text-xs text-muted-foreground">{helper}</span>}
+      {helper && (
+        <span className="text-xs text-muted-foreground">{helper}</span>
+      )}
     </button>
   );
 }
@@ -173,19 +155,14 @@ type OptionLinkProps = {
   onClick: () => void;
 };
 
-function OptionLink({
-  href,
-  icon,
-  label,
-  onClick,
-}: OptionLinkProps) {
+function OptionLink({ href, icon, label, onClick }: OptionLinkProps) {
   return (
     <Link
       href={href}
       onClick={onClick}
       className={cn(
         "flex w-full items-center gap-3 rounded-2xl border border-border bg-card px-4 py-4 text-sm font-medium text-foreground",
-        "transition-colors hover:bg-muted"
+        "transition-colors hover:bg-muted",
       )}
     >
       <span className="text-primary">{icon}</span>

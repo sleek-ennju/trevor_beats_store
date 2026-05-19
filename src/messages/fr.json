@@ -1,0 +1,185 @@
+{
+  "Navbar": {
+    "beats": "Instrumentales",
+    "services": "Services",
+    "studioBooking": "Réservation studio",
+    "promotion": "Promotion",
+    "signup": "Inscription",
+    "login": "Connexion",
+    "openMenu": "Ouvrir le menu",
+    "mobileNavigation": "Navigation mobile",
+    "primaryNavigation": "Navigation principale",
+    "closeMenu": "Fermer le menu",
+    "closeMenuOverlay": "Fermer le menu",
+    "mobileMenu": "Menu mobile"
+  },
+  "AuthDropdown": {
+    "myPurchases": "Mes achats",
+    "accountSettings": "Paramètres du compte",
+    "logout": "Déconnexion",
+    "loggedOut": "Déconnecté",
+    "availableSoon": "{label} sera bientôt disponible"
+  },
+    "NavSearch": {
+    "label": "Rechercher des instrumentales",
+    "placeholder": "Quel type de beat cherchez-vous aujourd’hui ?"
+  },
+    "CartButton": {
+    "openCart": "Ouvrir le panier",
+    "cartWithItems": "Panier avec {count} articles",
+    "yourCart": "Votre panier",
+    "itemCount": "{count, plural, one {# article} other {# articles}}",
+    "closeMiniCart": "Fermer le mini panier",
+    "emptyTitle": "Votre panier est vide",
+    "emptyDescription": "Ajoutez une licence de beat pour la voir ici.",
+    "browseBeats": "Parcourir les instrumentales",
+    "artworkAlt": "Pochette de {title}",
+    "removeFromCart": "Retirer {title} du panier",
+    "moreItems": "+{count, plural, one {# article en plus} other {# articles en plus}}",
+    "total": "Total",
+    "viewCart": "Voir le panier",
+    "checkout": "Paiement"
+  },
+    "HomeHero": {
+    "title": "Des beats premium pour les artistes prêts à se démarquer",
+    "description": "Découvrez des beats trap, drill, afro et hip-hop de haute qualité produits par Trevor Beats.",
+    "browseBeats": "Parcourir les instrumentales",
+    "listenToBeats": "Écouter les beats"
+  },
+    "FeaturedBeats": {
+    "title": "Beats en vedette",
+    "description": "Écoutez quelques-uns des beats les plus populaires de Trevor.",
+    "viewMore": "Voir plus de beats"
+  },
+    "BrowseByCategory": {
+    "title": "Parcourir par catégorie",
+    "description": "Trouvez des beats qui correspondent à votre style et à votre son.",
+    "seeMore": "Voir plus"
+  },
+    "MusicServices": {
+    "title": "Nos services musicaux",
+    "description": "Faites passer votre son au niveau supérieur avec des services musicaux professionnels.",
+
+    "mixingMastering": {
+      "title": "Mixage & Mastering",
+      "description": "Un mixage et un mastering professionnels pour donner à votre morceau un son propre et de qualité industrielle."
+    },
+
+    "musicPromotion": {
+      "title": "Promotion musicale",
+      "description": "Faites la promotion de votre musique auprès d’un public plus large et augmentez vos streams, votre portée et votre visibilité."
+    },
+
+    "beatCustomization": {
+      "title": "Personnalisation de beat",
+      "description": "Obtenez un beat adapté à votre style avec des arrangements personnalisés et des éléments sonores uniques."
+    },
+
+    "vocalRecording": {
+      "title": "Enregistrement vocal",
+      "description": "Enregistrez vos voix dans un studio professionnel avec un équipement de haute qualité."
+    },
+
+    "songwriting": {
+      "title": "Écriture de chansons",
+      "description": "Collaborez sur les paroles et les mélodies pour créer des chansons qui touchent votre public."
+    }
+  },
+    "WhyArtistsChoose": {
+    "title": "Pourquoi les artistes choisissent Trevor Beats",
+
+    "industrySound": {
+      "title": "Un son de qualité professionnelle",
+      "description": "Chaque beat est mixé et masterisé professionnellement pour offrir un son propre et poli, prêt pour les plateformes de streaming, les performances et une utilisation commerciale."
+    },
+
+    "originalBeats": {
+      "title": "Des beats uniques et originaux",
+      "description": "Démarquez-vous avec des beats originaux soigneusement conçus pour correspondre à votre style et vous aider à créer une musique qui vous distingue réellement."
+    },
+
+    "fastDelivery": {
+      "title": "Livraison rapide et fiable",
+      "description": "Recevez vos beats et services à temps grâce à un processus fluide et sans stress sur lequel vous pouvez compter à chaque étape."
+    },
+
+    "industrySoundAlt": "Installation de haut-parleurs de studio avec un éclairage cinématographique",
+    "originalBeatsAlt": "Gros plan sur du matériel de studio et des équipements d’enregistrement analogiques",
+    "fastDeliveryAlt": "Producteur de musique travaillant dans un studio professionnel"
+  },
+    "CtaBanner": {
+    "title": "Votre prochain hit commence ici",
+    "description": "Parcourez des beats premium, choisissez votre style et commencez à créer votre prochain morceau dès aujourd’hui.",
+    "browseBeats": "Parcourir les beats",
+    "bookSession": "Réserver une session"
+  },
+    "TrustedByIndustryPros": {
+    "title": "Approuvé par des professionnels de l’industrie",
+    "description": "Rejoignez une communauté de plus de 4 000 artistes qui construisent leur avenir avec Trevor Beats.",
+    "premiumBeats": "BEATS PREMIUM",
+    "totalStreams": "STREAMS AU TOTAL",
+
+    "jayden": {
+      "quote": "Les beats de Trevor sont d’un autre niveau. La qualité est propre, et l’ambiance correspondait exactement à ce dont j’avais besoin pour mon projet.",
+      "name": "JAYDEN K.",
+      "role": "ARTISTE INDÉPENDANT"
+    },
+    "michael": {
+      "quote": "J’ai fait mixer et masteriser mon morceau ici, et il sonnait immédiatement prêt pour l’industrie. Je reviendrai sans hésiter.",
+      "name": "MICHAEL T.",
+      "role": "ARTISTE ENREGISTREUR"
+    },
+    "amara": {
+      "quote": "La livraison a été rapide, la communication fluide, et le beat final correspondait encore mieux à ma vision que prévu.",
+      "name": "AMARA S.",
+      "role": "ARTISTE AFRO-FUSION"
+    },
+    "daniel": {
+      "quote": "La qualité de production est vraiment premium. Cela a donné à ma sortie un rendu beaucoup plus professionnel dès le départ.",
+      "name": "DANIEL R.",
+      "role": "CRÉATEUR MUSICAL"
+    },
+    "chioma": {
+      "quote": "Trevor a compris la direction immédiatement. Le beat a donné à ma chanson exactement le bounce et l’émotion que je voulais.",
+      "name": "CHIOMA A.",
+      "role": "CHANTEUSE & AUTEURE"
+    },
+    "marcus": {
+      "quote": "Du choix du beat à la livraison finale, tout était professionnel. La qualité sonore a vraiment fait la différence.",
+      "name": "MARCUS B.",
+      "role": "ARTISTE HIP-HOP"
+    },
+    "naomi": {
+      "quote": "J’ai réservé une session studio et le processus a été fluide. L’environnement m’a aidée à enregistrer avec confiance.",
+      "name": "NAOMI E.",
+      "role": "VOCALISTE"
+    },
+    "khalid": {
+      "quote": "La campagne de promotion a créé un vrai mouvement autour de mon morceau. Les gens ont commencé à reconnaître la chanson rapidement.",
+      "name": "KHALID M.",
+      "role": "ARTISTE AFROBEATS"
+    }
+  }
+  
+  ,
+    "Footer": {
+    "description": "Des instrumentales premium et des services musicaux professionnels pour les artistes prêts à se démarquer.",
+    "quickLinks": "Liens rapides",
+    "servicesTitle": "Services",
+    "supportTitle": "Support",
+    "home": "Accueil",
+    "beats": "Instrumentales",
+    "services": "Services",
+    "studioBooking": "Réservation studio",
+    "musicPromotion": "Promotion musicale",
+    "mixingMastering": "Mixage & Mastering",
+    "beatCustomization": "Personnalisation de beat",
+    "songwriting": "Écriture de chansons",
+    "licenseRules": "Règles de licence",
+    "terms": "Conditions générales",
+    "privacy": "Politique de confidentialité",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "copyright": "© {year} Trevor Beats. Tous droits réservés."
+  }
+}

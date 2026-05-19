@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { AlertTriangle, RefreshCcw } from "lucide-react";
 
-export default function BeatsStoreError({
+export default function BeatDetailsError({
   error,
   reset,
 }: {
@@ -12,7 +12,7 @@ export default function BeatsStoreError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error("Beats store error:", error);
+    console.error("Beat details error:", error);
   }, [error]);
 
   return (
@@ -25,12 +25,12 @@ export default function BeatsStoreError({
           </div>
 
           <h1 className="font-heading text-2xl font-semibold text-foreground md:text-4xl">
-            Couldn&apos;t load beats
+            Couldn&apos;t load this beat
           </h1>
 
           <p className="mt-4 max-w-md text-sm leading-6 text-muted-foreground md:text-base">
-            Something went wrong while loading the beats store. Try again or
-            return home.
+            Something went wrong while loading this beat. Try again or browse
+            the beats store.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -44,10 +44,10 @@ export default function BeatsStoreError({
             </button>
 
             <Link
-              href="/"
+              href="/beats"
               className="inline-flex items-center justify-center rounded-xl border border-border bg-card px-6 py-3 font-semibold text-foreground transition-all hover:bg-muted active:scale-95"
             >
-              Back Home
+              Browse Beats
             </Link>
           </div>
         </div>

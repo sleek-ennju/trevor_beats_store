@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import {
   BarChart3,
   CheckCircle2,
@@ -99,7 +99,7 @@ export function MusicPromotionContent() {
 
   const updateForm = <K extends keyof FormState>(
     key: K,
-    value: FormState[K]
+    value: FormState[K],
   ) => {
     setForm((prev) => ({
       ...prev,
@@ -169,7 +169,7 @@ export function MusicPromotionContent() {
           backup: false,
           payment_method: paymentMethod,
         },
-        token
+        token,
       );
 
       showToast(response.data.message || "Payment initiated successfully");
@@ -281,10 +281,12 @@ export function MusicPromotionContent() {
             </p>
 
             <div className="mt-6 grid gap-4 lg:grid-cols-2">
-              {(Object.entries(promotionTiers) as [
-                PromotionType,
-                (typeof promotionTiers)[PromotionType],
-              ][]).map(([key, tier]) => (
+              {(
+                Object.entries(promotionTiers) as [
+                  PromotionType,
+                  (typeof promotionTiers)[PromotionType],
+                ][]
+              ).map(([key, tier]) => (
                 <button
                   key={key}
                   type="button"
@@ -293,7 +295,7 @@ export function MusicPromotionContent() {
                     "rounded-2xl border p-5 text-left transition-all duration-300",
                     form.promotionType === key
                       ? "border-primary bg-primary/10 shadow-[0_0_24px_rgba(34,197,94,0.10)]"
-                      : "border-border bg-background/50 hover:border-primary/40"
+                      : "border-border bg-background/50 hover:border-primary/40",
                   )}
                 >
                   <div className="flex items-start justify-between gap-4">

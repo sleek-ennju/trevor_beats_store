@@ -2,6 +2,8 @@
 
 import { useMemo } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { useTranslations } from "next-intl";
+
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { AnimatedStat } from "@/components/testimonials/animated-stat";
@@ -9,46 +11,69 @@ import { TestimonialCard } from "@/components/testimonials/testimonial-card";
 
 const testimonials = [
   {
-    quote:
-      "Trevor's beats are on another level. The quality is clean, and the vibe is exactly what I needed for my project.",
-    name: "JAYDEN K.",
-    role: "INDEPENDENT ARTIST",
+    quoteKey: "jayden.quote",
+    nameKey: "jayden.name",
+    roleKey: "jayden.role",
     imageSrc: "/essentials/testimonial-jayden.png",
   },
   {
-    quote:
-      "I got my track mixed and mastered here, and it sounded industry-ready immediately. Definitely coming back.",
-    name: "MICHAEL T.",
-    role: "RECORDING ARTIST",
+    quoteKey: "michael.quote",
+    nameKey: "michael.name",
+    roleKey: "michael.role",
     imageSrc: "/essentials/testimonial-micheal.png",
   },
   {
-    quote:
-      "The delivery was fast, communication was smooth, and the final beat matched my vision better than I expected.",
-    name: "AMARA S.",
-    role: "AFRO-FUSION ARTIST",
+    quoteKey: "amara.quote",
+    nameKey: "amara.name",
+    roleKey: "amara.role",
     imageSrc: "/essentials/testimonial-jayden.png",
   },
   {
-    quote:
-      "The production quality feels premium. It gave my release a much more professional edge from the jump.",
-    name: "DANIEL R.",
-    role: "MUSIC CREATOR",
+    quoteKey: "daniel.quote",
+    nameKey: "daniel.name",
+    roleKey: "daniel.role",
     imageSrc: "/essentials/testimonial-micheal.png",
   },
-];
+  {
+    quoteKey: "chioma.quote",
+    nameKey: "chioma.name",
+    roleKey: "chioma.role",
+    imageSrc: "/essentials/testimonial-jayden.png",
+  },
+  {
+    quoteKey: "marcus.quote",
+    nameKey: "marcus.name",
+    roleKey: "marcus.role",
+    imageSrc: "/essentials/testimonial-micheal.png",
+  },
+  {
+    quoteKey: "naomi.quote",
+    nameKey: "naomi.name",
+    roleKey: "naomi.role",
+    imageSrc: "/essentials/testimonial-jayden.png",
+  },
+  {
+    quoteKey: "khalid.quote",
+    nameKey: "khalid.name",
+    roleKey: "khalid.role",
+    imageSrc: "/essentials/testimonial-micheal.png",
+  },
+] as const;
 
 const CARD_HEIGHT = 168;
 const GAP = 16;
 const STEP = CARD_HEIGHT + GAP;
 
 export function TrustedByIndustryProsSection() {
+  const t = useTranslations("TrustedByIndustryPros");
   const reduceMotion = useReducedMotion();
 
   const loopTestimonials = useMemo(
     () => [...testimonials, ...testimonials],
     []
   );
+
+  const finalY = -STEP * testimonials.length;
 
   return (
     <Section
@@ -58,63 +83,68 @@ export function TrustedByIndustryProsSection() {
     >
       <Container size="wide">
         <div className="grid gap-10 xl:grid-cols-[0.92fr_1.08fr] xl:items-start">
-          {/* Left */}
           <div className="max-w-136">
             <h2
               id="trusted-by-industry-pros-heading"
               className="font-heading text-2xl font-semibold text-foreground md:text-3xl"
             >
-              Trusted by Industry Pros
+              {t("title")}
             </h2>
 
             <p className="mt-4 max-w-[32ch] text-body-md text-muted-foreground">
-              Join the community of 4,000+ artists creating their future with Trevor Beats.
+              {t("description")}
             </p>
 
             <div className="mt-10 grid grid-cols-2 gap-8 sm:max-w-md">
-              <AnimatedStat value={400} suffix="+" label="PREMIUM BEATS" />
-              <AnimatedStat value={12} suffix="M+" label="TOTAL STREAMS" />
+              <AnimatedStat
+                value={400}
+                suffix="+"
+                label={t("premiumBeats")}
+              />
+              <AnimatedStat
+                value={12}
+                suffix="M+"
+                label={t("totalStreams")}
+              />
             </div>
           </div>
 
-          {/* Right */}
           <div className="relative overflow-hidden rounded-(--radius-4)">
-            <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-16 bg-linear-to-b from-background to-transparent" />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-16 bg-linear-to-t from-background to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-14 bg-linear-to-b from-background via-background/70 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-14 bg-linear-to-t from-background via-background/70 to-transparent" />
 
-            <div className="h-88 overflow-hidden">
+            <div className="h-88 overflow-hidden rounded-(--radius-4)">
               {reduceMotion ? (
                 <div className="space-y-4">
-                  {testimonials.slice(0, 2).map((testimonial) => (
+                  {testimonials.slice(0, 3).map((testimonial) => (
                     <TestimonialCard
-                      key={testimonial.name}
-                      quote={testimonial.quote}
-                      name={testimonial.name}
-                      role={testimonial.role}
+                      key={testimonial.nameKey}
+                      quote={t(testimonial.quoteKey)}
+                      name={t(testimonial.nameKey)}
+                      role={t(testimonial.roleKey)}
                       imageSrc={testimonial.imageSrc}
                     />
                   ))}
                 </div>
               ) : (
                 <motion.div
-                  className="space-y-4"
+                  className="space-y-4 will-change-transform"
                   animate={{
-                    y: [0, -STEP, -STEP * 2, -STEP * 3, -STEP * 4],
+                    y: [0, finalY],
                   }}
                   transition={{
-                    duration: 16,
-                    ease: "easeInOut",
+                    duration: 34,
+                    ease: "linear",
                     repeat: Infinity,
                     repeatType: "loop",
-                    times: [0, 0.22, 0.44, 0.66, 1],
                   }}
                 >
                   {loopTestimonials.map((testimonial, index) => (
                     <TestimonialCard
-                      key={`${testimonial.name}-${index}`}
-                      quote={testimonial.quote}
-                      name={testimonial.name}
-                      role={testimonial.role}
+                      key={`${testimonial.nameKey}-${index}`}
+                      quote={t(testimonial.quoteKey)}
+                      name={t(testimonial.nameKey)}
+                      role={t(testimonial.roleKey)}
                       imageSrc={testimonial.imageSrc}
                       className="min-h-42"
                     />
