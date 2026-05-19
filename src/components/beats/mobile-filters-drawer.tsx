@@ -3,6 +3,8 @@
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
+
 import type { Filters } from "@/types/search";
 import { cn } from "@/lib/utils/utils";
 
@@ -16,56 +18,56 @@ type MobileFiltersDrawerProps = {
 type FilterKey = keyof Filters;
 
 type Option<T extends string> = {
-  label: string;
+  labelKey: string;
   value: T;
 };
 
 const genreOptions: Option<string>[] = [
-  { label: "Trap", value: "trap" },
-  { label: "Drill", value: "drill" },
-  { label: "Afro", value: "afro" },
-  { label: "Hip-Hop", value: "hip-hop" },
-  { label: "R&B", value: "rnb" },
-  { label: "Dancehall", value: "dancehall" },
+  { labelKey: "genres.trap", value: "trap" },
+  { labelKey: "genres.drill", value: "drill" },
+  { labelKey: "genres.afro", value: "afro" },
+  { labelKey: "genres.hipHop", value: "hip-hop" },
+  { labelKey: "genres.rnb", value: "rnb" },
+  { labelKey: "genres.dancehall", value: "dancehall" },
 ];
 
 const moodOptions: Option<string>[] = [
-  { label: "Dark", value: "dark" },
-  { label: "Melodic", value: "melodic" },
-  { label: "Aggressive", value: "aggressive" },
-  { label: "Chill", value: "chill" },
-  { label: "Emotional", value: "emotional" },
+  { labelKey: "moods.dark", value: "dark" },
+  { labelKey: "moods.melodic", value: "melodic" },
+  { labelKey: "moods.aggressive", value: "aggressive" },
+  { labelKey: "moods.chill", value: "chill" },
+  { labelKey: "moods.emotional", value: "emotional" },
 ];
 
 const tempoOptions: Option<string>[] = [
-  { label: "Under 120 BPM", value: "under-120" },
-  { label: "120–140 BPM", value: "120-140" },
-  { label: "140+ BPM", value: "140-plus" },
+  { labelKey: "tempo.under120", value: "under-120" },
+  { labelKey: "tempo.between120And140", value: "120-140" },
+  { labelKey: "tempo.above140", value: "140-plus" },
 ];
 
 const priceOptions: Option<string>[] = [
-  { label: "Under $30", value: "under-30" },
-  { label: "$30–$50", value: "30-50" },
-  { label: "$50+", value: "50-plus" },
+  { labelKey: "price.under30", value: "under-30" },
+  { labelKey: "price.between30And50", value: "30-50" },
+  { labelKey: "price.above50", value: "50-plus" },
 ];
 
 const sortOptions: Option<string>[] = [
-  { label: "Newest", value: "newest" },
-  { label: "Oldest", value: "oldest" },
-  { label: "Price: Low to High", value: "price-low" },
-  { label: "Price: High to Low", value: "price-high" },
+  { labelKey: "sort.newest", value: "newest" },
+  { labelKey: "sort.oldest", value: "oldest" },
+  { labelKey: "sort.priceLow", value: "price-low" },
+  { labelKey: "sort.priceHigh", value: "price-high" },
 ];
 
 const groups: Array<{
   key: FilterKey;
-  label: string;
+  labelKey: string;
   options: Option<string>[];
 }> = [
-  { key: "genre", label: "Genre", options: genreOptions },
-  { key: "price", label: "Price", options: priceOptions },
-  { key: "tempo", label: "Tempo BPM", options: tempoOptions },
-  { key: "mood", label: "Mood", options: moodOptions },
-  { key: "sort", label: "Added", options: sortOptions },
+  { key: "genre", labelKey: "labels.genre", options: genreOptions },
+  { key: "price", labelKey: "labels.price", options: priceOptions },
+  { key: "tempo", labelKey: "labels.tempo", options: tempoOptions },
+  { key: "mood", labelKey: "labels.mood", options: moodOptions },
+  { key: "sort", labelKey: "labels.added", options: sortOptions },
 ];
 
 export function MobileFiltersDrawer({
@@ -74,13 +76,13 @@ export function MobileFiltersDrawer({
   filters,
   onChange,
 }: MobileFiltersDrawerProps) {
+  const t = useTranslations("BeatFilters");
+
   useEffect(() => {
     if (!open) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
+      if (event.key === "Escape") onClose();
     };
 
     document.addEventListener("keydown", handleKeyDown);
@@ -112,7 +114,7 @@ export function MobileFiltersDrawer({
         <>
           <motion.button
             type="button"
-            aria-label="Close filters overlay"
+            aria-label={t("closeFiltersOverlay")}
             className="fixed inset-0 z-79 bg-black/55 md:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -121,7 +123,7 @@ export function MobileFiltersDrawer({
           />
 
           <motion.aside
-            aria-label="Mobile filters"
+            aria-label={t("mobileFilters")}
             className={cn(
               "fixed inset-x-0 bottom-0 z-80 max-h-[85vh] overflow-y-auto rounded-t-3xl border-t border-border bg-background px-5 pb-8 pt-5 md:hidden"
             )}
@@ -132,13 +134,13 @@ export function MobileFiltersDrawer({
           >
             <div className="mb-6 flex items-center justify-between">
               <h2 className="font-heading text-xl font-semibold text-foreground">
-                Filters
+                {t("filters")}
               </h2>
 
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close filters"
+                aria-label={t("closeFilters")}
                 className="inline-flex h-10 w-10 items-center justify-center text-foreground"
               >
                 <X className="h-6 w-6" />
@@ -148,11 +150,11 @@ export function MobileFiltersDrawer({
             <div className="space-y-6">
               {groups.map((group) => (
                 <div key={group.key}>
-                  <h3 className=" text-sm font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-                    {group.label}
+                  <h3 className="text-sm font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                    {t(group.labelKey)}
                   </h3>
 
-                  <div className="flex flex-wrap gap-2 mt-3">
+                  <div className="mt-3 flex flex-wrap gap-2">
                     {group.options.map((option) => {
                       const isSelected = filters[group.key] === option.value;
 
@@ -163,7 +165,9 @@ export function MobileFiltersDrawer({
                           onClick={() =>
                             updateFilter(
                               group.key,
-                              isSelected ? undefined : (option.value as Filters[typeof group.key])
+                              isSelected
+                                ? undefined
+                                : (option.value as Filters[typeof group.key])
                             )
                           }
                           className={cn(
@@ -173,7 +177,7 @@ export function MobileFiltersDrawer({
                               : "border-border bg-card text-foreground hover:bg-muted"
                           )}
                         >
-                          {option.label}
+                          {t(option.labelKey)}
                         </button>
                       );
                     })}
@@ -188,7 +192,7 @@ export function MobileFiltersDrawer({
                 onClick={clearAll}
                 className="flex-1 rounded-lg border border-border bg-card px-4 py-3 font-medium text-foreground transition-colors hover:bg-muted"
               >
-                Clear all
+                {t("clearAll")}
               </button>
 
               <button
@@ -196,7 +200,7 @@ export function MobileFiltersDrawer({
                 onClick={onClose}
                 className="flex-1 rounded-lg bg-primary px-4 py-3 font-medium text-white transition-colors hover:bg-primary-hover"
               >
-                Apply filters
+                {t("applyFilters")}
               </button>
             </div>
           </motion.aside>

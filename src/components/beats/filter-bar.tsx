@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { useTranslations } from "next-intl";
+
 import { cn } from "@/lib/utils/utils";
 import type {
   Filters,
@@ -20,62 +22,61 @@ type FilterBarProps = {
 type FilterKey = keyof Filters;
 
 type Option<T extends string> = {
-  label: string;
+  labelKey: string;
   value: T;
 };
 
 const genreOptions: Option<GenreFilter>[] = [
-  { label: "Trap", value: "trap" },
-  { label: "Drill", value: "drill" },
-  { label: "Afro", value: "afro" },
-  { label: "Hip-Hop", value: "hip-hop" },
-  { label: "R&B", value: "rnb" },
-  { label: "Dancehall", value: "dancehall" },
+  { labelKey: "genres.trap", value: "trap" },
+  { labelKey: "genres.drill", value: "drill" },
+  { labelKey: "genres.afro", value: "afro" },
+  { labelKey: "genres.hipHop", value: "hip-hop" },
+  { labelKey: "genres.rnb", value: "rnb" },
+  { labelKey: "genres.dancehall", value: "dancehall" },
 ];
 
 const moodOptions: Option<MoodFilter>[] = [
-  { label: "Dark", value: "dark" },
-  { label: "Melodic", value: "melodic" },
-  { label: "Aggressive", value: "aggressive" },
-  { label: "Chill", value: "chill" },
-  { label: "Emotional", value: "emotional" },
+  { labelKey: "moods.dark", value: "dark" },
+  { labelKey: "moods.melodic", value: "melodic" },
+  { labelKey: "moods.aggressive", value: "aggressive" },
+  { labelKey: "moods.chill", value: "chill" },
+  { labelKey: "moods.emotional", value: "emotional" },
 ];
 
 const tempoOptions: Option<TempoFilter>[] = [
-  { label: "Under 120 BPM", value: "under-120" },
-  { label: "120–140 BPM", value: "120-140" },
-  { label: "140+ BPM", value: "140-plus" },
+  { labelKey: "tempo.under120", value: "under-120" },
+  { labelKey: "tempo.between120And140", value: "120-140" },
+  { labelKey: "tempo.above140", value: "140-plus" },
 ];
 
 const priceOptions: Option<PriceFilter>[] = [
-  { label: "Under $30", value: "under-30" },
-  { label: "$30–$50", value: "30-50" },
-  { label: "$50+", value: "50-plus" },
+  { labelKey: "price.under30", value: "under-30" },
+  { labelKey: "price.between30And50", value: "30-50" },
+  { labelKey: "price.above50", value: "50-plus" },
 ];
 
 const sortOptions: Option<SortOption>[] = [
-  { label: "Newest", value: "newest" },
-  { label: "Oldest", value: "oldest" },
-  { label: "Price: Low to High", value: "price-low" },
-  { label: "Price: High to Low", value: "price-high" },
+  { labelKey: "sort.newest", value: "newest" },
+  { labelKey: "sort.oldest", value: "oldest" },
+  { labelKey: "sort.priceLow", value: "price-low" },
+  { labelKey: "sort.priceHigh", value: "price-high" },
 ];
 
 const filterConfig: Array<{
   key: FilterKey;
-  label: string;
+  labelKey: string;
   options: Option<string>[];
 }> = [
-  { key: "genre", label: "Genre", options: genreOptions },
-  { key: "price", label: "Price", options: priceOptions },
-  { key: "tempo", label: "Tempo BPM", options: tempoOptions },
-  { key: "mood", label: "Mood", options: moodOptions },
-  { key: "sort", label: "Added", options: sortOptions },
+  { key: "genre", labelKey: "labels.genre", options: genreOptions },
+  { key: "price", labelKey: "labels.price", options: priceOptions },
+  { key: "tempo", labelKey: "labels.tempo", options: tempoOptions },
+  { key: "mood", labelKey: "labels.mood", options: moodOptions },
+  { key: "sort", labelKey: "labels.added", options: sortOptions },
 ];
 
-export function FilterBar({
-  filters,
-  onChange,
-}: FilterBarProps) {
+export function FilterBar({ filters, onChange }: FilterBarProps) {
+  const t = useTranslations("BeatFilters");
+
   const [openKey, setOpenKey] = useState<FilterKey | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
 
@@ -103,6 +104,7 @@ export function FilterBar({
       ...filters,
       [key]: value,
     });
+
     setOpenKey(null);
   };
 
@@ -111,6 +113,10 @@ export function FilterBar({
       {filterConfig.map((item) => {
         const isOpen = openKey === item.key;
         const selectedValue = filters[item.key];
+
+        const selectedOption = item.options.find(
+          (option) => option.value === selectedValue
+        );
 
         return (
           <div key={item.key} className="relative">
@@ -127,11 +133,11 @@ export function FilterBar({
               )}
             >
               <span>
-                {selectedValue
-                  ? item.options.find((option) => option.value === selectedValue)
-                      ?.label ?? item.label
-                  : item.label}
+                {selectedOption
+                  ? t(selectedOption.labelKey)
+                  : t(item.labelKey)}
               </span>
+
               <ChevronDown
                 className={cn(
                   "h-4 w-4 transition-transform duration-200",
@@ -149,7 +155,7 @@ export function FilterBar({
                       onClick={() => updateFilter(item.key, undefined)}
                       className="flex w-full rounded-md px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
-                      Clear
+                      {t("clear")}
                     </button>
                   )}
 
@@ -173,7 +179,7 @@ export function FilterBar({
                             : "text-muted-foreground hover:bg-muted hover:text-foreground"
                         )}
                       >
-                        {option.label}
+                        {t(option.labelKey)}
                       </button>
                     );
                   })}

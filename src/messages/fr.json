@@ -159,6 +159,88 @@
       "name": "KHALID M.",
       "role": "ARTISTE AFROBEATS"
     }
+  },
+
+    "BeatsStore": {
+    "heroImageAlt": "Arrière-plan des beats",
+    "heroTitle": "Boutique de beats",
+    "heroDescription": "Parcourez des beats trap, drill, afro et hip-hop de haute qualité produits par Trevor Beats.",
+    "filters": "Filtres",
+    "allBeats": "Tous les beats",
+    "browseBeats": "Parcourir les beats",
+    "beatCount": "{count, plural, one {beat} other {beats}}",
+    "emptyTitle": "Aucun beat disponible pour le moment",
+    "emptyDescription": "Les beats apparaîtront ici une fois qu’ils auront été ajoutés et activés depuis le backend.",
+    "refreshPage": "Actualiser la page",
+    "loadMore": "Charger plus"
+  },
+    "SearchBar": {
+    "searchLabel": "Rechercher des beats",
+    "placeholder": "Rechercher des beats...",
+    "search": "Rechercher",
+    "removeHistory": "Supprimer {item} de l’historique de recherche",
+    "clearAll": "Tout effacer"
+  },
+    "BeatFilters": {
+    "clearAll": "Tout effacer",
+    "filters": "Filtres",
+    "applyFilters": "Appliquer les filtres",
+    "closeFilters": "Fermer les filtres",
+    "closeFiltersOverlay": "Fermer la superposition des filtres",
+    "mobileFilters": "Filtres mobiles",
+    "labels": {
+      "genre": "Genre",
+      "price": "Prix",
+      "tempo": "Tempo BPM",
+      "mood": "Ambiance",
+      "added": "Ajouté"
+    },
+    "genres": {
+      "trap": "Trap",
+      "drill": "Drill",
+      "afro": "Afro",
+      "hipHop": "Hip-Hop",
+      "rnb": "R&B",
+      "dancehall": "Dancehall"
+    },
+    "moods": {
+      "dark": "Sombre",
+      "melodic": "Mélodique",
+      "aggressive": "Agressif",
+      "chill": "Calme",
+      "emotional": "Émotionnel"
+    },
+    "tempo": {
+      "under120": "Moins de 120 BPM",
+      "between120And140": "120–140 BPM",
+      "above140": "140+ BPM"
+    },
+    "price": {
+      "under30": "Moins de 30 $",
+      "between30And50": "30 $–50 $",
+      "above50": "50 $+"
+    },
+    "sort": {
+      "newest": "Plus récents",
+      "oldest": "Plus anciens",
+      "priceLow": "Prix : croissant",
+      "priceHigh": "Prix : décroissant"
+    }
+  },
+  "keyword": "Mot-clé",
+  "clearAll": "Tout effacer",
+  "labels": {
+    "sort": "Tri"
+  },
+    "NoResults": {
+    "title": "Aucun résultat",
+    "description": "Essayez une autre recherche ou supprimez certains filtres pour voir plus de résultats.",
+    "clearFilters": "Effacer les filtres"
+  },
+    "Pagination": {
+    "pagination": "Pagination",
+    "previousPage": "Aller à la page précédente",
+    "nextPage": "Aller à la page suivante"
   }
   
   ,

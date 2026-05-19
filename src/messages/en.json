@@ -159,6 +159,89 @@
       "name": "KHALID M.",
       "role": "AFROBEATS ARTIST"
     }
+  },
+    "BeatsStore": {
+    "heroImageAlt": "Beats background",
+    "heroTitle": "Beats Store",
+    "heroDescription": "Browse high-quality trap, drill, afro, and hip-hop beats produced by Trevor Beats.",
+    "filters": "Filters",
+    "allBeats": "All Beats",
+    "browseBeats": "Browse Beats",
+    "beatCount": "{count, plural, one {beat} other {beats}}",
+    "emptyTitle": "No beats available yet",
+    "emptyDescription": "Beats will appear here once they have been uploaded and activated from the backend.",
+    "refreshPage": "Refresh page",
+    "loadMore": "Load more"
+  },
+    "SearchBar": {
+    "searchLabel": "Search beats",
+    "placeholder": "Search beats...",
+    "search": "Search",
+    "removeHistory": "Remove {item} from search history",
+    "clearAll": "Clear all"
+  },
+    "BeatFilters": {
+    "clearAll": "Clear all",
+    "filters": "Filters",
+    "applyFilters": "Apply filters",
+    "closeFilters": "Close filters",
+    "closeFiltersOverlay": "Close filters overlay",
+    "mobileFilters": "Mobile filters",
+
+    "labels": {
+      "genre": "Genre",
+      "price": "Price",
+      "tempo": "Tempo BPM",
+      "mood": "Mood",
+      "added": "Added"
+    },
+    "genres": {
+      "trap": "Trap",
+      "drill": "Drill",
+      "afro": "Afro",
+      "hipHop": "Hip-Hop",
+      "rnb": "R&B",
+      "dancehall": "Dancehall"
+    },
+    "moods": {
+      "dark": "Dark",
+      "melodic": "Melodic",
+      "aggressive": "Aggressive",
+      "chill": "Chill",
+      "emotional": "Emotional"
+    },
+    "tempo": {
+      "under120": "Under 120 BPM",
+      "between120And140": "120–140 BPM",
+      "above140": "140+ BPM"
+    },
+    "price": {
+      "under30": "Under $30",
+      "between30And50": "$30–$50",
+      "above50": "$50+"
+    },
+    "sort": {
+      "newest": "Newest",
+      "oldest": "Oldest",
+      "priceLow": "Price: Low to High",
+      "priceHigh": "Price: High to Low"
+    }
+  },
+
+  "keyword": "Keyword",
+  "clearAll": "Clear all",
+  "labels": {
+    "sort": "Sort"
+  },
+    "NoResults": {
+    "title": "No Results",
+    "description": "Please try searching for something else or try removing some filters to see more results.",
+    "clearFilters": "Clear filters"
+  },
+    "Pagination": {
+    "pagination": "Pagination",
+    "previousPage": "Go to previous page",
+    "nextPage": "Go to next page"
   }
     
   ,

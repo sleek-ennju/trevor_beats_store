@@ -9,6 +9,8 @@ import {
 } from "react";
 import { Clock3, Search, X } from "lucide-react";
 import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
+
 import { cn } from "@/lib/utils/utils";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useSearchHistory } from "@/hooks/use-search-history";
@@ -24,10 +26,9 @@ type SearchBarProps = {
   onSearch: (value: string) => void;
 };
 
-export function SearchBar({
-  suggestions = [],
-  onSearch,
-}: SearchBarProps) {
+export function SearchBar({ suggestions = [], onSearch }: SearchBarProps) {
+  const t = useTranslations("SearchBar");
+
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number>(-1);
@@ -57,9 +58,7 @@ export function SearchBar({
 
     const suggestionMatches: SearchSuggestion[] = suggestions
       .filter((item) =>
-        normalizedQuery
-          ? item.toLowerCase().includes(normalizedQuery)
-          : false
+        normalizedQuery ? item.toLowerCase().includes(normalizedQuery) : false
       )
       .filter(
         (item) =>
@@ -82,9 +81,7 @@ export function SearchBar({
     activeIndex >= filteredSuggestions.length ? -1 : activeIndex;
 
   useEffect(() => {
-    if (safeActiveIndex < 0) {
-      return;
-    }
+    if (safeActiveIndex < 0) return;
 
     const activeElement = itemRefs.current[safeActiveIndex];
 
@@ -97,9 +94,7 @@ export function SearchBar({
   const runSearch = (value: string) => {
     const trimmedValue = value.trim();
 
-    if (!trimmedValue) {
-      return;
-    }
+    if (!trimmedValue) return;
 
     addItem(trimmedValue);
     onSearch(trimmedValue);
@@ -175,7 +170,7 @@ export function SearchBar({
       <div className="flex gap-2">
         <div className="relative flex-1">
           <label htmlFor="beats-search" className="sr-only">
-            Search beats
+            {t("searchLabel")}
           </label>
 
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -192,7 +187,7 @@ export function SearchBar({
               }, 120);
             }}
             onKeyDown={handleKeyDown}
-            placeholder="Search beats..."
+            placeholder={t("placeholder")}
             className={cn(
               "h-12 w-full rounded-lg border border-border bg-card pl-11 pr-4 text-foreground outline-none transition-colors",
               "placeholder:text-muted-foreground",
@@ -206,7 +201,7 @@ export function SearchBar({
           onClick={() => runSearch(query)}
           className="h-12 rounded-lg bg-primary px-6 font-medium text-white transition-colors hover:bg-primary-hover"
         >
-          Search
+          {t("search")}
         </button>
       </div>
 
@@ -264,7 +259,7 @@ export function SearchBar({
                           event.preventDefault();
                         }}
                         onClick={() => removeItem(item.label)}
-                        aria-label={`Remove ${item.label} from search history`}
+                        aria-label={t("removeHistory", { item: item.label })}
                         className="ml-3 inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                       >
                         <X className="h-4 w-4" />
@@ -286,7 +281,7 @@ export function SearchBar({
                 onClick={clearAll}
                 className="text-sm text-muted-foreground transition-colors hover:text-foreground"
               >
-                Clear all
+                {t("clearAll")}
               </button>
             </div>
           )}

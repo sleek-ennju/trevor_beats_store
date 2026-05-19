@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { SlidersHorizontal } from "lucide-react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "@/i18n/navigation";
 
 import type { Filters } from "@/types/search";
 import type { Beat } from "@/types/beat";
@@ -343,6 +345,7 @@ export function BeatsStoreContent() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const t = useTranslations("BeatsStore");
 
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -469,7 +472,7 @@ export function BeatsStoreContent() {
         <div className="absolute inset-0">
           <Image
             src="/essentials/beats-hero-bg.jpg"
-            alt="Beats background"
+            alt={t("heroImageAlt")}
             fill
             priority
             className="object-cover"
@@ -483,12 +486,11 @@ export function BeatsStoreContent() {
 
         <div className="relative z-10">
           <h1 className="text-2xl font-semibold text-white md:text-3xl">
-            Beats Store
+            {t("heroTitle")}
           </h1>
 
           <p className="mt-3 max-w-2xl text-sm text-white/80 md:text-base">
-            Browse high-quality trap, drill, afro, and hip-hop beats produced by
-            Trevor Beats.
+            {t("heroDescription")}
           </p>
         </div>
       </section>
@@ -520,7 +522,7 @@ export function BeatsStoreContent() {
             className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
           >
             <SlidersHorizontal className="h-4 w-4" />
-            <span>Filters</span>
+            <span>{t("filters")}</span>
           </button>
         </div>
       </div>
@@ -529,11 +531,11 @@ export function BeatsStoreContent() {
         <div className="mb-5 flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-medium uppercase tracking-[0.22em] text-primary/80">
-              All Beats
+              {t("allBeats")}
             </p>
 
             <h2 className="mt-2 font-heading text-2xl font-semibold text-foreground md:text-3xl">
-              Browse Beats
+              {t("browseBeats")}
             </h2>
           </div>
 
@@ -541,7 +543,7 @@ export function BeatsStoreContent() {
             <span className="font-medium text-foreground">
               {isLoading ? "..." : totalBeats}
             </span>{" "}
-            beat{totalBeats === 1 ? "" : "s"}
+            {t("beatCount", { count: totalBeats })}
           </div>
         </div>
 
@@ -557,12 +559,11 @@ export function BeatsStoreContent() {
               </div>
 
               <h3 className="text-2xl font-semibold text-foreground">
-                No beats available yet
+                {t("emptyTitle")}
               </h3>
 
               <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">
-                Beats will appear here once they have been uploaded and activated
-                from the backend.
+               {t("emptyDescription")}
               </p>
 
               <button
@@ -570,7 +571,7 @@ export function BeatsStoreContent() {
                 onClick={() => window.location.reload()}
                 className="mt-8 rounded-xl border border-border bg-background px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
               >
-                Refresh page
+                {t("refreshPage")}
               </button>
             </div>
           </div>
@@ -619,7 +620,7 @@ export function BeatsStoreContent() {
                   }
                   className="rounded-lg bg-primary px-5 py-3 font-medium text-white transition-colors hover:bg-primary-hover"
                 >
-                  Load more
+                  {t("loadMore")}
                 </button>
               </div>
             )}

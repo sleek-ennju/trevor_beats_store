@@ -1,6 +1,8 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
+
 import { cn } from "@/lib/utils/utils";
 
 type PaginationControlsProps = {
@@ -9,7 +11,10 @@ type PaginationControlsProps = {
   onPageChange: (page: number) => void;
 };
 
-function getVisiblePages(currentPage: number, totalPages: number): Array<number | "ellipsis"> {
+function getVisiblePages(
+  currentPage: number,
+  totalPages: number
+): Array<number | "ellipsis"> {
   if (totalPages <= 7) {
     return Array.from({ length: totalPages }, (_, index) => index + 1);
   }
@@ -19,10 +24,26 @@ function getVisiblePages(currentPage: number, totalPages: number): Array<number 
   }
 
   if (currentPage >= totalPages - 3) {
-    return [1, "ellipsis", totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
+    return [
+      1,
+      "ellipsis",
+      totalPages - 4,
+      totalPages - 3,
+      totalPages - 2,
+      totalPages - 1,
+      totalPages,
+    ];
   }
 
-  return [1, "ellipsis", currentPage - 1, currentPage, currentPage + 1, "ellipsis", totalPages];
+  return [
+    1,
+    "ellipsis",
+    currentPage - 1,
+    currentPage,
+    currentPage + 1,
+    "ellipsis",
+    totalPages,
+  ];
 }
 
 export function PaginationControls({
@@ -30,6 +51,8 @@ export function PaginationControls({
   totalPages,
   onPageChange,
 }: PaginationControlsProps) {
+  const t = useTranslations("Pagination");
+
   if (totalPages <= 1) {
     return null;
   }
@@ -38,7 +61,7 @@ export function PaginationControls({
 
   return (
     <nav
-      aria-label="Pagination"
+      aria-label={t("pagination")}
       className="hidden items-center justify-center gap-2 md:flex"
     >
       <button
@@ -49,7 +72,7 @@ export function PaginationControls({
           "inline-flex h-10 w-10 items-center justify-center rounded-md border border-border bg-card text-foreground transition-colors",
           "hover:bg-muted disabled:pointer-events-none disabled:opacity-40"
         )}
-        aria-label="Go to previous page"
+        aria-label={t("previousPage")}
       >
         <ChevronLeft className="h-4 w-4" />
       </button>
@@ -88,7 +111,7 @@ export function PaginationControls({
           "inline-flex h-10 w-10 items-center justify-center rounded-md border border-border bg-card text-foreground transition-colors",
           "hover:bg-muted disabled:pointer-events-none disabled:opacity-40"
         )}
-        aria-label="Go to next page"
+        aria-label={t("nextPage")}
       >
         <ChevronRight className="h-4 w-4" />
       </button>
