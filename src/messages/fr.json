@@ -317,6 +317,84 @@
     "description": "La page que vous recherchez n’existe pas ou a peut-être été déplacée.",
     "backHome": "Retour à l’accueil",
     "browseBeats": "Parcourir les beats"
+  },
+    "CartPage": {
+    "title": "Panier",
+    "empty": {
+      "label": "Le panier est vide",
+      "title": "Aucune licence sélectionnée",
+      "description": "Parcourez Trevor Beats, écoutez vos sons préférés et choisissez la licence adaptée à votre prochaine sortie.",
+      "browseBeats": "Parcourir les beats",
+      "backHome": "Retour à l’accueil"
+    },
+    "billing": {
+      "title": "Informations de facturation et de licence",
+      "description": "La licence sélectionnée détermine les droits d’utilisation, l’accès aux fichiers et les conditions de distribution pour chaque beat."
+    },
+    "item": {
+      "artworkAlt": "Pochette de {title}",
+      "removeAria": "Retirer {title} du panier"
+    },
+    "summary": {
+      "title": "Résumé du panier",
+      "shareCart": "Partager le panier",
+      "itemsTotal": "Total des articles",
+      "localEquivalent": "Équivalent local",
+      "subtotal": "Sous-total ({count, plural, one {# article} other {# articles}})",
+      "total": "Total"
+    },
+    "share": {
+      "title": "Panier Trevor Beats"
+    },
+    "checkout": {
+      "signInTitle": "Connectez-vous pour continuer le paiement",
+      "signInDescription": "Votre panier est prêt. Connectez-vous ou créez un compte pour continuer vers le paiement.",
+      "signInButton": "Se connecter pour payer",
+      "noAccount": "Vous n’avez pas de compte ?",
+      "signUp": "S’inscrire",
+      "checkingOutAs": "Vous passez au paiement en tant que",
+      "notYou": "ce n’est pas vous ?",
+      "logout": "Déconnexion",
+      "paymentComplete": "Configuration du paiement terminée",
+      "paymentCompleteDescription": "Votre paiement via {method} est prêt. Le traitement réel du paiement sera connecté lorsque le backend et le fournisseur de paiement seront intégrés.",
+      "chooseAnotherMethod": "Choisir une autre méthode",
+      "continueTo": "Continuer pour",
+      "signIn": "se connecter",
+      "or": "ou",
+      "proceed": "Passer au paiement",
+      "termsPrefix": "En passant votre commande, vous acceptez nos",
+      "proceedTermsPrefix": "En cliquant sur le bouton « Passer au paiement », vous acceptez nos",
+      "terms": "conditions d’utilisation",
+      "and": "et notre",
+      "privacy": "politique de confidentialité."
+    },
+    "payments": {
+      "preparingStripe": "Préparation du paiement Stripe...",
+      "connectingPaystack": "Connexion à Paystack...",
+      "paystackNote": "Recommandé pour les paiements en naira, les cartes nigérianes, les virements et le paiement local.",
+      "connectingPaypal": "Connexion à PayPal...",
+      "preparingCrypto": "Préparation du paiement crypto...",
+      "payCrypto": "Payer en crypto"
+    },
+    "paymentMethods": {
+      "card": "carte",
+      "crypto": "crypto"
+    },
+    "removeModal": {
+      "title": "Voulez-vous vraiment retirer cet article de votre panier ?",
+      "cancel": "Annuler",
+      "remove": "Retirer l’article"
+    },
+    "toast": {
+      "cartShared": "Panier partagé",
+      "cartCopied": "Résumé du panier copié",
+      "shareFailed": "Impossible de partager le panier",
+      "signInRequired": "Connectez-vous pour continuer le paiement",
+      "cryptoReceived": "Détails du paiement crypto reçus",
+      "noPaymentLink": "Le lien de paiement n’a pas été retourné",
+      "checkoutFailed": "Impossible de démarrer le paiement",
+      "loggedOut": "Déconnecté"
+    }
   }
   
   ,

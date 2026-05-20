@@ -318,6 +318,84 @@
     "description": "The page you’re looking for does not exist or may have been moved.",
     "backHome": "Back to home",
     "browseBeats": "Browse beats"
+  },
+    "CartPage": {
+    "title": "Cart",
+    "empty": {
+      "label": "Cart is empty",
+      "title": "No licenses selected yet",
+      "description": "Browse Trevor Beats, preview your favorite sounds, and select the license that fits your next release.",
+      "browseBeats": "Browse Beats",
+      "backHome": "Back Home"
+    },
+    "billing": {
+      "title": "Billing and licensing information",
+      "description": "Your selected license determines the usage rights, file access, and distribution terms for each beat."
+    },
+    "item": {
+      "artworkAlt": "{title} artwork",
+      "removeAria": "Remove {title} from cart"
+    },
+    "summary": {
+      "title": "Cart Summary",
+      "shareCart": "Share cart",
+      "itemsTotal": "Items Total",
+      "localEquivalent": "Local equivalent",
+      "subtotal": "Subtotal ({count, plural, one {# item} other {# items}})",
+      "total": "Total"
+    },
+    "share": {
+      "title": "Trevor Beats Cart"
+    },
+    "checkout": {
+      "signInTitle": "Sign in to continue checkout",
+      "signInDescription": "Your cart is ready. Please sign in or create an account to continue to payment.",
+      "signInButton": "Sign in to checkout",
+      "noAccount": "Don’t have an account?",
+      "signUp": "Sign up",
+      "checkingOutAs": "You are checking out as",
+      "notYou": "not you?",
+      "logout": "Logout",
+      "paymentComplete": "Payment setup complete",
+      "paymentCompleteDescription": "Your {method} checkout flow is ready. Real payment processing will be connected when the backend and payment provider are integrated.",
+      "chooseAnotherMethod": "Choose another method",
+      "continueTo": "Continue to",
+      "signIn": "sign in",
+      "or": "or",
+      "proceed": "Proceed to Checkout",
+      "termsPrefix": "By placing your order, you agree to our",
+      "proceedTermsPrefix": "By clicking the “Proceed to Checkout” button, you are agreeing to our",
+      "terms": "terms of services",
+      "and": "and",
+      "privacy": "privacy policy."
+    },
+    "payments": {
+      "preparingStripe": "Preparing Stripe checkout...",
+      "connectingPaystack": "Connecting to Paystack...",
+      "paystackNote": "Recommended for Naira payments, Nigerian cards, transfers, and local checkout.",
+      "connectingPaypal": "Connecting to PayPal...",
+      "preparingCrypto": "Preparing crypto checkout...",
+      "payCrypto": "Pay with Crypto"
+    },
+    "paymentMethods": {
+      "card": "card",
+      "crypto": "crypto"
+    },
+    "removeModal": {
+      "title": "Are you sure you want to remove this item from your cart?",
+      "cancel": "Cancel",
+      "remove": "Remove item"
+    },
+    "toast": {
+      "cartShared": "Cart shared",
+      "cartCopied": "Cart summary copied",
+      "shareFailed": "Could not share cart",
+      "signInRequired": "Please sign in to continue checkout",
+      "cryptoReceived": "Crypto payment details received",
+      "noPaymentLink": "Payment link was not returned",
+      "checkoutFailed": "Could not start checkout",
+      "loggedOut": "Logged out"
+    }
   }
     
   ,

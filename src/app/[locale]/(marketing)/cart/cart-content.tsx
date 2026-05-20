@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Link } from "@/i18n/navigation";
-import { useRouter, useSearchParams } from "next/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
+import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   CheckCircle2,
   ChevronDown,
@@ -40,14 +41,19 @@ function formatNGN(value: number) {
   })}`;
 }
 
-function getPaymentMethodLabel(method: PaymentMethod) {
-  if (method === "card") return "card";
+function getPaymentMethodLabel(
+  method: PaymentMethod,
+  t: ReturnType<typeof useTranslations>
+) {
+  if (method === "card") return t("paymentMethods.card");
   if (method === "paypal") return "PayPal";
   if (method === "paystack") return "Paystack";
-  return "crypto";
+  return t("paymentMethods.crypto");
 }
 
 export default function CartContent() {
+  const t = useTranslations("CartPage");
+
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -64,12 +70,11 @@ export default function CartContent() {
   const checkoutIsProtected = checkoutStarted && !isAuthenticated;
 
   const [usdToNgnRate, setUsdToNgnRate] = useState(FALLBACK_USD_TO_NGN);
-
   const [openBilling, setOpenBilling] = useState(false);
   const [processingMethod, setProcessingMethod] =
     useState<PaymentMethod | null>(null);
   const [completedMethod, setCompletedMethod] = useState<PaymentMethod | null>(
-    null,
+    null
   );
   const [itemToRemove, setItemToRemove] = useState<null | {
     id: string;
@@ -87,41 +92,41 @@ export default function CartContent() {
     const cartSummary = items
       .map(
         (item) =>
-          `${item.title} - ${item.licenseName} (${formatUSD(item.price)})`,
+          `${item.title} - ${item.licenseName} (${formatUSD(item.price)})`
       )
       .join("\n");
 
-    const shareText = `Trevor Beats Cart\n\n${cartSummary}\n\nTotal: ${formatUSD(
-      total,
-    )} / ${formatNGN(localTotal)}`;
+    const shareText = `${t("share.title")}\n\n${cartSummary}\n\n${t(
+      "summary.total"
+    )}: ${formatUSD(total)} / ${formatNGN(localTotal)}`;
 
     try {
       if (navigator.share) {
         await navigator.share({
-          title: "Trevor Beats Cart",
+          title: t("share.title"),
           text: shareText,
           url: cartUrl,
         });
 
-        showToast("Cart shared");
+        showToast(t("toast.cartShared"));
         return;
       }
 
       await navigator.clipboard.writeText(`${shareText}\n\n${cartUrl}`);
-      showToast("Cart summary copied");
+      showToast(t("toast.cartCopied"));
     } catch {
       try {
         await navigator.clipboard.writeText(`${shareText}\n\n${cartUrl}`);
-        showToast("Cart summary copied");
+        showToast(t("toast.cartCopied"));
       } catch {
-        showToast("Could not share cart");
+        showToast(t("toast.shareFailed"));
       }
     }
   };
 
   const handlePaymentMethodClick = async (method: PaymentMethod) => {
     if (checkoutIsProtected || !token) {
-      showToast("Please sign in to continue checkout");
+      showToast(t("toast.signInRequired"));
       router.push("/login?redirect=/cart?checkout=true");
       return;
     }
@@ -142,7 +147,7 @@ export default function CartContent() {
           payment_method: backendMethod,
           currency: "USD",
         },
-        token,
+        token
       );
 
       const paymentUrl = response.data.payment_url;
@@ -153,15 +158,15 @@ export default function CartContent() {
       }
 
       if (backendMethod === "crypto") {
-        showToast("Crypto payment details received");
+        showToast(t("toast.cryptoReceived"));
         setCompletedMethod(method);
         return;
       }
 
-      showToast("Payment link was not returned");
+      showToast(t("toast.noPaymentLink"));
     } catch (error: unknown) {
       const message =
-        error instanceof Error ? error.message : "Could not start checkout";
+        error instanceof Error ? error.message : t("toast.checkoutFailed");
 
       showToast(message);
     } finally {
@@ -183,7 +188,7 @@ export default function CartContent() {
 
   const proceedToCheckout = () => {
     if (!isAuthenticated) {
-      showToast("Please sign in to continue checkout");
+      showToast(t("toast.signInRequired"));
       router.push("/login?redirect=/cart?checkout=true");
       return;
     }
@@ -192,14 +197,14 @@ export default function CartContent() {
   };
 
   const handleLoginForCheckout = () => {
-    showToast("Please sign in to continue checkout");
+    showToast(t("toast.signInRequired"));
     router.push("/login?redirect=/cart?checkout=true");
   };
 
   const handleLogoutDuringCheckout = async () => {
     await logout();
     setCompletedMethod(null);
-    showToast("Logged out");
+    showToast(t("toast.loggedOut"));
     router.push("/login?redirect=/cart?checkout=true");
   };
 
@@ -230,7 +235,7 @@ export default function CartContent() {
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-10 pb-44 md:px-6 lg:py-14">
       <h1 className="mb-8 font-heading text-3xl font-semibold text-foreground">
-        Cart
+        {t("title")}
       </h1>
 
       {items.length === 0 ? (
@@ -244,16 +249,15 @@ export default function CartContent() {
             </div>
 
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-              Cart is empty
+              {t("empty.label")}
             </p>
 
             <h2 className="font-heading text-2xl font-semibold text-foreground md:text-3xl">
-              No licenses selected yet
+              {t("empty.title")}
             </h2>
 
             <p className="mt-4 max-w-md text-sm leading-6 text-muted-foreground md:text-base">
-              Browse Trevor Beats, preview your favorite sounds, and select the
-              license that fits your next release.
+              {t("empty.description")}
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -261,14 +265,14 @@ export default function CartContent() {
                 href="/beats"
                 className="inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3 font-semibold text-white transition-all duration-200 hover:bg-primary-hover active:scale-95"
               >
-                Browse Beats
+                {t("empty.browseBeats")}
               </Link>
 
               <Link
                 href="/"
                 className="inline-flex items-center justify-center rounded-xl border border-border bg-card px-6 py-3 font-semibold text-foreground transition-all duration-200 hover:bg-muted active:scale-95"
               >
-                Back Home
+                {t("empty.backHome")}
               </Link>
             </div>
           </div>
@@ -283,21 +287,20 @@ export default function CartContent() {
                 className="flex w-full items-center justify-between px-5 py-4 text-left"
               >
                 <span className="text-lg font-semibold text-foreground">
-                  Billing and licensing information
+                  {t("billing.title")}
                 </span>
 
                 <ChevronDown
                   className={cn(
                     "h-5 w-5 text-foreground transition-transform duration-200",
-                    openBilling && "rotate-180",
+                    openBilling && "rotate-180"
                   )}
                 />
               </button>
 
               {openBilling && (
                 <div className="border-t border-border px-5 py-4 text-sm leading-6 text-muted-foreground">
-                  Your selected license determines the usage rights, file
-                  access, and distribution terms for each beat.
+                  {t("billing.description")}
                 </div>
               )}
             </div>
@@ -322,13 +325,13 @@ export default function CartContent() {
                     }}
                     className={cn(
                       "flex gap-4 py-7",
-                      index !== items.length - 1 && "border-b border-border",
+                      index !== items.length - 1 && "border-b border-border"
                     )}
                   >
                     <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg md:h-24 md:w-24">
                       <Image
                         src={item.artworkSrc}
-                        alt={`${item.title} artwork`}
+                        alt={t("item.artworkAlt", { title: item.title })}
                         fill
                         className="object-cover"
                         sizes="96px"
@@ -362,7 +365,9 @@ export default function CartContent() {
                             licenseId: item.licenseId,
                           })
                         }
-                        aria-label={`Remove ${item.title} from cart`}
+                        aria-label={t("item.removeAria", {
+                          title: item.title,
+                        })}
                         className="text-muted-foreground transition-colors hover:text-red-500"
                       >
                         <Trash2 className="h-5 w-5" />
@@ -377,7 +382,7 @@ export default function CartContent() {
           <aside className="h-fit rounded-xl bg-card p-6 lg:sticky lg:top-28">
             <div className="flex items-center justify-between gap-4">
               <h2 className="text-xl font-semibold text-foreground">
-                Cart Summary
+                {t("summary.title")}
               </h2>
 
               <button
@@ -386,14 +391,16 @@ export default function CartContent() {
                 className="inline-flex items-center gap-2 rounded-xl bg-muted px-4 py-3 text-sm font-medium text-foreground transition-colors hover:bg-muted/80"
               >
                 <Share2 className="h-5 w-5" />
-                Share cart
+                {t("summary.shareCart")}
               </button>
             </div>
 
             <div className="mt-8 space-y-7">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-muted-foreground">Items Total</p>
+                  <p className="text-muted-foreground">
+                    {t("summary.itemsTotal")}
+                  </p>
                 </div>
 
                 <div className="text-right">
@@ -410,11 +417,12 @@ export default function CartContent() {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-xl font-semibold text-foreground">
-                    Subtotal({items.length}{" "}
-                    {items.length === 1 ? "item" : "items"})
+                    {t("summary.subtotal", { count: items.length })}
                   </p>
 
-                  <p className="mt-5 text-muted-foreground">Local equivalent</p>
+                  <p className="mt-5 text-muted-foreground">
+                    {t("summary.localEquivalent")}
+                  </p>
                 </div>
 
                 <div className="text-right">
@@ -437,12 +445,11 @@ export default function CartContent() {
                       </div>
 
                       <h3 className="text-xl font-semibold text-foreground">
-                        Sign in to continue checkout
+                        {t("checkout.signInTitle")}
                       </h3>
 
                       <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-muted-foreground">
-                        Your cart is ready. Please sign in or create an account
-                        to continue to payment.
+                        {t("checkout.signInDescription")}
                       </p>
 
                       <button
@@ -450,48 +457,48 @@ export default function CartContent() {
                         onClick={handleLoginForCheckout}
                         className="mt-6 w-full rounded-xl bg-primary px-5 py-3 font-semibold text-white transition-colors hover:bg-primary-hover"
                       >
-                        Sign in to checkout
+                        {t("checkout.signInButton")}
                       </button>
 
                       <p className="mt-4 text-sm text-muted-foreground">
-                        Don&apos;t have an account?{" "}
+                        {t("checkout.noAccount")}{" "}
                         <Link
                           href="/signup"
                           className="font-medium text-primary underline-offset-4 hover:underline"
                         >
-                          Sign up
+                          {t("checkout.signUp")}
                         </Link>
                       </p>
                     </div>
 
                     <p className="text-center text-sm leading-6 text-muted-foreground">
-                      By continuing, you agree to our{" "}
+                      {t("checkout.termsPrefix")}{" "}
                       <Link href="/terms" className="font-medium text-primary">
-                        terms of services
+                        {t("checkout.terms")}
                       </Link>{" "}
-                      and{" "}
+                      {t("checkout.and")}{" "}
                       <Link
                         href="/privacy"
                         className="font-medium text-primary"
                       >
-                        privacy policy.
+                        {t("checkout.privacy")}
                       </Link>
                     </p>
                   </>
                 ) : (
                   <>
                     <p className="text-center text-sm text-muted-foreground">
-                      You are checking out as{" "}
+                      {t("checkout.checkingOutAs")}{" "}
                       <span className="font-medium text-foreground">
                         @{checkoutUsername}
                       </span>
-                      , not you?{" "}
+                      , {t("checkout.notYou")}{" "}
                       <button
                         type="button"
                         onClick={handleLogoutDuringCheckout}
                         className="font-medium text-primary underline-offset-4 hover:underline"
                       >
-                        Logout
+                        {t("checkout.logout")}
                       </button>
                     </p>
 
@@ -502,14 +509,13 @@ export default function CartContent() {
                         </div>
 
                         <h3 className="text-xl font-semibold text-foreground">
-                          Payment setup complete
+                          {t("checkout.paymentComplete")}
                         </h3>
 
                         <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-muted-foreground">
-                          Your {getPaymentMethodLabel(completedMethod)} checkout
-                          flow is ready. Real payment processing will be
-                          connected when the backend and payment provider are
-                          integrated.
+                          {t("checkout.paymentCompleteDescription", {
+                            method: getPaymentMethodLabel(completedMethod, t),
+                          })}
                         </p>
 
                         <button
@@ -517,7 +523,7 @@ export default function CartContent() {
                           onClick={() => setCompletedMethod(null)}
                           className="mt-6 rounded-xl border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
                         >
-                          Choose another method
+                          {t("checkout.chooseAnotherMethod")}
                         </button>
                       </div>
                     ) : (
@@ -530,7 +536,7 @@ export default function CartContent() {
                         >
                           {processingMethod === "card" ? (
                             <span className="font-semibold text-foreground">
-                              Preparing Stripe checkout...
+                              {t("payments.preparingStripe")}
                             </span>
                           ) : (
                             <Image
@@ -552,7 +558,7 @@ export default function CartContent() {
                           >
                             {processingMethod === "paystack" ? (
                               <span className="font-semibold text-foreground">
-                                Connecting to Paystack...
+                                {t("payments.connectingPaystack")}
                               </span>
                             ) : (
                               <Image
@@ -566,8 +572,7 @@ export default function CartContent() {
                           </button>
 
                           <p className="px-2 text-center text-[11px] leading-5 text-muted-foreground">
-                            Recommended for Naira payments, Nigerian cards,
-                            transfers, and local checkout.
+                            {t("payments.paystackNote")}
                           </p>
                         </div>
 
@@ -579,7 +584,7 @@ export default function CartContent() {
                         >
                           {processingMethod === "paypal" ? (
                             <span className="font-semibold text-[#003087]">
-                              Connecting to PayPal...
+                              {t("payments.connectingPaypal")}
                             </span>
                           ) : (
                             <Image
@@ -600,23 +605,23 @@ export default function CartContent() {
                         >
                           <Coins className="h-5 w-5" />
                           {processingMethod === "crypto"
-                            ? "Preparing crypto checkout..."
-                            : "Pay with Crypto"}
+                            ? t("payments.preparingCrypto")
+                            : t("payments.payCrypto")}
                         </button>
                       </div>
                     )}
 
                     <p className="text-center text-sm leading-6 text-muted-foreground">
-                      By placing your order, you agree to our{" "}
+                      {t("checkout.termsPrefix")}{" "}
                       <Link href="/terms" className="font-medium text-primary">
-                        terms of services
+                        {t("checkout.terms")}
                       </Link>{" "}
-                      and{" "}
+                      {t("checkout.and")}{" "}
                       <Link
                         href="/privacy"
                         className="font-medium text-primary"
                       >
-                        privacy policy.
+                        {t("checkout.privacy")}
                       </Link>
                     </p>
                   </>
@@ -624,13 +629,13 @@ export default function CartContent() {
               ) : (
                 <>
                   <p className="text-center text-muted-foreground">
-                    Continue to{" "}
+                    {t("checkout.continueTo")}{" "}
                     <Link href="/login" className="font-medium text-primary">
-                      sign in
+                      {t("checkout.signIn")}
                     </Link>{" "}
-                    or{" "}
+                    {t("checkout.or")}{" "}
                     <Link href="/signup" className="font-medium text-primary">
-                      sign up
+                      {t("checkout.signUp")}
                     </Link>
                   </p>
 
@@ -639,18 +644,17 @@ export default function CartContent() {
                     onClick={proceedToCheckout}
                     className="w-full rounded-xl bg-primary py-4 font-semibold text-white transition-colors hover:bg-primary-hover"
                   >
-                    Proceed to Checkout
+                    {t("checkout.proceed")}
                   </button>
 
                   <p className="text-center text-sm leading-6 text-muted-foreground">
-                    By clicking the “Proceed to Checkout” button, you are
-                    agreeing to our{" "}
+                    {t("checkout.proceedTermsPrefix")}{" "}
                     <Link href="/terms" className="font-medium text-primary">
-                      terms of services
+                      {t("checkout.terms")}
                     </Link>{" "}
-                    and{" "}
+                    {t("checkout.and")}{" "}
                     <Link href="/privacy" className="font-medium text-primary">
-                      privacy policy.
+                      {t("checkout.privacy")}
                     </Link>
                   </p>
                 </>
@@ -666,7 +670,7 @@ export default function CartContent() {
             <div className="text-6xl font-semibold text-red-500">?</div>
 
             <p className="mx-auto mt-8 max-w-md text-lg leading-8 text-foreground">
-              Are you sure you want to remove this item from your cart?
+              {t("removeModal.title")}
             </p>
 
             <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:justify-center">
@@ -675,7 +679,7 @@ export default function CartContent() {
                 onClick={() => setItemToRemove(null)}
                 className="w-full rounded-xl border border-border bg-card px-6 py-4 font-semibold text-foreground transition-colors hover:bg-muted sm:max-w-xs"
               >
-                Cancel
+                {t("removeModal.cancel")}
               </button>
 
               <button
@@ -683,7 +687,7 @@ export default function CartContent() {
                 onClick={handleRemoveConfirmed}
                 className="w-full rounded-xl bg-red-600 px-6 py-4 font-semibold text-white transition-colors hover:bg-red-700 sm:max-w-xs"
               >
-                Remove item
+                {t("removeModal.remove")}
               </button>
             </div>
           </div>
