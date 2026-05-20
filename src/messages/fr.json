@@ -241,6 +241,82 @@
     "pagination": "Pagination",
     "previousPage": "Aller à la page précédente",
     "nextPage": "Aller à la page suivante"
+  },
+    "BeatHeader": {
+    "artworkAlt": "Pochette de {title}",
+    "playBeat": "Lire {title}",
+    "pauseBeat": "Mettre {title} en pause",
+    "likeBeat": "Aimer {title}",
+    "shareBeat": "Partager {title}",
+    "downloadPreview": "Télécharger l’aperçu",
+    "plays": "{count, plural, one {# lecture} other {# lectures}}"
+  },
+  "LicenseListCard": {
+    "title": "Tarifs et licences",
+    "selectLicense": "Sélectionner {name}"
+  },
+    "CommentsCard": {
+    "title": "Commentaires",
+    "leaveComment": "Laisser un commentaire",
+    "commentPlaceholder": "Partagez votre avis sur ce beat...",
+    "signInPlaceholder": "Connectez-vous pour laisser un commentaire",
+    "posting": "Publication du commentaire...",
+    "postComment": "Publier le commentaire",
+    "signInToComment": "Connectez-vous pour commenter",
+    "loading": "Chargement des commentaires...",
+    "avatarAlt": "Avatar de {name}",
+    "you": "Vous",
+    "loadMore": "Charger plus de commentaires",
+    "emptyTitle": "Aucun commentaire pour le moment",
+    "emptyDescription": "Ce beat n’a pas encore de commentaires. Soyez le premier à partager votre avis."
+  },
+  "BeatInfoCard": {
+    "title": "Informations générales",
+    "genre": "Genre",
+    "duration": "Durée",
+    "key": "Tonalité",
+    "tempo": "Tempo"
+  },
+    "RelatedBeatsSection": {
+    "title": "Vous pourriez aussi aimer",
+    "previous": "Beats similaires précédents",
+    "next": "Beats similaires suivants"
+  },
+    "BeatDetailsContent": {
+    "licenseFeatures": {
+      "unlimitedDownloads": "Téléchargements illimités",
+      "downloads": "{count, plural, one {# téléchargement} other {# téléchargements}}",
+      "unlimitedStreams": "Streams illimités",
+      "streams": "{count} streams",
+      "commercialUse": "Utilisation commerciale",
+      "nonCommercialUse": "Utilisation non commerciale",
+      "exclusiveRights": "Droits exclusifs",
+      "nonExclusive": "Non exclusif"
+    },
+    "share": {
+      "title": "{title} | Trevor Beats",
+      "text": "Écoutez \"{title}\" par Trevor Beats\n\n{genre} • {bpm} BPM • {key}",
+      "linkCopied": "Lien du beat copié",
+      "shared": "Beat partagé"
+    },
+    "download": {
+      "started": "Téléchargement de l’aperçu lancé",
+      "failed": "Impossible de télécharger l’aperçu"
+    },
+    "comments": {
+      "loadError": "Impossible de charger les commentaires",
+      "signInRequired": "Connectez-vous pour laisser un commentaire",
+      "emptyComment": "Veuillez écrire votre commentaire",
+      "posted": "Commentaire publié",
+      "postFailed": "Impossible de publier le commentaire"
+    }
+  },
+    "NotFound": {
+    "error": "Erreur 404",
+    "title": "Page introuvable",
+    "description": "La page que vous recherchez n’existe pas ou a peut-être été déplacée.",
+    "backHome": "Retour à l’accueil",
+    "browseBeats": "Parcourir les beats"
   }
   
   ,

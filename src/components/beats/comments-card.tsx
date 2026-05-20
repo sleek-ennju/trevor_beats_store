@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { Loader2, MessageCircle, Plus, Send } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils/utils";
 import type { BeatComment } from "@/lib/api/comments-api";
@@ -31,6 +32,7 @@ export function CommentsCard({
   onLoadMore,
   className,
 }: CommentsCardProps) {
+  const t = useTranslations("CommentsCard");
   const hasComments = comments.length > 0;
 
   return (
@@ -42,7 +44,7 @@ export function CommentsCard({
     >
       <div className="flex items-center justify-between border-b border-border bg-card px-5 py-4">
         <h2 className="font-heading text-2xl font-semibold text-foreground">
-          Comments
+          {t("title")}
         </h2>
 
         <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
@@ -56,7 +58,7 @@ export function CommentsCard({
             htmlFor="beat-comment"
             className="mb-2 block text-sm font-medium text-foreground"
           >
-            Leave a comment
+            {t("leaveComment")}
           </label>
 
           <textarea
@@ -66,8 +68,8 @@ export function CommentsCard({
             disabled={!isAuthenticated || submitting}
             placeholder={
               isAuthenticated
-                ? "Share your thoughts about this beat..."
-                : "Sign in to leave a comment"
+                ? t("commentPlaceholder")
+                : t("signInPlaceholder")
             }
             rows={4}
             className={cn(
@@ -91,17 +93,17 @@ export function CommentsCard({
             {submitting ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Posting comment...
+                {t("posting")}
               </>
             ) : isAuthenticated ? (
               <>
                 <Send className="h-4 w-4" />
-                Post Comment
+                {t("postComment")}
               </>
             ) : (
               <>
                 <Plus className="h-4 w-4" />
-                Sign in to comment
+                {t("signInToComment")}
               </>
             )}
           </button>
@@ -112,7 +114,7 @@ export function CommentsCard({
             <Loader2 className="mb-4 h-6 w-6 animate-spin text-primary" />
 
             <p className="text-sm text-muted-foreground">
-              Loading comments...
+              {t("loading")}
             </p>
           </div>
         ) : hasComments ? (
@@ -126,7 +128,7 @@ export function CommentsCard({
                   <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-muted">
                     <Image
                       src={commentItem.user.avatar}
-                      alt={`${commentItem.user.name} avatar`}
+                      alt={t("avatarAlt", { name: commentItem.user.name })}
                       fill
                       className="object-cover"
                       sizes="48px"
@@ -141,7 +143,7 @@ export function CommentsCard({
 
                       {commentItem.user.is_current_user && (
                         <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[0.65rem] font-medium text-primary">
-                          You
+                          {t("you")}
                         </span>
                       )}
 
@@ -167,7 +169,7 @@ export function CommentsCard({
                 disabled={loading}
                 className="w-full rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-70"
               >
-                Load more comments
+                {t("loadMore")}
               </button>
             )}
           </>
@@ -178,12 +180,11 @@ export function CommentsCard({
             </div>
 
             <h3 className="text-base font-semibold text-foreground">
-              No comments yet
+              {t("emptyTitle")}
             </h3>
 
             <p className="mt-2 max-w-xs text-sm leading-6 text-muted-foreground">
-              This beat does not have any comments yet. Be the first to share
-              your thoughts.
+              {t("emptyDescription")}
             </p>
           </div>
         )}

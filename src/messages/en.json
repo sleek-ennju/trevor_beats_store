@@ -242,6 +242,82 @@
     "pagination": "Pagination",
     "previousPage": "Go to previous page",
     "nextPage": "Go to next page"
+  },
+    "BeatHeader": {
+    "artworkAlt": "{title} artwork",
+    "playBeat": "Play {title}",
+    "pauseBeat": "Pause {title}",
+    "likeBeat": "Like {title}",
+    "shareBeat": "Share {title}",
+    "downloadPreview": "Download preview",
+    "plays": "{count, plural, one {# Play} other {# Plays}}"
+  },
+    "LicenseListCard": {
+      "title": "Pricing & Licenses",
+      "selectLicense": "Select {name}"
+    },
+    "CommentsCard": {
+    "title": "Comments",
+    "leaveComment": "Leave a comment",
+    "commentPlaceholder": "Share your thoughts about this beat...",
+    "signInPlaceholder": "Sign in to leave a comment",
+    "posting": "Posting comment...",
+    "postComment": "Post Comment",
+    "signInToComment": "Sign in to comment",
+    "loading": "Loading comments...",
+    "avatarAlt": "{name} avatar",
+    "you": "You",
+    "loadMore": "Load more comments",
+    "emptyTitle": "No comments yet",
+    "emptyDescription": "This beat does not have any comments yet. Be the first to share your thoughts."
+  },
+  "BeatInfoCard": {
+    "title": "General Info",
+    "genre": "Genre",
+    "duration": "Duration",
+    "key": "Key",
+    "tempo": "Tempo"
+  },
+    "RelatedBeatsSection": {
+    "title": "You May Also Like",
+    "previous": "Previous related beats",
+    "next": "Next related beats"
+  },
+    "BeatDetailsContent": {
+    "licenseFeatures": {
+      "unlimitedDownloads": "Unlimited downloads",
+      "downloads": "{count, plural, one {# download} other {# downloads}}",
+      "unlimitedStreams": "Unlimited streams",
+      "streams": "{count} streams",
+      "commercialUse": "Commercial use",
+      "nonCommercialUse": "Non-commercial use",
+      "exclusiveRights": "Exclusive rights",
+      "nonExclusive": "Non-exclusive"
+    },
+    "share": {
+      "title": "{title} | Trevor Beats",
+      "text": "Listen to \"{title}\" by Trevor Beats\n\n{genre} • {bpm} BPM • {key}",
+      "linkCopied": "Beat link copied",
+      "shared": "Beat shared"
+    },
+    "download": {
+      "started": "Preview download started",
+      "failed": "Could not download preview"
+    },
+    "comments": {
+      "loadError": "Could not load comments",
+      "signInRequired": "Please sign in to leave a comment",
+      "emptyComment": "Please type your comment",
+      "posted": "Comment posted",
+      "postFailed": "Could not post comment"
+    }
+  },
+    "NotFound": {
+    "error": "404 Error",
+    "title": "Page not found",
+    "description": "The page you’re looking for does not exist or may have been moved.",
+    "backHome": "Back to home",
+    "browseBeats": "Browse beats"
   }
     
   ,

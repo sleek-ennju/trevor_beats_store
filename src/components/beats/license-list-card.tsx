@@ -1,6 +1,8 @@
 "use client";
 
 import { Check, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
+
 import { cn } from "@/lib/utils/utils";
 import { useSoulTransferStore } from "@/store/soul-transfer-store";
 
@@ -24,6 +26,7 @@ export function LicenseListCard({
   onSelectLicense,
   className,
 }: LicenseListCardProps) {
+  const t = useTranslations("LicenseListCard");
   const triggerSoulTransfer = useSoulTransferStore((state) => state.trigger);
 
   return (
@@ -35,7 +38,7 @@ export function LicenseListCard({
     >
       <div className="border-b border-border bg-card px-5 py-4">
         <h2 className="font-heading text-2xl font-semibold text-foreground">
-          Pricing & Licenses
+          {t("title")}
         </h2>
       </div>
 
@@ -49,7 +52,7 @@ export function LicenseListCard({
               className={cn(
                 "flex items-start justify-between gap-4 rounded-(--radius-3) border px-4 py-4 transition-all duration-200",
                 isSelected
-                  ? "border-primary bg-primary/5 shadow-[0_0_0_1px_rgba(34,197,94,0.25),0_0_20px_rgba(34,197,94,0.15)] scale-[1.01]"
+                  ? "scale-[1.01] border-primary bg-primary/5 shadow-[0_0_0_1px_rgba(34,197,94,0.25),0_0_20px_rgba(34,197,94,0.15)]"
                   : "border-transparent"
               )}
             >
@@ -73,7 +76,9 @@ export function LicenseListCard({
                   onSelectLicense?.(license);
                   triggerSoulTransfer();
                 }}
-                aria-label={`Select ${license.name}`}
+                aria-label={t("selectLicense", {
+                  name: license.name,
+                })}
                 className={cn(
                   "mt-2 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white transition-colors",
                   isSelected

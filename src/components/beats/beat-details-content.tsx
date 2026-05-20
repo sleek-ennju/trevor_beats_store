@@ -19,6 +19,7 @@ import { RelatedBeatsSection } from "@/components/beats/related-beats-section";
 import { Container } from "@/components/ui/container";
 
 import type { Beat, BeatLicense } from "@/types/beat";
+import { useTranslations } from "next-intl";
 
 
 import { recordBeatPlay, recordBeatLike } from "@/lib/api/beats-api";
@@ -45,46 +46,52 @@ function getLicensePrice(license: BeatLicense) {
   return license.price;
 }
 
-function buildLicenseFeatures(license: BeatLicense) {
+function buildLicenseFeatures(
+  license: BeatLicense,
+  t: ReturnType<typeof useTranslations>
+) {
   const features: string[] = [];
 
-  if (license.maxDownloads === null) {
-    features.push("Unlimited downloads");
-  } else {
-    features.push(
-      `${license.maxDownloads} download${
-        license.maxDownloads === 1 ? "" : "s"
-      }`
-    );
-  }
+  features.push(
+    license.maxDownloads === null
+      ? t("licenseFeatures.unlimitedDownloads")
+      : t("licenseFeatures.downloads", {
+          count: license.maxDownloads,
+        })
+  );
 
-  if (license.maxStreams === null) {
-    features.push("Unlimited streams");
-  } else {
-    features.push(`${license.maxStreams.toLocaleString()} streams`);
-  }
+  features.push(
+    license.maxStreams === null
+      ? t("licenseFeatures.unlimitedStreams")
+      : t("licenseFeatures.streams", {
+          count: license.maxStreams,
+        })
+  );
 
-  if (license.commercialUse) {
-    features.push("Commercial use");
-  } else {
-    features.push("Non-commercial use");
-  }
+  features.push(
+    license.commercialUse
+      ? t("licenseFeatures.commercialUse")
+      : t("licenseFeatures.nonCommercialUse")
+  );
 
-  if (license.exclusiveRights) {
-    features.push("Exclusive rights");
-  } else {
-    features.push("Non-exclusive");
-  }
+  features.push(
+    license.exclusiveRights
+      ? t("licenseFeatures.exclusiveRights")
+      : t("licenseFeatures.nonExclusive")
+  );
 
   return features;
 }
 
-function mapLicenseToOption(license: BeatLicense): LicenseOption {
+function mapLicenseToOption(
+  license: BeatLicense,
+  t: ReturnType<typeof useTranslations>
+): LicenseOption {
   return {
     id: license.id,
     name: license.displayName,
     price: getLicensePrice(license),
-    features: buildLicenseFeatures(license),
+    features: buildLicenseFeatures(license, t),
   };
 }
 
@@ -98,6 +105,7 @@ export function BeatDetailsContent({
   const isAuthenticated = useAuthStore(
     (state) => state.isAuthenticated
   );
+  const t = useTranslations("BeatDetailsContent");
 
   const [comments, setComments] = useState<BeatComment[]>([]);
   const [loadingComments, setLoadingComments] = useState(true);
@@ -154,8 +162,8 @@ export function BeatDetailsContent({
   }, [track, relatedQueue]);
 
   const licenses = useMemo<LicenseOption[]>(() => {
-    return beat.licenses.map(mapLicenseToOption);
-  }, [beat.licenses]);
+  return beat.licenses.map((license) => mapLicenseToOption(license, t));
+}, [beat.licenses, t]);
 
   const isActive = activeTrack?.slug === beat.slug;
   const showPause = Boolean(isActive && isPlaying);
@@ -182,12 +190,12 @@ export function BeatDetailsContent({
         setPage(targetPage);
         setHasMore(targetPage < pagination.total_pages);
       } catch {
-        showToast("Could not load comments");
+        showToast(t("comments.loadError"));
       } finally {
         setLoadingComments(false);
       }
     },
-    [beat.id, token, showToast]
+    [beat.id, token, showToast, t]
   );
 
   useEffect(() => {
@@ -235,7 +243,12 @@ export function BeatDetailsContent({
         ? `/beats/${beat.slug}`
         : `${window.location.origin}/beats/${beat.slug}`;
 
-    const shareText = `Listen to "${beat.title}" by Trevor Beats\n\n${beat.genre} • ${beat.bpm} BPM • ${beat.key}`;
+    const shareText = t("share.text", {
+      title: t("share.title", { title: beat.title }),
+      genre: beat.genre,
+      bpm: beat.bpm,
+      key: beat.key,
+    });
 
     try {
       if (navigator.share) {
@@ -249,11 +262,11 @@ export function BeatDetailsContent({
       }
 
       await navigator.clipboard.writeText(`${shareText}\n\n${beatUrl}`);
-      showToast("Beat link copied");
+      showToast(t("share.linkCopied"));
     } catch {
       try {
         await navigator.clipboard.writeText(`${shareText}\n\n${beatUrl}`);
-        showToast("Beat shared");
+        showToast(t("share.shared"));
       } catch {
         // silently fail
       }
@@ -267,9 +280,9 @@ export function BeatDetailsContent({
         `${beat.title}-preview.mp3`
       );
 
-      showToast("Preview download started");
+      showToast(t("download.started"));
     } catch {
-      showToast("Could not download preview");
+      showToast(t("download.failed"));
     }
   };
 
@@ -277,12 +290,12 @@ export function BeatDetailsContent({
     const cleanComment = comment.trim();
 
     if (!isAuthenticated || !token) {
-      showToast("Please sign in to leave a comment");
+      showToast(t("comments.signInRequired"));
       return;
     }
 
     if (!cleanComment) {
-      showToast("Please type your comment");
+      showToast(t("comments.emptyComment"));
       return;
     }
 
@@ -299,12 +312,12 @@ export function BeatDetailsContent({
 
       setComment("");
 
-      showToast(response.data.message || "Comment posted");
+      showToast(response.data.message || t("comments.posted"));
     } catch (error: unknown) {
       const message =
         error instanceof Error
           ? error.message
-          : "Could not post comment";
+          : t("comments.postFailed");
 
       showToast(message);
     } finally {
@@ -346,7 +359,6 @@ export function BeatDetailsContent({
             isPlaying={showPause}
             onPlay={handlePlay}
             onDownload={handleDownloadBeat}
-            // onAddToPlaylist={() => {}}
             onShare={handleShareBeat}
           />
 

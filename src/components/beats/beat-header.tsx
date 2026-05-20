@@ -1,11 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { Heart, Pause, Play, Share2 } from "lucide-react";
+import { Download, Heart, Pause, Play, Share2 } from "lucide-react";
+import { useTranslations } from "next-intl";
+
 import { cn } from "@/lib/utils/utils";
-import { Download } from "lucide-react";
-
-
 
 type BeatHeaderProps = {
   title: string;
@@ -16,7 +15,6 @@ type BeatHeaderProps = {
   isPlaying?: boolean;
   onPlay?: () => void;
   onLike?: () => void;
-  // onAddToPlaylist?: () => void;
   onDownload?: () => void;
   onShare?: () => void;
   className?: string;
@@ -31,13 +29,12 @@ export function BeatHeader({
   isPlaying = false,
   onPlay,
   onLike,
-  // onAddToPlaylist,
   onDownload,
   onShare,
   className,
 }: BeatHeaderProps) {
-  
-  
+  const t = useTranslations("BeatHeader");
+
   return (
     <section
       className={cn(
@@ -50,7 +47,7 @@ export function BeatHeader({
           <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-(--radius-3)">
             <Image
               src={artworkSrc}
-              alt={`${title} artwork`}
+              alt={t("artworkAlt", { title })}
               fill
               className="object-cover"
               sizes="96px"
@@ -71,7 +68,11 @@ export function BeatHeader({
               <button
                 type="button"
                 onClick={onPlay}
-                aria-label={`${isPlaying ? "Pause" : "Play"} ${title}`}
+                aria-label={
+                  isPlaying
+                    ? t("pauseBeat", { title })
+                    : t("playBeat", { title })
+                }
                 className="inline-flex items-center justify-center rounded-full border border-border p-0 text-foreground transition-colors hover:border-primary/40 hover:text-primary"
               >
                 <span className="inline-flex h-9 w-9 items-center justify-center">
@@ -86,26 +87,17 @@ export function BeatHeader({
               <button
                 type="button"
                 onClick={onLike}
-                aria-label={`Like ${title}`}
+                aria-label={t("likeBeat", { title })}
                 className="inline-flex items-center gap-1.5 text-sm transition-colors hover:text-primary"
               >
                 <Heart className="h-5 w-5" />
                 <span>{likeCount}</span>
               </button>
 
-              {/* <button
-                type="button"
-                onClick={onAddToPlaylist}
-                aria-label={`Add ${title} to playlist`}
-                className="inline-flex items-center justify-center text-foreground transition-colors hover:text-primary"
-              >
-                <ListMusic className="h-5 w-5" />
-              </button> */}
-
               <button
                 type="button"
                 onClick={onShare}
-                aria-label={`Share ${title}`}
+                aria-label={t("shareBeat", { title })}
                 className="inline-flex items-center justify-center text-foreground transition-colors hover:text-primary"
               >
                 <Share2 className="h-5 w-5" />
@@ -114,8 +106,8 @@ export function BeatHeader({
               <button
                 type="button"
                 onClick={onDownload}
-                aria-label="Download preview"
-                className="inline-flex h-11 w-11 items-center justify-center  bg-card text-foreground transition-all duration-200 hover:border-primary hover:text-primary active:scale-95"
+                aria-label={t("downloadPreview")}
+                className="inline-flex h-11 w-11 items-center justify-center bg-card text-foreground transition-all duration-200 hover:border-primary hover:text-primary active:scale-95"
               >
                 <Download className="h-5 w-5" />
               </button>
@@ -125,7 +117,12 @@ export function BeatHeader({
 
         <div className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground md:pt-1">
           <Play className="h-4 w-4 fill-current" />
-          <span>{playCount} Plays</span>
+
+          <span>
+            {t("plays", {
+              count: playCount,
+            })}
+          </span>
         </div>
       </div>
     </section>
