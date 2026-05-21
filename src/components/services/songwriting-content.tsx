@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { CheckCircle2, Coins, FileText, PenLine } from "lucide-react";
 
@@ -36,6 +37,8 @@ function formatUSD(value: number) {
 }
 
 export function SongwritingContent() {
+  const t = useTranslations("SongwritingPage");
+
   const router = useRouter();
 
   const token = useAuthStore((state) => state.token);
@@ -49,6 +52,15 @@ export function SongwritingContent() {
 
   const [processingMethod, setProcessingMethod] =
     useState<ServicePaymentMethod | null>(null);
+
+  const features = [
+    t("hero.features.customLyrics"),
+    t("hero.features.structure"),
+    t("hero.features.genreDirection"),
+    t("hero.features.melodyGuidance"),
+    t("hero.features.revisions"),
+    t("hero.features.delivery"),
+  ];
 
   const amount = useMemo(() => {
     return form.numberSongs * PRICE_PER_SONG;
@@ -69,7 +81,7 @@ export function SongwritingContent() {
 
   const updateForm = <K extends keyof FormState>(
     key: K,
-    value: FormState[K],
+    value: FormState[K]
   ) => {
     setForm((prev) => ({
       ...prev,
@@ -81,19 +93,19 @@ export function SongwritingContent() {
 
   const validateForm = () => {
     if (!form.fullname.trim()) {
-      return "Please enter your artist name/full name";
+      return t("validation.fullname");
     }
 
     if (!form.email.trim()) {
-      return "Please enter your email";
+      return t("validation.email");
     }
 
     if (!form.phone.trim()) {
-      return "Please enter your phone number";
+      return t("validation.phone");
     }
 
     if (!form.numberSongs || form.numberSongs < 1) {
-      return "Please enter a valid number of songs";
+      return t("validation.numberSongs");
     }
 
     return "";
@@ -110,7 +122,7 @@ export function SongwritingContent() {
     if (!isAuthenticated) {
       sessionStorage.setItem(SONGWRITING_DRAFT_KEY, JSON.stringify(form));
 
-      showToast("Please sign in to book this service");
+      showToast(t("toast.signInToBook"));
 
       router.push("/login?redirect=/services/songwriting");
 
@@ -130,7 +142,7 @@ export function SongwritingContent() {
     }
 
     if (!token) {
-      showToast("Please sign in again to continue");
+      showToast(t("toast.signInAgain"));
 
       router.push("/login?redirect=/services/songwriting");
 
@@ -152,10 +164,10 @@ export function SongwritingContent() {
           backup: false,
           payment_method: paymentMethod,
         },
-        token,
+        token
       );
 
-      showToast(response.data.message || "Payment initiated successfully");
+      showToast(response.data.message || t("toast.paymentInitiated"));
 
       if (response.data.payment_url) {
         sessionStorage.removeItem(SONGWRITING_DRAFT_KEY);
@@ -165,10 +177,10 @@ export function SongwritingContent() {
         return;
       }
 
-      showToast("Payment link was not returned");
+      showToast(t("toast.noPaymentLink"));
     } catch (error: unknown) {
       const message =
-        error instanceof Error ? error.message : "Could not submit service";
+        error instanceof Error ? error.message : t("toast.submitFailed");
 
       showToast(message);
     } finally {
@@ -183,7 +195,7 @@ export function SongwritingContent() {
           <div className="relative aspect-[1.2/1] overflow-hidden rounded-2xl bg-muted">
             <Image
               src="/essentials/service-songwriting.png"
-              alt="Songwriting service"
+              alt={t("hero.imageAlt")}
               fill
               priority
               className="object-cover"
@@ -193,27 +205,19 @@ export function SongwritingContent() {
 
           <div>
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-primary">
-              Trevor Services
+              {t("hero.eyebrow")}
             </p>
 
             <h1 className="font-heading text-3xl font-semibold text-foreground md:text-4xl">
-              Songwriting
+              {t("hero.title")}
             </h1>
 
             <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
-              Bring your ideas to life with professionally written lyrics and
-              song concepts tailored to your style, genre, and message.
+              {t("hero.description")}
             </p>
 
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              {[
-                "Custom-written lyrics based on your theme or idea",
-                "Song structure: verses, hooks, and bridge",
-                "Genre-specific writing direction",
-                "Melody guidance optional",
-                "2–3 revision rounds",
-                "Delivery within 3–5 business days",
-              ].map((item) => (
+              {features.map((item) => (
                 <div
                   key={item}
                   className="flex items-start gap-3 rounded-2xl border border-border bg-background/50 p-4"
@@ -231,12 +235,11 @@ export function SongwritingContent() {
 
         <section className="mt-14 text-center">
           <h2 className="font-heading text-2xl font-semibold text-foreground md:text-3xl">
-            Want to Book this Service Now?
+            {t("booking.title")}
           </h2>
 
           <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
-            Fill out the form below and review your songwriting summary before
-            checkout.
+            {t("booking.description")}
           </p>
         </section>
 
@@ -251,47 +254,47 @@ export function SongwritingContent() {
             <div className="grid gap-4 md:grid-cols-2">
               <div>
                 <label className="text-sm font-medium text-muted-foreground">
-                  Artist Name / Full Name
+                  {t("form.fullname")}
                 </label>
 
                 <input
                   value={form.fullname}
                   onChange={(e) => updateForm("fullname", e.target.value)}
-                  placeholder="Enter full name"
+                  placeholder={t("form.fullnamePlaceholder")}
                   className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus:border-primary"
                 />
               </div>
 
               <div>
                 <label className="text-sm font-medium text-muted-foreground">
-                  Email
+                  {t("form.email")}
                 </label>
 
                 <input
                   type="email"
                   value={form.email}
                   onChange={(e) => updateForm("email", e.target.value)}
-                  placeholder="Enter email"
+                  placeholder={t("form.emailPlaceholder")}
                   className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus:border-primary"
                 />
               </div>
 
               <div>
                 <label className="text-sm font-medium text-muted-foreground">
-                  Phone
+                  {t("form.phone")}
                 </label>
 
                 <input
                   value={form.phone}
                   onChange={(e) => updateForm("phone", e.target.value)}
-                  placeholder="Enter phone number"
+                  placeholder={t("form.phonePlaceholder")}
                   className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus:border-primary"
                 />
               </div>
 
               <div>
                 <label className="text-sm font-medium text-muted-foreground">
-                  Number of Songs
+                  {t("form.numberSongs")}
                 </label>
 
                 <input
@@ -301,10 +304,10 @@ export function SongwritingContent() {
                   onChange={(e) =>
                     updateForm(
                       "numberSongs",
-                      Math.max(1, Number(e.target.value)),
+                      Math.max(1, Number(e.target.value))
                     )
                   }
-                  placeholder="e.g. 2"
+                  placeholder={t("form.numberSongsPlaceholder")}
                   className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus:border-primary"
                 />
               </div>
@@ -314,14 +317,14 @@ export function SongwritingContent() {
               type="submit"
               className="mt-6 w-full rounded-xl bg-primary px-5 py-4 font-semibold text-white transition-colors hover:bg-primary-hover"
             >
-              Book Now
+              {t("form.submit")}
             </button>
           </form>
 
           <aside className="h-fit rounded-3xl border border-border bg-card/80 p-5 md:p-6 lg:sticky lg:top-28">
             <div className="flex items-center justify-between">
               <h2 className="font-heading text-xl font-semibold text-foreground">
-                Service Summary
+                {t("summary.title")}
               </h2>
 
               <PenLine className="h-5 w-5 text-primary" />
@@ -329,13 +332,19 @@ export function SongwritingContent() {
 
             <div className="mt-6 space-y-4 text-sm">
               <div className="flex justify-between gap-4">
-                <span className="text-muted-foreground">Service</span>
+                <span className="text-muted-foreground">
+                  {t("summary.service")}
+                </span>
 
-                <span className="font-medium text-foreground">Songwriting</span>
+                <span className="font-medium text-foreground">
+                  {t("hero.title")}
+                </span>
               </div>
 
               <div className="flex justify-between gap-4">
-                <span className="text-muted-foreground">Price Per Song</span>
+                <span className="text-muted-foreground">
+                  {t("summary.pricePerSong")}
+                </span>
 
                 <span className="font-medium text-foreground">
                   {formatUSD(PRICE_PER_SONG)}
@@ -343,7 +352,9 @@ export function SongwritingContent() {
               </div>
 
               <div className="flex justify-between gap-4">
-                <span className="text-muted-foreground">Number of Songs</span>
+                <span className="text-muted-foreground">
+                  {t("summary.numberSongs")}
+                </span>
 
                 <span className="font-medium text-foreground">
                   {form.numberSongs}
@@ -351,7 +362,9 @@ export function SongwritingContent() {
               </div>
 
               <div className="flex justify-between gap-4 border-t border-border pt-4 text-lg">
-                <span className="font-semibold text-foreground">Total</span>
+                <span className="font-semibold text-foreground">
+                  {t("summary.total")}
+                </span>
 
                 <span className="font-semibold text-primary">
                   {formatUSD(amount)}
@@ -361,7 +374,7 @@ export function SongwritingContent() {
 
             {!checkoutStarted ? (
               <p className="mt-6 rounded-2xl border border-primary/20 bg-primary/10 p-4 text-xs leading-6 text-muted-foreground">
-                Payment options will appear here after you complete the form.
+                {t("summary.checkoutHint")}
               </p>
             ) : (
               <div className="mt-6 space-y-3">
@@ -373,7 +386,7 @@ export function SongwritingContent() {
                 >
                   {processingMethod === "stripe" ? (
                     <span className="font-semibold text-foreground">
-                      Preparing Stripe checkout...
+                      {t("payments.preparingStripe")}
                     </span>
                   ) : (
                     <Image
@@ -394,7 +407,7 @@ export function SongwritingContent() {
                 >
                   {processingMethod === "paystack" ? (
                     <span className="font-semibold text-foreground">
-                      Connecting to Paystack...
+                      {t("payments.connectingPaystack")}
                     </span>
                   ) : (
                     <Image
@@ -408,8 +421,7 @@ export function SongwritingContent() {
                 </button>
 
                 <p className="-mt-1 px-2 text-center text-[11px] leading-5 text-muted-foreground">
-                  Recommended for Naira payments, Nigerian cards, transfers, and
-                  local checkout.
+                  {t("payments.paystackNote")}
                 </p>
 
                 <button
@@ -420,7 +432,7 @@ export function SongwritingContent() {
                 >
                   {processingMethod === "paypal" ? (
                     <span className="font-semibold text-[#003087]">
-                      Connecting to PayPal...
+                      {t("payments.connectingPaypal")}
                     </span>
                   ) : (
                     <Image
@@ -442,8 +454,8 @@ export function SongwritingContent() {
                   <Coins className="h-5 w-5" />
 
                   {processingMethod === "crypto"
-                    ? "Preparing crypto checkout..."
-                    : "Pay with Crypto"}
+                    ? t("payments.preparingCrypto")
+                    : t("payments.payCrypto")}
                 </button>
 
                 <button
@@ -451,7 +463,7 @@ export function SongwritingContent() {
                   onClick={() => setCheckoutStarted(false)}
                   className="w-full rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
                 >
-                  Edit service details
+                  {t("payments.editService")}
                 </button>
               </div>
             )}
@@ -466,13 +478,11 @@ export function SongwritingContent() {
 
             <div>
               <h2 className="font-heading text-xl font-semibold text-foreground">
-                What happens after booking?
+                {t("afterBooking.title")}
               </h2>
 
               <p className="mt-2 text-sm leading-7 text-muted-foreground">
-                After payment, Trevor Beats will contact you to collect your
-                theme, references, preferred genre, mood, and any message you
-                want the song to communicate.
+                {t("afterBooking.description")}
               </p>
             </div>
           </div>

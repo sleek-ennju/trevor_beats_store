@@ -510,5 +510,376 @@
       "resetSuccessful": "Password reset successful",
       "resetFailed": "Could not reset password"
     }
+  },
+    "ServicesPage": {
+    "heroImageAlt": "Studio mixing console",
+    "title": "Trevor Services",
+    "description": "From mixing and mastering to promotion, get everything you need to elevate your sound.",
+    "customPrice": "Custom",
+    "seeDetails": "See Details",
+    "viewDetailsAria": "View {title} details",
+    "services": {
+      "mixingMastering": {
+        "title": "Mixing & Mastering",
+        "description": "Professional mixing and mastering to give your track a clean, industry-quality sound."
+      },
+      "musicPromotion": {
+        "title": "Music Promotion",
+        "description": "Promote your music to a wider audience and increase streams, reach, and visibility."
+      },
+      "beatCustomization": {
+        "title": "Beat Customization",
+        "description": "Get a beat tailored to your style with custom arrangements and unique sound elements."
+      },
+      "vocalRecording": {
+        "title": "Vocal Recording",
+        "description": "Record your vocals in a professional studio environment with high-quality equipment."
+      },
+      "songwriting": {
+        "title": "Songwriting",
+        "description": "Collaborate on lyrics and melodies to create songs that connect with your audience."
+      }
+    }
+  },
+    "StudioBookingPage": {
+    "durationLabel": "{count, plural, one {# hour} other {# hours}}",
+    "hero": {
+      "eyebrow": "Studio Booking",
+      "title": "Book a Studio Session",
+      "description": "Record your music in a professional environment with high-quality equipment and expert support.",
+      "imageAlt": "Trevor Beats recording studio"
+    },
+    "why": {
+      "title": "Why Book Our Studio",
+      "description": "Record your vocals in a professional space built for clarity, creativity, and premium sound.",
+      "equipmentTitle": "Professional Equipment",
+      "equipmentText": "Industry-standard recording tools and clean vocal chains.",
+      "environmentTitle": "Creative Environment",
+      "environmentText": "A comfortable studio atmosphere built for creativity.",
+      "guidanceTitle": "Expert Guidance",
+      "guidanceText": "Get support shaping your sound and performance."
+    },
+    "form": {
+      "title": "Book Your Session",
+      "description": "Choose your preferred date, time, and session duration.",
+      "fullname": "Full Name",
+      "fullnamePlaceholder": "Enter full name",
+      "email": "Email",
+      "emailPlaceholder": "Enter email",
+      "phone": "Phone Number",
+      "phonePlaceholder": "Enter phone number",
+      "sessionType": "Session Type",
+      "date": "Select Date",
+      "checkingDates": "Checking unavailable dates...",
+      "dateUnavailable": "This date is unavailable.",
+      "time": "Select Time",
+      "selectDateFirst": "Select date first",
+      "loadingTimes": "Loading available times...",
+      "noSlots": "No available slots",
+      "selectTime": "Select time",
+      "duration": "Duration",
+      "notes": "Additional Notes",
+      "notesPlaceholder": "Leave a message...",
+      "submit": "Book Session"
+    },
+    "sessionTypes": {
+      "recording": "Recording",
+      "vocalRecording": "Vocal Recording",
+      "podcastRecording": "Podcast Recording"
+    },
+    "summary": {
+      "title": "Session Summary",
+      "sessionType": "Session Type",
+      "date": "Date",
+      "time": "Time",
+      "duration": "Duration",
+      "hourlyRate": "Hourly Rate",
+      "estimatedCost": "Estimated Cost",
+      "notSelected": "Not selected",
+      "checkoutHint": "A checkout step will appear here after you complete the booking form."
+    },
+    "payments": {
+      "preparingStripe": "Preparing Stripe checkout...",
+      "connectingPaystack": "Connecting to Paystack...",
+      "paystackNote": "Recommended for Naira payments, Nigerian cards, transfers, and local checkout.",
+      "connectingPaypal": "Connecting to PayPal...",
+      "preparingCrypto": "Preparing crypto checkout...",
+      "payCrypto": "Pay with Crypto",
+      "editBooking": "Edit booking details"
+    },
+    "validation": {
+      "fullname": "Please enter your full name",
+      "email": "Please enter your email",
+      "phone": "Please enter your phone number",
+      "date": "Please select a booking date",
+      "time": "Please select a booking time"
+    },
+    "toast": {
+      "unavailableDatesFailed": "Could not load unavailable dates",
+      "availableSlotsFailed": "Could not load available time slots",
+      "dateUnavailable": "This date is unavailable. Please choose another date.",
+      "signInToBook": "Please sign in to book a session",
+      "signInAgain": "Please sign in again to continue",
+      "paymentInitiated": "Payment initiated successfully",
+      "noPaymentLink": "Payment link was not returned",
+      "submitFailed": "Could not submit booking"
+    }
+  },
+    "MusicPromotionPage": {
+    "hero": {
+      "imageAlt": "Music promotion campaign",
+      "eyebrow": "Music Promotion",
+      "title": "Promote Your Music to a Wider Audience",
+      "description": "Put your track in front of the right listeners and create visible motion around your sound."
+    },
+    "benefits": {
+      "targetedTitle": "Targeted Promotion",
+      "targetedText": "Strategic exposure around your sound, niche, and audience.",
+      "exposureTitle": "Platform Exposure",
+      "exposureText": "Push across Trevor’s platforms, communities, and audience touchpoints.",
+      "proofTitle": "Social Proof",
+      "proofText": "Build familiarity, conversations, and visible traction around your song."
+    },
+    "tiers": {
+      "tier1": {
+        "label": "Tier 1",
+        "name": "Motion Campaign",
+        "description": "Your song gets injected directly into Trevor’s audience ecosystem for 2 weeks straight."
+      },
+      "tier2": {
+        "label": "Tier 2",
+        "name": "Mass Motion Campaign",
+        "description": "Everything inside Motion Campaign, multiplied across creators, pages, communities, influencers, and content accounts."
+      }
+    },
+    "form": {
+      "title": "Choose Your Campaign",
+      "description": "Select the promotion level that matches how much motion you want around your track.",
+      "fullname": "Full Name",
+      "fullnamePlaceholder": "Enter full name",
+      "email": "Email",
+      "emailPlaceholder": "Enter email",
+      "trackTitle": "Track Title",
+      "trackTitlePlaceholder": "e.g. Busy Man",
+      "trackLink": "Track Link",
+      "trackLinkPlaceholder": "Paste Spotify, Audiomack, YouTube, or file link",
+      "message": "Message optional",
+      "messagePlaceholder": "Tell Trevor about your song, target audience, or campaign goals...",
+      "submit": "Proceed to Payment"
+    },
+    "summary": {
+      "title": "Campaign Summary",
+      "campaign": "Campaign",
+      "track": "Track",
+      "notProvided": "Not provided",
+      "total": "Total",
+      "checkoutHint": "Payment options will appear here after you complete the campaign form."
+    },
+    "payments": {
+      "preparingStripe": "Preparing Stripe checkout...",
+      "connectingPaystack": "Connecting to Paystack...",
+      "connectingPaypal": "Connecting to PayPal...",
+      "preparingCrypto": "Preparing crypto checkout...",
+      "payCrypto": "Pay with Crypto",
+      "editCampaign": "Edit campaign details"
+    },
+    "afterPayment": {
+      "title": "What happens after payment?",
+      "description": "Trevor Beats will review your track, audience direction, and selected campaign type, then begin organizing your promotion rollout."
+    },
+    "validation": {
+      "fullname": "Please enter your full name",
+      "email": "Please enter your email",
+      "trackTitle": "Please enter your track title",
+      "trackLink": "Please enter your track link"
+    },
+    "toast": {
+      "signInToBook": "Please sign in to book this campaign",
+      "signInAgain": "Please sign in again to continue",
+      "paymentInitiated": "Payment initiated successfully",
+      "noPaymentLink": "Payment link was not returned",
+      "submitFailed": "Could not submit promotion"
+    }
+  },
+    "MixingMasteringPage": {
+    "hero": {
+      "imageAlt": "Mixing and mastering",
+      "eyebrow": "Trevor Services",
+      "title": "Mixing & Mastering",
+      "description": "Get your track professionally mixed and mastered for a cleaner, louder, and more polished sound.",
+      "highlights": {
+        "turnaround": "Turnaround time: 3–4 business days",
+        "filesNeeded": "Files needed: beat stems + vocal stems",
+        "revisions": "Free revisions: up to 3",
+        "delivery": "Email files and receipts to Trevor Beats"
+      }
+    },
+    "booking": {
+      "title": "Want to Book this Service Now?",
+      "description": "Kindly fill out the form below and review your service summary before checkout."
+    },
+    "form": {
+      "fullname": "Artist Name / Full Name",
+      "fullnamePlaceholder": "Enter full name",
+      "email": "Email",
+      "emailPlaceholder": "Enter email",
+      "description": "Description optional",
+      "descriptionPlaceholder": "Leave a personalized description of what you want here...",
+      "backup": "Need Backup?",
+      "yes": "Yes",
+      "no": "No",
+      "backupNote": "Selecting “Yes” adds an extra {price} backup handling fee to the mixing and mastering service.",
+      "submit": "Book Now"
+    },
+    "summary": {
+      "title": "Service Summary",
+      "service": "Service",
+      "basePrice": "Base Price",
+      "backup": "Backup",
+      "noBackup": "No backup",
+      "total": "Total",
+      "checkoutHint": "Payment options will appear here after you complete the form."
+    },
+    "payments": {
+      "preparingStripe": "Preparing Stripe checkout...",
+      "connectingPaystack": "Connecting to Paystack...",
+      "paystackNote": "Recommended for Naira payments, Nigerian cards, transfers, and local checkout.",
+      "connectingPaypal": "Connecting to PayPal...",
+      "preparingCrypto": "Preparing crypto checkout...",
+      "payCrypto": "Pay with Crypto",
+      "editService": "Edit service details"
+    },
+    "afterBooking": {
+      "title": "What to send after booking",
+      "description": "After payment, send your beat stems, vocal stems, reference mix, and payment receipt to Trevor Beats so the mixing process can begin."
+    },
+    "validation": {
+      "fullname": "Please enter your artist name/full name",
+      "email": "Please enter your email"
+    },
+    "toast": {
+      "signInToBook": "Please sign in to book this service",
+      "signInAgain": "Please sign in again to continue",
+      "paymentInitiated": "Payment initiated successfully",
+      "noPaymentLink": "Payment link was not returned",
+      "submitFailed": "Could not submit service"
+    }
+  },
+    "SongwritingPage": {
+    "hero": {
+      "imageAlt": "Songwriting service",
+      "eyebrow": "Trevor Services",
+      "title": "Songwriting",
+      "description": "Bring your ideas to life with professionally written lyrics and song concepts tailored to your style, genre, and message.",
+      "features": {
+        "customLyrics": "Custom-written lyrics based on your theme or idea",
+        "structure": "Song structure: verses, hooks, and bridge",
+        "genreDirection": "Genre-specific writing direction",
+        "melodyGuidance": "Melody guidance optional",
+        "revisions": "2–3 revision rounds",
+        "delivery": "Delivery within 3–5 business days"
+      }
+    },
+    "booking": {
+      "title": "Want to Book this Service Now?",
+      "description": "Fill out the form below and review your songwriting summary before checkout."
+    },
+    "form": {
+      "fullname": "Artist Name / Full Name",
+      "fullnamePlaceholder": "Enter full name",
+      "email": "Email",
+      "emailPlaceholder": "Enter email",
+      "phone": "Phone",
+      "phonePlaceholder": "Enter phone number",
+      "numberSongs": "Number of Songs",
+      "numberSongsPlaceholder": "e.g. 2",
+      "submit": "Book Now"
+    },
+    "summary": {
+      "title": "Service Summary",
+      "service": "Service",
+      "pricePerSong": "Price Per Song",
+      "numberSongs": "Number of Songs",
+      "total": "Total",
+      "checkoutHint": "Payment options will appear here after you complete the form."
+    },
+    "payments": {
+      "preparingStripe": "Preparing Stripe checkout...",
+      "connectingPaystack": "Connecting to Paystack...",
+      "paystackNote": "Recommended for Naira payments, Nigerian cards, transfers, and local checkout.",
+      "connectingPaypal": "Connecting to PayPal...",
+      "preparingCrypto": "Preparing crypto checkout...",
+      "payCrypto": "Pay with Crypto",
+      "editService": "Edit service details"
+    },
+    "afterBooking": {
+      "title": "What happens after booking?",
+      "description": "After payment, Trevor Beats will contact you to collect your theme, references, preferred genre, mood, and any message you want the song to communicate."
+    },
+    "validation": {
+      "fullname": "Please enter your artist name/full name",
+      "email": "Please enter your email",
+      "phone": "Please enter your phone number",
+      "numberSongs": "Please enter a valid number of songs"
+    },
+    "toast": {
+      "signInToBook": "Please sign in to book this service",
+      "signInAgain": "Please sign in again to continue",
+      "paymentInitiated": "Payment initiated successfully",
+      "noPaymentLink": "Payment link was not returned",
+      "submitFailed": "Could not submit service"
+    }
+  },
+    "BeatCustomizationPage": {
+    "backToServices": "Back to services",
+    "whatsappMessage": "Hello Trevor Beats, I want to discuss an exclusive beat creation for my song/project.",
+    "hero": {
+      "imageAlt": "Beat customization studio setup",
+      "eyebrow": "Custom Beat Service",
+      "title": "Beat Customization Built Around Your Sound",
+      "description": "Need a beat adjusted, rebuilt, extended, or shaped around your song idea? Work directly with Trevor Beats to customize the sound until it fits your creative direction.",
+      "cta": "Discuss on WhatsApp"
+    },
+    "customization": {
+      "title": "What can be customized?",
+      "description": "Beat customization is perfect when you already like a sound but need it adjusted to match your voice, song structure, brand, or performance style.",
+      "items": {
+        "length": "Extend or shorten beat length",
+        "hooks": "Add hooks, drops, or bridges",
+        "drums": "Change drums, melodies, or instruments",
+        "tempo": "Adjust tempo or key direction",
+        "vocals": "Create space for vocals",
+        "vibe": "Build a similar vibe from scratch"
+      }
+    },
+    "process": {
+      "title": "How it works",
+      "steps": {
+        "sendIdea": {
+          "title": "Send your idea",
+          "text": "Message Trevor with your song idea, reference track, genre, mood, or beat link."
+        },
+        "discuss": {
+          "title": "Discuss the direction",
+          "text": "Trevor reviews what you need and confirms what can be adjusted or created."
+        },
+        "quote": {
+          "title": "Get a custom quote",
+          "text": "Because every customization is different, pricing is discussed based on the request."
+        },
+        "production": {
+          "title": "Production begins",
+          "text": "Once the direction is clear, Trevor starts shaping the beat around your sound."
+        }
+      }
+    },
+    "sidebar": {
+      "title": "Start with a direct conversation",
+      "description": "Beat customization is personal, so Trevor prefers to understand your sound first before giving a final quote.",
+      "pricingLabel": "Pricing",
+      "customQuote": "Custom Quote",
+      "pricingDescription": "Final cost depends on the level of customization required.",
+      "cta": "Message Trevor Now"
+    }
   }
 }

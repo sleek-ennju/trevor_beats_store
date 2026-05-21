@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import {
   BarChart3,
@@ -26,18 +27,16 @@ const PROMOTION_DRAFT_KEY = "trevorbeats-promotion-draft";
 
 const promotionTiers = {
   tier_1: {
-    label: "Tier 1",
-    name: "Motion Campaign",
+    labelKey: "tiers.tier1.label",
+    nameKey: "tiers.tier1.name",
     price: 450,
-    description:
-      "Your song gets injected directly into Trevor’s audience ecosystem for 2 weeks straight.",
+    descriptionKey: "tiers.tier1.description",
   },
   tier_2: {
-    label: "Tier 2",
-    name: "Mass Motion Campaign",
+    labelKey: "tiers.tier2.label",
+    nameKey: "tiers.tier2.name",
     price: 1900,
-    description:
-      "Everything inside Motion Campaign, multiplied across creators, pages, communities, influencers, and content accounts.",
+    descriptionKey: "tiers.tier2.description",
   },
 } as const;
 
@@ -69,6 +68,8 @@ function formatUSD(value: number) {
 }
 
 export function MusicPromotionContent() {
+  const t = useTranslations("MusicPromotionPage");
+
   const router = useRouter();
 
   const token = useAuthStore((state) => state.token);
@@ -83,6 +84,24 @@ export function MusicPromotionContent() {
   const selectedTier = promotionTiers[form.promotionType];
 
   const amount = useMemo(() => selectedTier.price, [selectedTier.price]);
+
+  const benefits = [
+    {
+      title: t("benefits.targetedTitle"),
+      text: t("benefits.targetedText"),
+      icon: Megaphone,
+    },
+    {
+      title: t("benefits.exposureTitle"),
+      text: t("benefits.exposureText"),
+      icon: Radio,
+    },
+    {
+      title: t("benefits.proofTitle"),
+      text: t("benefits.proofText"),
+      icon: BarChart3,
+    },
+  ];
 
   useEffect(() => {
     const savedDraft = sessionStorage.getItem(PROMOTION_DRAFT_KEY);
@@ -99,7 +118,7 @@ export function MusicPromotionContent() {
 
   const updateForm = <K extends keyof FormState>(
     key: K,
-    value: FormState[K],
+    value: FormState[K]
   ) => {
     setForm((prev) => ({
       ...prev,
@@ -109,11 +128,19 @@ export function MusicPromotionContent() {
     setCheckoutStarted(false);
   };
 
+  const getTierName = (promotionType: PromotionType) => {
+    return t(promotionTiers[promotionType].nameKey);
+  };
+
+  const getTierDescription = (promotionType: PromotionType) => {
+    return t(promotionTiers[promotionType].descriptionKey);
+  };
+
   const validateForm = () => {
-    if (!form.fullname.trim()) return "Please enter your full name";
-    if (!form.email.trim()) return "Please enter your email";
-    if (!form.trackTitle.trim()) return "Please enter your track title";
-    if (!form.trackLink.trim()) return "Please enter your track link";
+    if (!form.fullname.trim()) return t("validation.fullname");
+    if (!form.email.trim()) return t("validation.email");
+    if (!form.trackTitle.trim()) return t("validation.trackTitle");
+    if (!form.trackLink.trim()) return t("validation.trackLink");
 
     return "";
   };
@@ -129,7 +156,7 @@ export function MusicPromotionContent() {
     if (!isAuthenticated) {
       sessionStorage.setItem(PROMOTION_DRAFT_KEY, JSON.stringify(form));
 
-      showToast("Please sign in to book this campaign");
+      showToast(t("toast.signInToBook"));
       router.push("/login?redirect=/services/music-promotion");
       return;
     }
@@ -147,7 +174,7 @@ export function MusicPromotionContent() {
     }
 
     if (!token) {
-      showToast("Please sign in again to continue");
+      showToast(t("toast.signInAgain"));
       router.push("/login?redirect=/services/music-promotion");
       return;
     }
@@ -169,10 +196,10 @@ export function MusicPromotionContent() {
           backup: false,
           payment_method: paymentMethod,
         },
-        token,
+        token
       );
 
-      showToast(response.data.message || "Payment initiated successfully");
+      showToast(response.data.message || t("toast.paymentInitiated"));
 
       if (response.data.payment_url) {
         sessionStorage.removeItem(PROMOTION_DRAFT_KEY);
@@ -180,10 +207,10 @@ export function MusicPromotionContent() {
         return;
       }
 
-      showToast("Payment link was not returned");
+      showToast(t("toast.noPaymentLink"));
     } catch (error: unknown) {
       const message =
-        error instanceof Error ? error.message : "Could not submit promotion";
+        error instanceof Error ? error.message : t("toast.submitFailed");
 
       showToast(message);
     } finally {
@@ -198,7 +225,7 @@ export function MusicPromotionContent() {
           <div className="absolute inset-0">
             <Image
               src="/essentials/services-hero-bg.jpg"
-              alt="Music promotion campaign"
+              alt={t("hero.imageAlt")}
               fill
               priority
               className="object-cover"
@@ -212,38 +239,21 @@ export function MusicPromotionContent() {
 
           <div className="relative z-10 max-w-3xl">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-primary">
-              Music Promotion
+              {t("hero.eyebrow")}
             </p>
 
             <h1 className="font-heading text-3xl font-semibold text-white md:text-5xl">
-              Promote Your Music to a Wider Audience
+              {t("hero.title")}
             </h1>
 
             <p className="mt-5 max-w-2xl text-sm leading-7 text-white/82 md:text-base">
-              Put your track in front of the right listeners and create visible
-              motion around your sound.
+              {t("hero.description")}
             </p>
           </div>
         </section>
 
         <section className="mt-10 grid gap-5 md:grid-cols-3">
-          {[
-            {
-              title: "Targeted Promotion",
-              text: "Strategic exposure around your sound, niche, and audience.",
-              icon: Megaphone,
-            },
-            {
-              title: "Platform Exposure",
-              text: "Push across Trevor’s platforms, communities, and audience touchpoints.",
-              icon: Radio,
-            },
-            {
-              title: "Social Proof",
-              text: "Build familiarity, conversations, and visible traction around your song.",
-              icon: BarChart3,
-            },
-          ].map((item) => (
+          {benefits.map((item) => (
             <article
               key={item.title}
               className="rounded-2xl border border-border bg-card/80 p-5"
@@ -272,12 +282,11 @@ export function MusicPromotionContent() {
             className="rounded-3xl border border-border bg-card/80 p-5 md:p-6"
           >
             <h2 className="font-heading text-2xl font-semibold text-foreground">
-              Choose Your Campaign
+              {t("form.title")}
             </h2>
 
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Select the promotion level that matches how much motion you want
-              around your track.
+              {t("form.description")}
             </p>
 
             <div className="mt-6 grid gap-4 lg:grid-cols-2">
@@ -295,17 +304,17 @@ export function MusicPromotionContent() {
                     "rounded-2xl border p-5 text-left transition-all duration-300",
                     form.promotionType === key
                       ? "border-primary bg-primary/10 shadow-[0_0_24px_rgba(34,197,94,0.10)]"
-                      : "border-border bg-background/50 hover:border-primary/40",
+                      : "border-border bg-background/50 hover:border-primary/40"
                   )}
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-                        {tier.label}
+                        {t(tier.labelKey)}
                       </p>
 
                       <h3 className="mt-2 font-heading text-lg font-semibold text-foreground">
-                        {tier.name}
+                        {t(tier.nameKey)}
                       </h3>
                     </div>
 
@@ -315,7 +324,7 @@ export function MusicPromotionContent() {
                   </div>
 
                   <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                    {tier.description}
+                    {t(tier.descriptionKey)}
                   </p>
                 </button>
               ))}
@@ -324,49 +333,55 @@ export function MusicPromotionContent() {
             <div className="mt-8 grid gap-4 md:grid-cols-2">
               <div>
                 <label className="text-sm font-medium text-muted-foreground">
-                  Full Name
+                  {t("form.fullname")}
                 </label>
                 <input
                   value={form.fullname}
-                  onChange={(e) => updateForm("fullname", e.target.value)}
-                  placeholder="Enter full name"
+                  onChange={(event) =>
+                    updateForm("fullname", event.target.value)
+                  }
+                  placeholder={t("form.fullnamePlaceholder")}
                   className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus:border-primary"
                 />
               </div>
 
               <div>
                 <label className="text-sm font-medium text-muted-foreground">
-                  Email
+                  {t("form.email")}
                 </label>
                 <input
                   type="email"
                   value={form.email}
-                  onChange={(e) => updateForm("email", e.target.value)}
-                  placeholder="Enter email"
+                  onChange={(event) => updateForm("email", event.target.value)}
+                  placeholder={t("form.emailPlaceholder")}
                   className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus:border-primary"
                 />
               </div>
 
               <div>
                 <label className="text-sm font-medium text-muted-foreground">
-                  Track Title
+                  {t("form.trackTitle")}
                 </label>
                 <input
                   value={form.trackTitle}
-                  onChange={(e) => updateForm("trackTitle", e.target.value)}
-                  placeholder="e.g. Busy Man"
+                  onChange={(event) =>
+                    updateForm("trackTitle", event.target.value)
+                  }
+                  placeholder={t("form.trackTitlePlaceholder")}
                   className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus:border-primary"
                 />
               </div>
 
               <div>
                 <label className="text-sm font-medium text-muted-foreground">
-                  Track Link
+                  {t("form.trackLink")}
                 </label>
                 <input
                   value={form.trackLink}
-                  onChange={(e) => updateForm("trackLink", e.target.value)}
-                  placeholder="Paste Spotify, Audiomack, YouTube, or file link"
+                  onChange={(event) =>
+                    updateForm("trackLink", event.target.value)
+                  }
+                  placeholder={t("form.trackLinkPlaceholder")}
                   className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus:border-primary"
                 />
               </div>
@@ -374,13 +389,13 @@ export function MusicPromotionContent() {
 
             <div className="mt-4">
               <label className="text-sm font-medium text-muted-foreground">
-                Message optional
+                {t("form.message")}
               </label>
 
               <textarea
                 value={form.message}
-                onChange={(e) => updateForm("message", e.target.value)}
-                placeholder="Tell Trevor about your song, target audience, or campaign goals..."
+                onChange={(event) => updateForm("message", event.target.value)}
+                placeholder={t("form.messagePlaceholder")}
                 rows={5}
                 className="mt-2 w-full resize-none rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus:border-primary"
               />
@@ -390,14 +405,14 @@ export function MusicPromotionContent() {
               type="submit"
               className="mt-6 w-full rounded-xl bg-primary px-5 py-4 font-semibold text-white transition-colors hover:bg-primary-hover"
             >
-              Proceed to Payment
+              {t("form.submit")}
             </button>
           </form>
 
           <aside className="h-fit rounded-3xl border border-border bg-card/80 p-5 md:p-6 lg:sticky lg:top-28">
             <div className="flex items-center justify-between">
               <h2 className="font-heading text-xl font-semibold text-foreground">
-                Campaign Summary
+                {t("summary.title")}
               </h2>
 
               <PenLine className="h-5 w-5 text-primary" />
@@ -405,16 +420,20 @@ export function MusicPromotionContent() {
 
             <div className="mt-6 space-y-4 text-sm">
               <div className="flex justify-between gap-4">
-                <span className="text-muted-foreground">Campaign</span>
+                <span className="text-muted-foreground">
+                  {t("summary.campaign")}
+                </span>
                 <span className="text-right font-medium text-foreground">
-                  {selectedTier.name}
+                  {getTierName(form.promotionType)}
                 </span>
               </div>
 
               <div className="flex justify-between gap-4">
-                <span className="text-muted-foreground">Track</span>
+                <span className="text-muted-foreground">
+                  {t("summary.track")}
+                </span>
                 <span className="max-w-40 truncate text-right font-medium text-foreground">
-                  {form.trackTitle || "Not provided"}
+                  {form.trackTitle || t("summary.notProvided")}
                 </span>
               </div>
 
@@ -428,12 +447,14 @@ export function MusicPromotionContent() {
                 </div>
 
                 <p className="text-sm leading-6 text-muted-foreground">
-                  {selectedTier.description}
+                  {getTierDescription(form.promotionType)}
                 </p>
               </div>
 
               <div className="flex justify-between gap-4 border-t border-border pt-4 text-lg">
-                <span className="font-semibold text-foreground">Total</span>
+                <span className="font-semibold text-foreground">
+                  {t("summary.total")}
+                </span>
                 <span className="font-semibold text-primary">
                   {formatUSD(amount)}
                 </span>
@@ -442,8 +463,7 @@ export function MusicPromotionContent() {
 
             {!checkoutStarted ? (
               <p className="mt-6 rounded-2xl border border-primary/20 bg-primary/10 p-4 text-xs leading-6 text-muted-foreground">
-                Payment options will appear here after you complete the campaign
-                form.
+                {t("summary.checkoutHint")}
               </p>
             ) : (
               <div className="mt-6 space-y-3">
@@ -455,7 +475,7 @@ export function MusicPromotionContent() {
                 >
                   {processingMethod === "stripe" ? (
                     <span className="font-semibold text-foreground">
-                      Preparing Stripe checkout...
+                      {t("payments.preparingStripe")}
                     </span>
                   ) : (
                     <Image
@@ -476,7 +496,7 @@ export function MusicPromotionContent() {
                 >
                   {processingMethod === "paystack" ? (
                     <span className="font-semibold text-foreground">
-                      Connecting to Paystack...
+                      {t("payments.connectingPaystack")}
                     </span>
                   ) : (
                     <Image
@@ -497,7 +517,7 @@ export function MusicPromotionContent() {
                 >
                   {processingMethod === "paypal" ? (
                     <span className="font-semibold text-[#003087]">
-                      Connecting to PayPal...
+                      {t("payments.connectingPaypal")}
                     </span>
                   ) : (
                     <Image
@@ -518,8 +538,8 @@ export function MusicPromotionContent() {
                 >
                   <Coins className="h-5 w-5" />
                   {processingMethod === "crypto"
-                    ? "Preparing crypto checkout..."
-                    : "Pay with Crypto"}
+                    ? t("payments.preparingCrypto")
+                    : t("payments.payCrypto")}
                 </button>
 
                 <button
@@ -527,7 +547,7 @@ export function MusicPromotionContent() {
                   onClick={() => setCheckoutStarted(false)}
                   className="w-full rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
                 >
-                  Edit campaign details
+                  {t("payments.editCampaign")}
                 </button>
               </div>
             )}
@@ -542,13 +562,11 @@ export function MusicPromotionContent() {
 
             <div>
               <h2 className="font-heading text-xl font-semibold text-foreground">
-                What happens after payment?
+                {t("afterPayment.title")}
               </h2>
 
               <p className="mt-2 text-sm leading-7 text-muted-foreground">
-                Trevor Beats will review your track, audience direction, and
-                selected campaign type, then begin organizing your promotion
-                rollout.
+                {t("afterPayment.description")}
               </p>
             </div>
           </div>

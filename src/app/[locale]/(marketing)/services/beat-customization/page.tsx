@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
+import { getTranslations } from "next-intl/server";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -11,11 +12,7 @@ import {
 
 import { Container } from "@/components/ui/container";
 
-const whatsappMessage = encodeURIComponent(
-  "Hello Trevor Beats, I want to discuss an exclusive beat creation for my song/project.",
-);
-
-const whatsappUrl = `https://wa.me/2348104894869?text=${whatsappMessage}`;
+const WHATSAPP_PHONE = "2348104894869";
 
 export const metadata: Metadata = {
   title: "Beat Customization | Trevor Beats",
@@ -33,7 +30,44 @@ export const metadata: Metadata = {
   },
 };
 
-export default function BeatCustomizationPage() {
+export default async function BeatCustomizationPage() {
+  const t = await getTranslations("BeatCustomizationPage");
+
+  const whatsappMessage = encodeURIComponent(t("whatsappMessage"));
+  const whatsappUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${whatsappMessage}`;
+
+  const customizationItems = [
+    t("customization.items.length"),
+    t("customization.items.hooks"),
+    t("customization.items.drums"),
+    t("customization.items.tempo"),
+    t("customization.items.vocals"),
+    t("customization.items.vibe"),
+  ];
+
+  const steps = [
+    {
+      step: "01",
+      title: t("process.steps.sendIdea.title"),
+      text: t("process.steps.sendIdea.text"),
+    },
+    {
+      step: "02",
+      title: t("process.steps.discuss.title"),
+      text: t("process.steps.discuss.text"),
+    },
+    {
+      step: "03",
+      title: t("process.steps.quote.title"),
+      text: t("process.steps.quote.text"),
+    },
+    {
+      step: "04",
+      title: t("process.steps.production.title"),
+      text: t("process.steps.production.text"),
+    },
+  ];
+
   return (
     <main>
       <Container size="wide" className="py-10 pb-28">
@@ -42,14 +76,14 @@ export default function BeatCustomizationPage() {
           className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to services
+          {t("backToServices")}
         </Link>
 
         <section className="relative overflow-hidden rounded-3xl p-6 md:p-8 lg:p-10">
           <div className="absolute inset-0">
             <Image
               src="/essentials/service-customization.png"
-              alt="Beat customization studio setup"
+              alt={t("hero.imageAlt")}
               fill
               priority
               className="object-cover"
@@ -63,17 +97,15 @@ export default function BeatCustomizationPage() {
 
           <div className="relative z-10 max-w-3xl">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-primary">
-              Custom Beat Service
+              {t("hero.eyebrow")}
             </p>
 
             <h1 className="font-heading text-3xl font-semibold text-white md:text-5xl">
-              Beat Customization Built Around Your Sound
+              {t("hero.title")}
             </h1>
 
             <p className="mt-5 max-w-2xl text-sm leading-7 text-white/82 md:text-base">
-              Need a beat adjusted, rebuilt, extended, or shaped around your
-              song idea? Work directly with Trevor Beats to customize the sound
-              until it fits your creative direction.
+              {t("hero.description")}
             </p>
 
             <a
@@ -83,7 +115,7 @@ export default function BeatCustomizationPage() {
               className="mt-8 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-4 font-semibold text-white transition-colors hover:bg-primary-hover"
             >
               <MessageCircle className="h-5 w-5" />
-              Discuss on WhatsApp
+              {t("hero.cta")}
             </a>
           </div>
         </section>
@@ -96,24 +128,15 @@ export default function BeatCustomizationPage() {
               </div>
 
               <h2 className="font-heading text-2xl font-semibold text-foreground">
-                What can be customized?
+                {t("customization.title")}
               </h2>
 
               <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                Beat customization is perfect when you already like a sound but
-                need it adjusted to match your voice, song structure, brand, or
-                performance style.
+                {t("customization.description")}
               </p>
 
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                {[
-                  "Extend or shorten beat length",
-                  "Add hooks, drops, or bridges",
-                  "Change drums, melodies, or instruments",
-                  "Adjust tempo or key direction",
-                  "Create space for vocals",
-                  "Build a similar vibe from scratch",
-                ].map((item) => (
+                {customizationItems.map((item) => (
                   <div
                     key={item}
                     className="flex items-start gap-3 rounded-2xl border border-border bg-background/50 p-4"
@@ -129,32 +152,11 @@ export default function BeatCustomizationPage() {
 
             <article className="rounded-3xl border border-border bg-card/80 p-6">
               <h2 className="font-heading text-2xl font-semibold text-foreground">
-                How it works
+                {t("process.title")}
               </h2>
 
               <div className="mt-6 space-y-4">
-                {[
-                  {
-                    step: "01",
-                    title: "Send your idea",
-                    text: "Message Trevor with your song idea, reference track, genre, mood, or beat link.",
-                  },
-                  {
-                    step: "02",
-                    title: "Discuss the direction",
-                    text: "Trevor reviews what you need and confirms what can be adjusted or created.",
-                  },
-                  {
-                    step: "03",
-                    title: "Get a custom quote",
-                    text: "Because every customization is different, pricing is discussed based on the request.",
-                  },
-                  {
-                    step: "04",
-                    title: "Production begins",
-                    text: "Once the direction is clear, Trevor starts shaping the beat around your sound.",
-                  },
-                ].map((item) => (
+                {steps.map((item) => (
                   <div
                     key={item.step}
                     className="flex gap-4 rounded-2xl border border-border bg-background/50 p-4"
@@ -183,23 +185,22 @@ export default function BeatCustomizationPage() {
             </div>
 
             <h2 className="font-heading text-2xl font-semibold text-foreground">
-              Start with a direct conversation
+              {t("sidebar.title")}
             </h2>
 
             <p className="mt-3 text-sm leading-7 text-muted-foreground">
-              Beat customization is personal, so Trevor prefers to understand
-              your sound first before giving a final quote.
+              {t("sidebar.description")}
             </p>
 
             <div className="mt-6 rounded-2xl border border-border bg-background/50 p-4">
               <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                Pricing
+                {t("sidebar.pricingLabel")}
               </p>
               <p className="mt-2 text-2xl font-semibold text-primary">
-                Custom Quote
+                {t("sidebar.customQuote")}
               </p>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                Final cost depends on the level of customization required.
+                {t("sidebar.pricingDescription")}
               </p>
             </div>
 
@@ -210,7 +211,7 @@ export default function BeatCustomizationPage() {
               className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-4 font-semibold text-white transition-colors hover:bg-primary-hover"
             >
               <MessageCircle className="h-5 w-5" />
-              Message Trevor Now
+              {t("sidebar.cta")}
             </a>
           </aside>
         </section>

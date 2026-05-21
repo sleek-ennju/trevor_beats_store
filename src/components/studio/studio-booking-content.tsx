@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "@/i18n/navigation";
-import { useAuthStore } from "@/store/auth-store";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { Coins, Headphones, Mic2, Music2, PenLine } from "lucide-react";
 
 import {
@@ -15,8 +15,10 @@ import {
 } from "@/lib/api/bookings-api";
 import { Container } from "@/components/ui/container";
 import { useCartToastStore } from "@/store/cart-toast-store";
+import { useAuthStore } from "@/store/auth-store";
 
 const HOURLY_RATE = 30;
+const BOOKING_DRAFT_KEY = "BOOKING_DRAFT_KEY";
 
 type FormState = {
   fullname: string;
@@ -46,11 +48,9 @@ function formatUSD(value: number) {
   return `$${value.toFixed(2)}`;
 }
 
-function getDurationLabel(hours: number) {
-  return `${hours} hour${hours === 1 ? "" : "s"}`;
-}
-
 export function StudioBookingContent() {
+  const t = useTranslations("StudioBookingPage");
+
   const showToast = useCartToastStore((state) => state.showToast);
   const router = useRouter();
   const token = useAuthStore((state) => state.token);
@@ -59,7 +59,7 @@ export function StudioBookingContent() {
   const [hourlyRate, setHourlyRate] = useState(HOURLY_RATE);
   const [unavailableDates, setUnavailableDates] = useState<string[]>([]);
   const [availableSlots, setAvailableSlots] = useState<StudioAvailableSlot[]>(
-    [],
+    []
   );
   const [loadingDates, setLoadingDates] = useState(false);
   const [loadingSlots, setLoadingSlots] = useState(false);
@@ -69,8 +69,26 @@ export function StudioBookingContent() {
   const [processingMethod, setProcessingMethod] =
     useState<BookingPaymentMethod | null>(null);
 
+  const benefits = [
+    {
+      title: t("why.equipmentTitle"),
+      text: t("why.equipmentText"),
+      icon: Mic2,
+    },
+    {
+      title: t("why.environmentTitle"),
+      text: t("why.environmentText"),
+      icon: Music2,
+    },
+    {
+      title: t("why.guidanceTitle"),
+      text: t("why.guidanceText"),
+      icon: Headphones,
+    },
+  ];
+
   useEffect(() => {
-    const savedDraft = sessionStorage.getItem("BOOKING_DRAFT_KEY");
+    const savedDraft = sessionStorage.getItem(BOOKING_DRAFT_KEY);
 
     if (!savedDraft) return;
 
@@ -78,7 +96,7 @@ export function StudioBookingContent() {
       const parsed = JSON.parse(savedDraft) as FormState;
       setForm(parsed);
     } catch {
-      sessionStorage.removeItem("BOOKING_DRAFT_KEY");
+      sessionStorage.removeItem(BOOKING_DRAFT_KEY);
     }
   }, []);
 
@@ -86,7 +104,6 @@ export function StudioBookingContent() {
     return form.durationHours * hourlyRate;
   }, [form.durationHours, hourlyRate]);
 
-  // Fetch unavailable dates
   useEffect(() => {
     const timeoutId = window.setTimeout(async () => {
       try {
@@ -96,7 +113,7 @@ export function StudioBookingContent() {
 
         setUnavailableDates(response.data.data.dates || []);
       } catch {
-        showToast("Could not load unavailable dates");
+        showToast(t("toast.unavailableDatesFailed"));
       } finally {
         setLoadingDates(false);
       }
@@ -105,9 +122,8 @@ export function StudioBookingContent() {
     return () => {
       window.clearTimeout(timeoutId);
     };
-  }, [showToast]);
+  }, [showToast, t]);
 
-  // Fetch slots when date changes
   useEffect(() => {
     if (!form.selectedDate) {
       setAvailableSlots([]);
@@ -119,7 +135,6 @@ export function StudioBookingContent() {
         setLoadingSlots(true);
 
         const response = await getStudioAvailability(form.selectedDate);
-
         const availability = response.data.data;
 
         setHourlyRate(availability.hourly_rate);
@@ -128,15 +143,14 @@ export function StudioBookingContent() {
         if (
           form.selectedTime &&
           !availability.available_slots.some(
-            (slot: StudioAvailableSlot) =>
-              slot.start_time === form.selectedTime,
+            (slot: StudioAvailableSlot) => slot.start_time === form.selectedTime
           )
         ) {
           updateForm("selectedTime", "");
         }
       } catch {
         setAvailableSlots([]);
-        showToast("Could not load available time slots");
+        showToast(t("toast.availableSlotsFailed"));
       } finally {
         setLoadingSlots(false);
       }
@@ -145,11 +159,11 @@ export function StudioBookingContent() {
     return () => {
       window.clearTimeout(timeoutId);
     };
-  }, [form.selectedDate, form.selectedTime, showToast]);
+  }, [form.selectedDate, form.selectedTime, showToast, t]);
 
   const updateForm = <K extends keyof FormState>(
     key: K,
-    value: FormState[K],
+    value: FormState[K]
   ) => {
     setForm((prev) => ({
       ...prev,
@@ -157,12 +171,28 @@ export function StudioBookingContent() {
     }));
   };
 
+  const getDurationLabel = (hours: number) => {
+    return t("durationLabel", { count: hours });
+  };
+
+  const getSessionTypeLabel = (sessionType: string) => {
+    switch (sessionType) {
+      case "Vocal Recording":
+        return t("sessionTypes.vocalRecording");
+      case "Podcast Recording":
+        return t("sessionTypes.podcastRecording");
+      case "Recording":
+      default:
+        return t("sessionTypes.recording");
+    }
+  };
+
   const validateForm = () => {
-    if (!form.fullname.trim()) return "Please enter your full name";
-    if (!form.email.trim()) return "Please enter your email";
-    if (!form.phone.trim()) return "Please enter your phone number";
-    if (!form.selectedDate) return "Please select a booking date";
-    if (!form.selectedTime) return "Please select a booking time";
+    if (!form.fullname.trim()) return t("validation.fullname");
+    if (!form.email.trim()) return t("validation.email");
+    if (!form.phone.trim()) return t("validation.phone");
+    if (!form.selectedDate) return t("validation.date");
+    if (!form.selectedTime) return t("validation.time");
 
     return "";
   };
@@ -176,10 +206,9 @@ export function StudioBookingContent() {
     }
 
     if (!isAuthenticated) {
-      // save form draft
-      sessionStorage.setItem("BOOKING_DRAFT_KEY", JSON.stringify(form));
+      sessionStorage.setItem(BOOKING_DRAFT_KEY, JSON.stringify(form));
 
-      showToast("Please sign in to book a session");
+      showToast(t("toast.signInToBook"));
       router.push("/login?redirect=/services/studio-booking");
       return;
     }
@@ -200,7 +229,7 @@ export function StudioBookingContent() {
       setProcessingMethod(paymentMethod);
 
       if (!token) {
-        showToast("Please sign in again to continue");
+        showToast(t("toast.signInAgain"));
         router.push("/login?redirect=/services/studio-booking");
         return;
       }
@@ -221,24 +250,25 @@ export function StudioBookingContent() {
           backup: form.backup,
           payment_method: paymentMethod,
         },
-        token,
+        token
       );
 
-      showToast(response.data.message || "Payment initiated successfully");
+      showToast(response.data.message || t("toast.paymentInitiated"));
 
       if (response.data.payment_url) {
         window.location.href = response.data.payment_url;
         return;
       }
 
-      showToast("Payment link was not returned");
+      showToast(t("toast.noPaymentLink"));
     } catch (error: unknown) {
       const message =
-        error instanceof Error ? error.message : "Could not submit booking";
+        error instanceof Error ? error.message : t("toast.submitFailed");
+
       showToast(message);
     } finally {
       setProcessingMethod(null);
-      sessionStorage.removeItem("BOOKING_DRAFT_KEY");
+      sessionStorage.removeItem(BOOKING_DRAFT_KEY);
     }
   };
 
@@ -249,7 +279,7 @@ export function StudioBookingContent() {
           <div className="absolute inset-0">
             <Image
               src="/essentials/studio-booking-hero.jpg"
-              alt="Trevor Beats recording studio"
+              alt={t("hero.imageAlt")}
               fill
               priority
               className="object-cover"
@@ -262,48 +292,30 @@ export function StudioBookingContent() {
 
           <div className="relative z-10 max-w-2xl">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-primary">
-              Studio Booking
+              {t("hero.eyebrow")}
             </p>
 
             <h1 className="font-heading text-3xl font-semibold text-white md:text-4xl">
-              Book a Studio Session
+              {t("hero.title")}
             </h1>
 
             <p className="mt-4 max-w-xl text-sm leading-6 text-white/82 md:text-base">
-              Record your music in a professional environment with high-quality
-              equipment and expert support.
+              {t("hero.description")}
             </p>
           </div>
         </section>
 
         <section className="mt-12 text-center">
           <h2 className="font-heading text-2xl font-semibold text-foreground md:text-3xl">
-            Why Book Our Studio
+            {t("why.title")}
           </h2>
 
           <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-            Record your vocals in a professional space built for clarity,
-            creativity, and premium sound.
+            {t("why.description")}
           </p>
 
           <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {[
-              {
-                title: "Professional Equipment",
-                text: "Industry-standard recording tools and clean vocal chains.",
-                icon: Mic2,
-              },
-              {
-                title: "Creative Environment",
-                text: "A comfortable studio atmosphere built for creativity.",
-                icon: Music2,
-              },
-              {
-                title: "Expert Guidance",
-                text: "Get support shaping your sound and performance.",
-                icon: Headphones,
-              },
-            ].map((item) => (
+            {benefits.map((item) => (
               <article
                 key={item.title}
                 className="rounded-2xl border border-border bg-card/80 p-5 text-left"
@@ -333,81 +345,87 @@ export function StudioBookingContent() {
             className="rounded-3xl border border-border bg-card/80 p-5 md:p-6"
           >
             <h2 className="font-heading text-2xl font-semibold text-foreground">
-              Book Your Session
+              {t("form.title")}
             </h2>
 
             <p className="mt-2 text-sm text-muted-foreground">
-              Choose your preferred date, time, and session duration.
+              {t("form.description")}
             </p>
 
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               <div>
                 <label className="text-sm font-medium text-muted-foreground">
-                  Full Name
+                  {t("form.fullname")}
                 </label>
                 <input
                   value={form.fullname}
-                  onChange={(e) => updateForm("fullname", e.target.value)}
-                  placeholder="Enter full name"
+                  onChange={(event) =>
+                    updateForm("fullname", event.target.value)
+                  }
+                  placeholder={t("form.fullnamePlaceholder")}
                   className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus:border-primary"
                 />
               </div>
 
               <div>
                 <label className="text-sm font-medium text-muted-foreground">
-                  Email
+                  {t("form.email")}
                 </label>
                 <input
                   type="email"
                   value={form.email}
-                  onChange={(e) => updateForm("email", e.target.value)}
-                  placeholder="Enter email"
+                  onChange={(event) => updateForm("email", event.target.value)}
+                  placeholder={t("form.emailPlaceholder")}
                   className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus:border-primary"
                 />
               </div>
 
               <div>
                 <label className="text-sm font-medium text-muted-foreground">
-                  Phone Number
+                  {t("form.phone")}
                 </label>
                 <input
                   value={form.phone}
-                  onChange={(e) => updateForm("phone", e.target.value)}
-                  placeholder="Enter phone number"
+                  onChange={(event) => updateForm("phone", event.target.value)}
+                  placeholder={t("form.phonePlaceholder")}
                   className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus:border-primary"
                 />
               </div>
 
               <div>
                 <label className="text-sm font-medium text-muted-foreground">
-                  Session Type
+                  {t("form.sessionType")}
                 </label>
                 <select
                   value={form.sessionType}
-                  onChange={(e) => updateForm("sessionType", e.target.value)}
+                  onChange={(event) =>
+                    updateForm("sessionType", event.target.value)
+                  }
                   className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus:border-primary"
                 >
-                  <option>Recording</option>
-                  <option>Vocal Recording</option>
-                  <option>Podcast Recording</option>
+                  <option value="Recording">{t("sessionTypes.recording")}</option>
+                  <option value="Vocal Recording">
+                    {t("sessionTypes.vocalRecording")}
+                  </option>
+                  <option value="Podcast Recording">
+                    {t("sessionTypes.podcastRecording")}
+                  </option>
                 </select>
               </div>
 
               <div>
                 <label className="text-sm font-medium text-muted-foreground">
-                  Select Date
+                  {t("form.date")}
                 </label>
                 <input
                   type="date"
                   value={form.selectedDate}
                   min={new Date().toISOString().split("T")[0]}
-                  onChange={(e) => {
-                    const nextDate = e.target.value;
+                  onChange={(event) => {
+                    const nextDate = event.target.value;
 
                     if (unavailableDates.includes(nextDate)) {
-                      showToast(
-                        "This date is unavailable. Please choose another date.",
-                      );
+                      showToast(t("toast.dateUnavailable"));
                       updateForm("selectedDate", "");
                       updateForm("selectedTime", "");
                       return;
@@ -419,21 +437,22 @@ export function StudioBookingContent() {
                   }}
                   className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus:border-primary"
                 />
+
                 {loadingDates ? (
                   <p className="mt-2 text-xs text-muted-foreground">
-                    Checking unavailable dates...
+                    {t("form.checkingDates")}
                   </p>
                 ) : Array.isArray(unavailableDates) &&
                   unavailableDates.includes(form.selectedDate) ? (
                   <p className="mt-2 text-xs text-red-500">
-                    This date is unavailable.
+                    {t("form.dateUnavailable")}
                   </p>
                 ) : null}
               </div>
 
               <div>
                 <label className="text-sm font-medium text-muted-foreground">
-                  Select Time
+                  {t("form.time")}
                 </label>
                 <select
                   value={form.selectedTime}
@@ -442,20 +461,20 @@ export function StudioBookingContent() {
                     loadingSlots ||
                     availableSlots.length === 0
                   }
-                  onChange={(e) => {
-                    updateForm("selectedTime", e.target.value);
+                  onChange={(event) => {
+                    updateForm("selectedTime", event.target.value);
                     setCheckoutStarted(false);
                   }}
                   className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus:border-primary disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   <option value="">
                     {!form.selectedDate
-                      ? "Select date first"
+                      ? t("form.selectDateFirst")
                       : loadingSlots
-                        ? "Loading available times..."
+                        ? t("form.loadingTimes")
                         : availableSlots.length === 0
-                          ? "No available slots"
-                          : "Select time"}
+                          ? t("form.noSlots")
+                          : t("form.selectTime")}
                   </option>
 
                   {availableSlots.map((slot) => (
@@ -471,33 +490,33 @@ export function StudioBookingContent() {
 
               <div>
                 <label className="text-sm font-medium text-muted-foreground">
-                  Duration
+                  {t("form.duration")}
                 </label>
                 <select
                   value={form.durationHours}
-                  onChange={(e) =>
-                    updateForm("durationHours", Number(e.target.value))
+                  onChange={(event) =>
+                    updateForm("durationHours", Number(event.target.value))
                   }
                   className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus:border-primary"
                 >
-                  <option value={1}>1 hour</option>
-                  <option value={2}>2 hours</option>
-                  <option value={3}>3 hours</option>
-                  <option value={4}>4 hours</option>
-                  <option value={5}>5 hours</option>
+                  {[1, 2, 3, 4, 5].map((hour) => (
+                    <option key={hour} value={hour}>
+                      {getDurationLabel(hour)}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
 
             <div className="mt-4">
               <label className="text-sm font-medium text-muted-foreground">
-                Additional Notes
+                {t("form.notes")}
               </label>
 
               <textarea
                 value={form.notes}
-                onChange={(e) => updateForm("notes", e.target.value)}
-                placeholder="Leave a message..."
+                onChange={(event) => updateForm("notes", event.target.value)}
+                placeholder={t("form.notesPlaceholder")}
                 rows={5}
                 className="mt-2 w-full resize-none rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus:border-primary"
               />
@@ -507,14 +526,14 @@ export function StudioBookingContent() {
               type="submit"
               className="mt-6 w-full rounded-xl bg-primary px-5 py-4 font-semibold text-white transition-colors hover:bg-primary-hover"
             >
-              Book Session
+              {t("form.submit")}
             </button>
           </form>
 
           <aside className="h-fit rounded-3xl border border-border bg-card/80 p-5 md:p-6 lg:sticky lg:top-28">
             <div className="flex items-center justify-between">
               <h2 className="font-heading text-xl font-semibold text-foreground">
-                Session Summary
+                {t("summary.title")}
               </h2>
 
               <PenLine className="h-5 w-5 text-primary" />
@@ -522,35 +541,45 @@ export function StudioBookingContent() {
 
             <div className="mt-6 space-y-4 text-sm">
               <div className="flex justify-between gap-4">
-                <span className="text-muted-foreground">Session Type</span>
+                <span className="text-muted-foreground">
+                  {t("summary.sessionType")}
+                </span>
                 <span className="font-medium text-foreground">
-                  {form.sessionType}
+                  {getSessionTypeLabel(form.sessionType)}
                 </span>
               </div>
 
               <div className="flex justify-between gap-4">
-                <span className="text-muted-foreground">Date</span>
+                <span className="text-muted-foreground">
+                  {t("summary.date")}
+                </span>
                 <span className="font-medium text-foreground">
-                  {form.selectedDate || "Not selected"}
+                  {form.selectedDate || t("summary.notSelected")}
                 </span>
               </div>
 
               <div className="flex justify-between gap-4">
-                <span className="text-muted-foreground">Time</span>
+                <span className="text-muted-foreground">
+                  {t("summary.time")}
+                </span>
                 <span className="font-medium text-foreground">
-                  {form.selectedTime || "Not selected"}
+                  {form.selectedTime || t("summary.notSelected")}
                 </span>
               </div>
 
               <div className="flex justify-between gap-4">
-                <span className="text-muted-foreground">Duration</span>
+                <span className="text-muted-foreground">
+                  {t("summary.duration")}
+                </span>
                 <span className="font-medium text-foreground">
                   {getDurationLabel(form.durationHours)}
                 </span>
               </div>
 
               <div className="flex justify-between gap-4 border-t border-border pt-4">
-                <span className="text-muted-foreground">Hourly Rate</span>
+                <span className="text-muted-foreground">
+                  {t("summary.hourlyRate")}
+                </span>
                 <span className="font-medium text-foreground">
                   {formatUSD(hourlyRate)}
                 </span>
@@ -558,7 +587,7 @@ export function StudioBookingContent() {
 
               <div className="flex justify-between gap-4 text-lg">
                 <span className="font-semibold text-foreground">
-                  Estimated Cost
+                  {t("summary.estimatedCost")}
                 </span>
                 <span className="font-semibold text-primary">
                   {formatUSD(amount)}
@@ -568,8 +597,7 @@ export function StudioBookingContent() {
 
             {!checkoutStarted ? (
               <p className="mt-6 rounded-2xl border border-primary/20 bg-primary/10 p-4 text-xs leading-6 text-muted-foreground">
-                A checkout step will appear here after you complete the booking
-                form.
+                {t("summary.checkoutHint")}
               </p>
             ) : (
               <div className="mt-6 space-y-3">
@@ -581,7 +609,7 @@ export function StudioBookingContent() {
                 >
                   {processingMethod === "stripe" ? (
                     <span className="font-semibold text-foreground">
-                      Preparing Stripe checkout...
+                      {t("payments.preparingStripe")}
                     </span>
                   ) : (
                     <Image
@@ -602,7 +630,7 @@ export function StudioBookingContent() {
                 >
                   {processingMethod === "paystack" ? (
                     <span className="font-semibold text-foreground">
-                      Connecting to Paystack...
+                      {t("payments.connectingPaystack")}
                     </span>
                   ) : (
                     <Image
@@ -616,8 +644,7 @@ export function StudioBookingContent() {
                 </button>
 
                 <p className="-mt-1 px-2 text-center text-[11px] leading-5 text-muted-foreground">
-                  Recommended for Naira payments, Nigerian cards, transfers, and
-                  local checkout.
+                  {t("payments.paystackNote")}
                 </p>
 
                 <button
@@ -628,7 +655,7 @@ export function StudioBookingContent() {
                 >
                   {processingMethod === "paypal" ? (
                     <span className="font-semibold text-[#003087]">
-                      Connecting to PayPal...
+                      {t("payments.connectingPaypal")}
                     </span>
                   ) : (
                     <Image
@@ -649,8 +676,8 @@ export function StudioBookingContent() {
                 >
                   <Coins className="h-5 w-5" />
                   {processingMethod === "crypto"
-                    ? "Preparing crypto checkout..."
-                    : "Pay with Crypto"}
+                    ? t("payments.preparingCrypto")
+                    : t("payments.payCrypto")}
                 </button>
 
                 <button
@@ -658,7 +685,7 @@ export function StudioBookingContent() {
                   onClick={() => setCheckoutStarted(false)}
                   className="w-full rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
                 >
-                  Edit booking details
+                  {t("payments.editBooking")}
                 </button>
               </div>
             )}
