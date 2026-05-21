@@ -18,13 +18,13 @@ export function SiteLoader({
       role="status"
       aria-live="polite"
       aria-label={label}
-      className="fixed inset-0 z-100 flex min-h-screen items-center justify-center bg-[#050706]"
+      className="fixed inset-0 z-100 grid place-items-center bg-[#050706]"
     >
       <motion.div
         initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
         animate={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
         transition={{ duration: 0.35, ease: "easeOut" }}
-        className="relative h-28 w-28"
+        className="relative h-28 w-28 translate-y-[-4%]"
       >
         <div
           className="absolute inset-0 bg-white/70"
