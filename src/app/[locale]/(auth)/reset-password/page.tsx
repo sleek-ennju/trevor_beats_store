@@ -2,12 +2,15 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Eye, EyeOff } from "lucide-react";
 
 import { completePasswordReset } from "@/lib/api/password-api";
 import { useCartToastStore } from "@/store/cart-toast-store";
 
 export default function ResetPasswordPage() {
+  const t = useTranslations("ResetPasswordPage");
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const showToast = useCartToastStore((state) => state.showToast);
@@ -16,27 +19,28 @@ export default function ResetPasswordPage() {
 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [completed, setCompleted] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
 
     if (!token) {
-      showToast("Reset token is missing. Please request a new reset link");
+      showToast(t("toast.missingToken"));
       return;
     }
 
     if (!password || !confirmPassword) {
-      showToast("Please fill in all fields");
+      showToast(t("toast.fillAllFields"));
       return;
     }
 
     if (password !== confirmPassword) {
-      showToast("Passwords do not match");
+      showToast(t("toast.passwordMismatch"));
       return;
     }
 
@@ -49,11 +53,16 @@ export default function ResetPasswordPage() {
         confirmPassword,
       });
 
-      showToast(response.data.message || "Password reset successful");
+      showToast(
+        response.data.message || t("toast.resetSuccessful")
+      );
+
       setCompleted(true);
     } catch (error: unknown) {
       const message =
-        error instanceof Error ? error.message : "Could not reset password";
+        error instanceof Error
+          ? error.message
+          : t("toast.resetFailed");
 
       showToast(message);
     } finally {
@@ -67,12 +76,11 @@ export default function ResetPasswordPage() {
         {completed ? (
           <>
             <h1 className="text-xl font-semibold text-foreground">
-              Password reset successful
+              {t("successTitle")}
             </h1>
 
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Your password has been updated successfully. You can now sign in
-              with your new password.
+              {t("successDescription")}
             </p>
 
             <button
@@ -80,61 +88,87 @@ export default function ResetPasswordPage() {
               onClick={() => router.push("/login")}
               className="mt-6 w-full rounded-lg bg-primary py-2 text-sm font-semibold text-white transition disabled:opacity-70"
             >
-              Back to sign in
+              {t("backToSignin")}
             </button>
           </>
         ) : (
           <>
             <h1 className="text-xl font-semibold text-foreground">
-              Reset password
+              {t("title")}
             </h1>
 
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Type in your new password to continue.
+              {t("description")}
             </p>
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               <div>
                 <label className="text-sm text-muted-foreground">
-                  New Password
+                  {t("newPassword")}
                 </label>
 
                 <div className="relative mt-2">
                   <input
                     type={showPassword ? "text" : "password"}
-                    placeholder="Type your password"
+                    placeholder={t("newPasswordPlaceholder")}
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(event) =>
+                      setPassword(event.target.value)
+                    }
                     className="w-full rounded-lg border border-border bg-background px-3 py-2 pr-10 text-sm outline-none focus:border-primary"
                   />
 
                   <button
                     type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
+                    onClick={() =>
+                      setShowPassword((prev) => !prev)
+                    }
+                    aria-label={
+                      showPassword
+                        ? t("hidePassword")
+                        : t("showPassword")
+                    }
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                   >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    {showPassword ? (
+                      <EyeOff size={18} />
+                    ) : (
+                      <Eye size={18} />
+                    )}
                   </button>
                 </div>
               </div>
 
               <div>
                 <label className="text-sm text-muted-foreground">
-                  Confirm Password
+                  {t("confirmPassword")}
                 </label>
 
                 <div className="relative mt-2">
                   <input
-                    type={showConfirmPassword ? "text" : "password"}
-                    placeholder="Type your password again"
+                    type={
+                      showConfirmPassword ? "text" : "password"
+                    }
+                    placeholder={t(
+                      "confirmPasswordPlaceholder"
+                    )}
                     value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    onChange={(event) =>
+                      setConfirmPassword(event.target.value)
+                    }
                     className="w-full rounded-lg border border-border bg-background px-3 py-2 pr-10 text-sm outline-none focus:border-primary"
                   />
 
                   <button
                     type="button"
-                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    onClick={() =>
+                      setShowConfirmPassword((prev) => !prev)
+                    }
+                    aria-label={
+                      showConfirmPassword
+                        ? t("hidePassword")
+                        : t("showPassword")
+                    }
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                   >
                     {showConfirmPassword ? (
@@ -151,18 +185,21 @@ export default function ResetPasswordPage() {
                 disabled={loading}
                 className="w-full rounded-lg bg-primary py-2 text-sm font-semibold text-white transition disabled:opacity-70"
               >
-                {loading ? "Resetting password..." : "Reset Password"}
+                {loading
+                  ? t("resettingPassword")
+                  : t("resetPassword")}
               </button>
             </form>
 
             <p className="mt-5 text-center text-sm text-muted-foreground">
-              Remembered your password?{" "}
-              <span
+              {t("rememberedPassword")}{" "}
+              <button
+                type="button"
                 className="cursor-pointer text-primary"
                 onClick={() => router.push("/login")}
               >
-                Sign in
-              </span>
+                {t("signin")}
+              </button>
             </p>
           </>
         )}

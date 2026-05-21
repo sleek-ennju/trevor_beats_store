@@ -396,7 +396,6 @@
       "loggedOut": "Déconnecté"
     }
   }
-  
   ,
     "Footer": {
     "description": "Des instrumentales premium et des services musicaux professionnels pour les artistes prêts à se démarquer.",
@@ -417,5 +416,98 @@
     "faq": "FAQ",
     "contact": "Contact",
     "copyright": "© {year} Trevor Beats. Tous droits réservés."
+  },
+    "LoginPage": {
+    "title": "Connexion",
+    "noAccount": "Vous n’avez pas de compte ?",
+    "signup": "S’inscrire",
+    "emailLabel": "Email ou nom d’utilisateur",
+    "emailPlaceholder": "Entrez votre email ou nom d’utilisateur",
+    "passwordLabel": "Mot de passe",
+    "passwordPlaceholder": "Entrez votre mot de passe",
+    "forgotPassword": "Mot de passe oublié ?",
+    "signin": "Se connecter",
+    "signingIn": "Connexion...",
+    "or": "OU",
+    "googleSignin": "Se connecter avec Google",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "toast": {
+      "fillFields": "Veuillez remplir tous les champs",
+      "loginSuccess": "Connexion réussie",
+      "loginFailed": "Échec de la connexion",
+      "googleSuccess": "Connexion Google réussie",
+      "googleFailed": "Échec de la connexion Google"
+    }
+  },
+    "SignupPage": {
+    "title": "Créer un compte",
+    "alreadyHaveAccount": "Vous avez déjà un compte ?",
+    "signin": "Se connecter",
+    "usernameLabel": "Nom d’utilisateur",
+    "usernamePlaceholder": "Entrez votre nom d’utilisateur",
+    "emailLabel": "Email",
+    "emailPlaceholder": "Entrez votre email",
+    "passwordLabel": "Mot de passe",
+    "passwordPlaceholder": "Entrez votre mot de passe",
+    "confirmPasswordLabel": "Confirmer le mot de passe",
+    "confirmPasswordPlaceholder": "Confirmez le mot de passe",
+    "createAccount": "Créer un compte",
+    "creatingAccount": "Création du compte...",
+    "googleSignup": "S’inscrire avec Google",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "or": "OU",
+    "toast": {
+      "fillFields": "Veuillez remplir tous les champs",
+      "passwordMismatch": "Les mots de passe ne correspondent pas",
+      "signupSuccess": "Inscription réussie",
+      "signupFailed": "Échec de l’inscription",
+      "googleSuccess": "Inscription Google réussie",
+      "googleFailed": "Échec de l’inscription Google"
+    }
+  },
+    "ForgotPasswordPage": {
+    "title": "Réinitialiser le mot de passe",
+    "description": "Entrez votre adresse email enregistrée et nous vous enverrons un lien pour réinitialiser votre mot de passe.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "Entrez votre email",
+    "sendResetLink": "Envoyer le lien de réinitialisation",
+    "sendingResetLink": "Envoi du lien...",
+    "rememberedPassword": "Vous vous souvenez de votre mot de passe ?",
+    "signin": "Se connecter",
+    "successTitle": "Envoyé avec succès !",
+    "successDescription": "Nous avons envoyé votre lien de réinitialisation de mot de passe par email. Veuillez vérifier votre boîte mail et suivre les étapes pour réinitialiser votre mot de passe.",
+    "requestNewLink": "Demander un nouveau lien",
+    "backToSignin": "Retour à la connexion",
+    "toast": {
+      "enterEmail": "Veuillez entrer votre adresse email",
+      "resetSent": "Lien de réinitialisation envoyé",
+      "resetFailed": "Impossible d’envoyer le lien de réinitialisation"
+    }
+  },
+    "ResetPasswordPage": {
+    "title": "Réinitialiser le mot de passe",
+    "description": "Entrez votre nouveau mot de passe pour continuer.",
+    "newPassword": "Nouveau mot de passe",
+    "newPasswordPlaceholder": "Entrez votre mot de passe",
+    "confirmPassword": "Confirmer le mot de passe",
+    "confirmPasswordPlaceholder": "Entrez à nouveau votre mot de passe",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "resetPassword": "Réinitialiser le mot de passe",
+    "resettingPassword": "Réinitialisation du mot de passe...",
+    "rememberedPassword": "Vous vous souvenez de votre mot de passe ?",
+    "signin": "Se connecter",
+    "successTitle": "Mot de passe réinitialisé avec succès",
+    "successDescription": "Votre mot de passe a été mis à jour avec succès. Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.",
+    "backToSignin": "Retour à la connexion",
+    "toast": {
+      "missingToken": "Le jeton de réinitialisation est manquant. Veuillez demander un nouveau lien",
+      "fillAllFields": "Veuillez remplir tous les champs",
+      "passwordMismatch": "Les mots de passe ne correspondent pas",
+      "resetSuccessful": "Mot de passe réinitialisé avec succès",
+      "resetFailed": "Impossible de réinitialiser le mot de passe"
+    }
   }
 }

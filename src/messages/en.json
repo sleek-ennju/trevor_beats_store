@@ -397,7 +397,6 @@
       "loggedOut": "Logged out"
     }
   }
-    
   ,
     "Footer": {
     "description": "Premium beats and professional music services for artists ready to stand out.",
@@ -418,5 +417,98 @@
     "faq": "FAQ",
     "contact": "Contact",
     "copyright": "© {year} Trevor Beats. All rights reserved."
+  },
+    "LoginPage": {
+    "title": "Sign in",
+    "noAccount": "Don’t have an account?",
+    "signup": "Sign up",
+    "emailLabel": "Email or username",
+    "emailPlaceholder": "Enter email or username",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "Enter password",
+    "forgotPassword": "Forgot password?",
+    "signin": "Sign in",
+    "signingIn": "Signing in...",
+    "or": "OR",
+    "googleSignin": "Sign in with Google",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "toast": {
+      "fillFields": "Please fill in all fields",
+      "loginSuccess": "Login successful",
+      "loginFailed": "Login failed",
+      "googleSuccess": "Google login successful",
+      "googleFailed": "Google login failed"
+    }
+  },
+    "SignupPage": {
+    "title": "Create account",
+    "alreadyHaveAccount": "Already have an account?",
+    "signin": "Sign in",
+    "usernameLabel": "Username",
+    "usernamePlaceholder": "Enter username",
+    "emailLabel": "Email",
+    "emailPlaceholder": "Enter email",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "Enter password",
+    "confirmPasswordLabel": "Confirm password",
+    "confirmPasswordPlaceholder": "Confirm password",
+    "createAccount": "Create account",
+    "creatingAccount": "Creating account...",
+    "googleSignup": "Sign up with Google",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "or": "OR",
+    "toast": {
+      "fillFields": "Please fill in all fields",
+      "passwordMismatch": "Passwords do not match",
+      "signupSuccess": "Registration successful",
+      "signupFailed": "Registration failed",
+      "googleSuccess": "Google signup successful",
+      "googleFailed": "Google signup failed"
+    }
+  },
+    "ForgotPasswordPage": {
+    "title": "Reset password",
+    "description": "Enter your registered email address and we'll send you a link to reset your password.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "Type your email",
+    "sendResetLink": "Send Reset Link",
+    "sendingResetLink": "Sending reset link...",
+    "rememberedPassword": "Remembered your password?",
+    "signin": "Sign in",
+    "successTitle": "Sent successfully!",
+    "successDescription": "We have emailed your password reset link. Kindly check your email and follow the steps to reset your password.",
+    "requestNewLink": "Request new link",
+    "backToSignin": "Back to sign in",
+    "toast": {
+      "enterEmail": "Please enter your email address",
+      "resetSent": "Password reset link sent",
+      "resetFailed": "Could not send reset link"
+    }
+  },
+    "ResetPasswordPage": {
+    "title": "Reset password",
+    "description": "Type in your new password to continue.",
+    "newPassword": "New Password",
+    "newPasswordPlaceholder": "Type your password",
+    "confirmPassword": "Confirm Password",
+    "confirmPasswordPlaceholder": "Type your password again",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "resetPassword": "Reset Password",
+    "resettingPassword": "Resetting password...",
+    "rememberedPassword": "Remembered your password?",
+    "signin": "Sign in",
+    "successTitle": "Password reset successful",
+    "successDescription": "Your password has been updated successfully. You can now sign in with your new password.",
+    "backToSignin": "Back to sign in",
+    "toast": {
+      "missingToken": "Reset token is missing. Please request a new reset link",
+      "fillAllFields": "Please fill in all fields",
+      "passwordMismatch": "Passwords do not match",
+      "resetSuccessful": "Password reset successful",
+      "resetFailed": "Could not reset password"
+    }
   }
 }
