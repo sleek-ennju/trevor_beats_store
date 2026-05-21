@@ -24,7 +24,7 @@ export function SiteLoader({
         initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
         animate={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
         transition={{ duration: 0.35, ease: "easeOut" }}
-        className="relative h-28 w-28 translate-y-[-4%]"
+        className="relative h-22 w-22 translate-y-[-4%]"
       >
         <div
           className="absolute inset-0 bg-white/70"
