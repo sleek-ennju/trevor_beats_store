@@ -135,12 +135,22 @@ export function AdminLoginForm() {
               </div>
 
               <div>
-                <label
-                  htmlFor="admin-password"
-                  className="text-sm font-medium text-white/70"
-                >
-                  Password
-                </label>
+                <div className="flex items-center justify-between">
+                    <label
+                        htmlFor="admin-password"
+                        className="text-sm font-medium text-white/70"
+                    >
+                        Password
+                    </label>
+
+                    <button
+                        type="button"
+                        onClick={() => router.push("/admin/forgot-password")}
+                        className="text-xs font-medium text-primary underline-offset-4 transition-colors hover:text-primary-hover hover:underline"
+                    >
+                        Forgot password?
+                    </button>
+                </div>
 
                 <div className="relative mt-2">
                   <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />
