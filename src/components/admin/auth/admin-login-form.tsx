@@ -1,0 +1,196 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import { useRouter } from "@/i18n/navigation";
+import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
+
+import { cn } from "@/lib/utils/utils";
+import { useAdminAuthStore } from "@/store/admin-auth-store";
+import { useCartToastStore } from "@/store/cart-toast-store";
+
+export function AdminLoginForm() {
+  const router = useRouter();
+
+  const login = useAdminAuthStore((state) => state.login);
+  const showToast = useCartToastStore((state) => state.showToast);
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (!email.trim() || !password.trim()) {
+      showToast("Please enter your email/username and password");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const message = await login({
+        email: email.trim(),
+        password,
+      });
+
+      showToast(message || "Admin login successful");
+      router.push("/admin");
+    } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : "Admin login failed";
+        showToast(message);
+    } finally {
+        setLoading(false);
+    }
+  };
+
+  return (
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#031009] px-4 py-10">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,197,94,0.26),transparent_34%),radial-gradient(circle_at_bottom_right,rgba(34,197,94,0.18),transparent_38%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,0.04)_0%,transparent_32%,rgba(255,255,255,0.03)_70%,transparent_100%)]" />
+
+      <div className="absolute -left-24 top-20 h-72 w-72 rounded-full bg-primary/20 blur-3xl" />
+      <div className="absolute -right-24 bottom-20 h-80 w-80 rounded-full bg-primary/10 blur-3xl" />
+
+      <section className="relative z-10 grid w-full max-w-5xl overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.055] shadow-2xl backdrop-blur-xl lg:grid-cols-[1fr_0.95fr]">
+        <div className="hidden min-h-[34rem] border-r border-white/10 p-8 lg:flex lg:flex-col lg:justify-between">
+          <div>
+            <div className="inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/75">
+              <span className="h-2 w-2 rounded-full bg-primary shadow-[0_0_18px_rgba(34,197,94,0.85)]" />
+              Admin Control Room
+            </div>
+
+            <h1 className="mt-10 max-w-md font-heading text-5xl font-semibold leading-tight text-white">
+              Manage the sound. Control the business.
+            </h1>
+
+            <p className="mt-5 max-w-sm text-sm leading-7 text-white/62">
+              Access beats, bookings, service requests, orders, and promotion
+              activity from one secure dashboard.
+            </p>
+          </div>
+
+          <div className="rounded-3xl border border-white/10 bg-black/25 p-5">
+            <p className="text-xs uppercase tracking-[0.18em] text-primary">
+              Trevor Beats Admin
+            </p>
+            <p className="mt-3 text-sm leading-6 text-white/65">
+              Built for fast decisions, clean operations, and premium music
+              business management.
+            </p>
+          </div>
+        </div>
+
+        <div className="p-6 sm:p-8 lg:p-10">
+          <div className="mx-auto max-w-md">
+            <div className="mb-8 flex flex-col items-center text-center">
+              <div className="relative mb-4 h-16 w-36">
+                <Image
+                  src="/essentials/trevor_word_white.png"
+                  alt="Trevor Beats"
+                  fill
+                  priority
+                  sizes="144px"
+                  className="object-contain"
+                />
+              </div>
+
+              <h2 className="font-heading text-2xl font-semibold text-white">
+                Admin Login
+              </h2>
+
+              <p className="mt-2 text-sm text-white/55">
+                Login to continue to your dashboard.
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="admin-email"
+                  className="text-sm font-medium text-white/70"
+                >
+                  Email address / Username
+                </label>
+
+                <div className="relative mt-2">
+                  <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />
+
+                  <input
+                    id="admin-email"
+                    type="text"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    placeholder="admin@example.com"
+                    className={cn(
+                      "h-12 w-full rounded-xl border border-white/10 bg-black/25 pl-11 pr-4 text-sm text-white",
+                      "outline-none transition-colors placeholder:text-white/30",
+                      "focus:border-primary/60 focus:ring-2 focus:ring-primary/20"
+                    )}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="admin-password"
+                  className="text-sm font-medium text-white/70"
+                >
+                  Password
+                </label>
+
+                <div className="relative mt-2">
+                  <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />
+
+                  <input
+                    id="admin-password"
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    placeholder="Enter password"
+                    className={cn(
+                      "h-12 w-full rounded-xl border border-white/10 bg-black/25 pl-11 pr-11 text-sm text-white",
+                      "outline-none transition-colors placeholder:text-white/30",
+                      "focus:border-primary/60 focus:ring-2 focus:ring-primary/20"
+                    )}
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-white/45 transition-colors hover:text-white"
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className={cn(
+                  "mt-2 h-12 w-full rounded-xl bg-primary font-semibold text-white",
+                  "transition-all duration-200 hover:bg-primary-hover active:scale-[0.98]",
+                  "disabled:pointer-events-none disabled:opacity-70"
+                )}
+              >
+                {loading ? "Signing in..." : "Login"}
+              </button>
+            </form>
+
+            <p className="mt-6 text-center text-xs leading-5 text-white/40">
+              Restricted access. Only authorized Trevor Beats administrators can
+              continue.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}

@@ -5,6 +5,7 @@ import "./globals.css";
 import { inter, sora } from "@/lib/fonts";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { IntroLoaderProvider } from "@/components/providers/intro-loader-provider";
+import { CartToast } from "@/components/cart/cart-toast";
 
 export const metadata: Metadata = {
   title: "Trevor Beats",
@@ -32,6 +33,8 @@ export default async function RootLayout({
         <ThemeProvider>
           <IntroLoaderProvider initialShouldShow={!hasSeenIntro}>
             {children}
+
+            <CartToast />
           </IntroLoaderProvider>
         </ThemeProvider>
       </body>
