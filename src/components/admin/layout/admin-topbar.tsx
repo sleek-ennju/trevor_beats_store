@@ -6,6 +6,8 @@ import { Bell, Menu, Search } from "lucide-react";
 import { cn } from "@/lib/utils/utils";
 import { useAdminAuthStore } from "@/store/admin-auth-store";
 import { AdminMobileSidebar } from "@/components/admin/layout/admin-mobile-sidebar";
+import Image from "next/image";
+import { getAdminDashboardPhoto } from "@/lib/api/admin-dashboard-api";
 import {
   getRecentAdminNotifications,
   getAdminNotificationStats,
@@ -21,6 +23,7 @@ export function AdminTopbar() {
   const [notifications, setNotifications] = useState<AdminNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loadingNotifications, setLoadingNotifications] = useState(false);
+  const [photoLoading, setPhotoLoading] = useState(false);
 
   const [markingAllAsRead, setMarkingAllAsRead] = useState(false);
 
@@ -28,6 +31,8 @@ export function AdminTopbar() {
 
   const admin = useAdminAuthStore((state) => state.admin);
   const token = useAdminAuthStore((state) => state.token);
+
+  const setAdminPhoto = useAdminAuthStore((state) => state.setAdminPhoto);
 
   useEffect(() => {
     if (!token) return;
@@ -79,6 +84,36 @@ export function AdminTopbar() {
       document.removeEventListener("mousedown", handlePointerDown);
     };
   }, []);
+
+  useEffect(() => {
+    if (!token) return;
+
+    let isMounted = true;
+
+    const fetchAdminPhoto = async () => {
+      try {
+        setPhotoLoading(true);
+
+        const response = await getAdminDashboardPhoto(token);
+
+        if (!isMounted) return;
+
+        setAdminPhoto(response.data.photo ?? null);
+      } catch (error) {
+        console.error("Failed to load admin photo:", error);
+      } finally {
+        if (!isMounted) return;
+
+        setPhotoLoading(false);
+      }
+    };
+
+    fetchAdminPhoto();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [token, setAdminPhoto]);
 
   const handleNotificationClick = async ( notification: AdminNotification ) => {
     if (!token) return;
@@ -284,8 +319,22 @@ export function AdminTopbar() {
             </div>
 
             <div className="hidden items-center gap-3 rounded-2xl border border-white/10 bg-white/4 px-3 py-2 sm:flex">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-sm font-bold text-white">
-                {admin?.name?.charAt(0).toUpperCase() ?? "A"}
+              <div className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-primary text-sm font-bold text-white">
+                {admin?.photo ? (
+                  <Image
+                    src={admin.photo}
+                    alt={admin?.name ?? "Admin"}
+                    fill
+                    sizes="36px"
+                    className="object-cover"
+                  />
+                ) : (
+                  <span>{admin?.name?.charAt(0).toUpperCase() ?? "A"}</span>
+                )}
+
+                {photoLoading && (
+                  <span className="absolute inset-0 bg-black/25" />
+                )}
               </div>
 
               <div className="leading-tight">

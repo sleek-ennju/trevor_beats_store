@@ -16,22 +16,28 @@ export function AdminAuthGuard({ children }: AdminAuthGuardProps) {
   const admin = useAdminAuthStore((state) => state.admin);
   const token = useAdminAuthStore((state) => state.token);
   const isAuthenticated = useAdminAuthStore((state) => state.isAuthenticated);
+  const hasHydrated = useAdminAuthStore((state) => state.hasHydrated);
 
   const isAdmin = admin?.roles === "admin";
   const canAccessAdmin = Boolean(isAuthenticated && token && isAdmin);
 
   useEffect(() => {
+    if (!hasHydrated) return;
+
     if (!canAccessAdmin) {
       router.replace("/admin/login");
     }
-  }, [canAccessAdmin, router]);
+  }, [hasHydrated, canAccessAdmin, router]);
 
-  if (!canAccessAdmin) {
+  if (!hasHydrated || !canAccessAdmin) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#050706] text-white">
         <div className="flex flex-col items-center gap-4">
           <Loader2 className="h-7 w-7 animate-spin text-primary" />
-          <p className="text-sm text-white/45">Verifying admin access...</p>
+
+          <p className="text-sm text-white/45">
+            Verifying admin access...
+          </p>
         </div>
       </div>
     );

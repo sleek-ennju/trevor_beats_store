@@ -14,6 +14,7 @@ type AdminUser = {
   email: string;
   status: string;
   roles: string;
+  photo?: string | null;
 };
 
 type AdminAuthStore = {
@@ -22,6 +23,9 @@ type AdminAuthStore = {
   isAuthenticated: boolean;
   login: (payload: AdminLoginPayload) => Promise<string>;
   logout: () => Promise<void>;
+  setAdminPhoto: (photo: string | null) => void;
+  hasHydrated: boolean;
+  setHasHydrated: (value: boolean) => void;
 };
 
 function mapAdmin(data: AdminLoginData): AdminUser {
@@ -72,6 +76,11 @@ export const useAdminAuthStore = create<AdminAuthStore>()(
       admin: null,
       token: null,
       isAuthenticated: false,
+      hasHydrated: false,
+      setHasHydrated: (value) => {
+        set({ hasHydrated: value });
+      },
+      
 
       login: async (payload) => {
         const response = await adminLogin(payload);
@@ -106,9 +115,32 @@ export const useAdminAuthStore = create<AdminAuthStore>()(
           });
         }
       },
-    }),
+
+      setAdminPhoto: (photo) => {
+          const currentAdmin = useAdminAuthStore.getState().admin;
+
+          if (!currentAdmin) return;
+
+          set({
+            admin: {
+              ...currentAdmin,
+              photo,
+            },
+          });
+        },
+      }),
     {
       name: "trevorbeats-admin-auth",
+
+      partialize: (state) => ({
+        admin: state.admin,
+        token: state.token,
+        isAuthenticated: state.isAuthenticated,
+      }),
+
+      onRehydrateStorage: () => (state) => {
+        state?.setHasHydrated(true);
+      },
     }
   )
 );

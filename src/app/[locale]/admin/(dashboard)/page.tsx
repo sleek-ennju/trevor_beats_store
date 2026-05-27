@@ -1,49 +1,126 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
 import {
-    CalendarDays,
-    DollarSign,
-    Headphones,
-    Megaphone,
-    ShoppingBag,
-    TrendingUp,
+  CalendarDays,
+  DollarSign,
+  Headphones,
+  Loader2,
+  Megaphone,
+  ShoppingBag,
+  TrendingUp,
 } from "lucide-react";
+
+import { getAdminDashboardHome } from "@/lib/api/admin-dashboard-api";
+import type { AdminDashboardHomeData } from "@/lib/api/admin-dashboard-api";
 
 import { AdminStatCard } from "@/components/admin/dashboard/admin-stat-card";
 import { PromotionRequestsCard } from "@/components/admin/dashboard/promotion-requests-card";
 import { RecentBookingsCard } from "@/components/admin/dashboard/recent-bookings-card";
 import { RecentOrdersCard } from "@/components/admin/dashboard/recent-orders-card";
 
+import { useAdminAuthStore } from "@/store/admin-auth-store";
+import { useCartToastStore } from "@/store/cart-toast-store";
 
-const stats = [
-  {
-    title: "Total Revenue",
-    value: "$1,800",
-    change: "+12.5% from last month",
-    icon: DollarSign,
-  },
-  {
-    title: "Beat Sales",
-    value: "$1,800",
-    change: "+8.2% from last month",
-    icon: ShoppingBag,
-  },
-  {
-    title: "Active Bookings",
-    value: "12",
-    change: "3 pending confirmation",
-    icon: CalendarDays,
-  },
-  {
-    title: "Promotion Requests",
-    value: "8",
-    change: "4 new requests",
-    icon: Megaphone,
-  },
-];
+function formatUSD(value: string | number) {
+  return `$${Number(value).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
 
 export default function AdminDashboardPage() {
+  const token = useAdminAuthStore((state) => state.token);
+  const showToast = useCartToastStore((state) => state.showToast);
+
+  const [dashboard, setDashboard] = useState<AdminDashboardHomeData | null>(
+    null
+  );
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchDashboard = async () => {
+      if (!token) return;
+
+      try {
+        setLoading(true);
+
+        const response = await getAdminDashboardHome(token);
+
+        if (!isMounted) return;
+
+        setDashboard(response.data);
+      } catch (error: unknown) {
+        const message =
+          error instanceof Error ? error.message : "Could not load dashboard";
+
+        showToast(message);
+      } finally {
+        if (!isMounted) return;
+
+        setLoading(false);
+      }
+    };
+
+    fetchDashboard();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [token, showToast]);
+
+  const overview = dashboard?.stats.stats;
+
+  const stats = useMemo(
+    () => [
+      {
+        title: "Total Revenue",
+        value: formatUSD(overview?.total_sales ?? 0),
+        change: "All-time confirmed sales",
+        icon: DollarSign,
+      },
+      {
+        title: "Total Orders",
+        value: String(overview?.total_orders ?? 0),
+        change: `${overview?.total_pending_orders ?? 0} pending order${
+          overview?.total_pending_orders === 1 ? "" : "s"
+        }`,
+        icon: ShoppingBag,
+      },
+      {
+        title: "Active Bookings",
+        value: String(overview?.active_bookings ?? 0),
+        change: "Studio/service bookings",
+        icon: CalendarDays,
+      },
+      {
+        title: "Promotion Requests",
+        value: String(overview?.active_promotions ?? 0),
+        change: "Active promotion requests",
+        icon: Megaphone,
+      },
+    ],
+    [overview]
+  );
+
+  if (loading) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-7 w-7 animate-spin text-primary" />
+          <p className="text-sm text-white/45">
+            Loading dashboard overview...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 pb-10">
-      <section className="overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.04] p-6 backdrop-blur-xl">
+      <section className="overflow-hidden rounded-4xl border border-white/10 bg-white/4 p-6 backdrop-blur-xl">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
@@ -65,20 +142,24 @@ export default function AdminDashboardPage() {
               <div className="flex items-center gap-2 text-primary">
                 <TrendingUp className="h-4 w-4" />
                 <span className="text-xs font-semibold uppercase tracking-[0.16em]">
-                  Growth
+                  Revenue
                 </span>
               </div>
-              <p className="mt-2 text-sm text-white/60">+18.4% this month</p>
+              <p className="mt-2 text-sm text-white/60">
+                {formatUSD(overview?.total_sales ?? 0)}
+              </p>
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-black/20 px-4 py-3">
               <div className="flex items-center gap-2 text-primary">
                 <Headphones className="h-4 w-4" />
                 <span className="text-xs font-semibold uppercase tracking-[0.16em]">
-                  Plays
+                  Orders
                 </span>
               </div>
-              <p className="mt-2 text-sm text-white/60">24.7K previews</p>
+              <p className="mt-2 text-sm text-white/60">
+                {overview?.total_orders ?? 0} total orders
+              </p>
             </div>
           </div>
         </div>
@@ -97,11 +178,16 @@ export default function AdminDashboardPage() {
       </section>
 
       <section className="grid items-start gap-6 xl:grid-cols-[1.35fr_0.9fr]">
-        <RecentOrdersCard />
+        <RecentOrdersCard orders={dashboard?.stats.recent_orders ?? []} />
 
         <div className="space-y-6">
-          <RecentBookingsCard />
-          <PromotionRequestsCard />
+          <RecentBookingsCard
+            bookings={dashboard?.stats.recent_bookings ?? []}
+          />
+
+          <PromotionRequestsCard
+            promotions={dashboard?.stats.recent_promotions ?? []}
+          />
         </div>
       </section>
     </div>
