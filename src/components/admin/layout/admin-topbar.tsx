@@ -1,16 +1,149 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bell, Menu, Search } from "lucide-react";
 
+import { cn } from "@/lib/utils/utils";
 import { useAdminAuthStore } from "@/store/admin-auth-store";
-import { AdminMobileSidebar } from "./admin-mobile-sidebar";
-
+import { AdminMobileSidebar } from "@/components/admin/layout/admin-mobile-sidebar";
+import {
+  getRecentAdminNotifications,
+  getAdminNotificationStats,
+  markAdminNotificationAsRead,
+  markAllAdminNotificationsAsRead,
+  type AdminNotification,
+} from "@/lib/api/admin-notifications-api";
+import { Link } from "@/i18n/navigation";
 
 export function AdminTopbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notifications, setNotifications] = useState<AdminNotification[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [loadingNotifications, setLoadingNotifications] = useState(false);
+
+  const [markingAllAsRead, setMarkingAllAsRead] = useState(false);
+
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   const admin = useAdminAuthStore((state) => state.admin);
+  const token = useAdminAuthStore((state) => state.token);
+
+  useEffect(() => {
+    if (!token) return;
+
+    let isMounted = true;
+
+    const fetchNotifications = async () => {
+      try {
+        setLoadingNotifications(true);
+
+        const [recentResponse, statsResponse] = await Promise.all([
+          getRecentAdminNotifications(token, 5),
+          getAdminNotificationStats(token),
+        ]);
+
+        if (!isMounted) return;
+
+        setNotifications(recentResponse.data.data);
+
+        setUnreadCount(statsResponse.data.total_unread);
+      } catch (error) {
+        console.error("Failed to load admin notifications:", error);
+      } finally {
+        if (!isMounted) return;
+
+        setLoadingNotifications(false);
+      }
+    };
+
+    fetchNotifications();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [token]);
+
+  useEffect(() => {
+    const handlePointerDown = (event: MouseEvent) => {
+      if (!dropdownRef.current) return;
+
+      if (!dropdownRef.current.contains(event.target as Node)) {
+        setNotificationsOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+    };
+  }, []);
+
+  const handleNotificationClick = async ( notification: AdminNotification ) => {
+    if (!token) return;
+
+    const destination =
+      notification.link && notification.link !== "null"
+        ? notification.link
+        : "/admin";
+
+    try {
+      if (!notification.isRead) {
+        await markAdminNotificationAsRead(
+          token,
+          notification.uuid
+        );
+
+        setNotifications((prev) =>
+          prev.map((item) =>
+            item.uuid === notification.uuid
+              ? {
+                  ...item,
+                  isRead: true,
+                  readAt: new Date().toISOString(),
+                }
+              : item
+          )
+        );
+
+        setUnreadCount((prev) => Math.max(0, prev - 1));
+      }
+
+      window.location.href = destination;
+    } catch (error) {
+      console.error(
+        "Failed to mark notification as read:",
+        error
+      );
+
+      window.location.href = destination;
+    }
+  };
+
+  const handleMarkAllAsRead = async () => {
+    if (!token || unreadCount === 0) return;
+
+    try {
+      setMarkingAllAsRead(true);
+
+      await markAllAdminNotificationsAsRead(token);
+
+      setNotifications((prev) =>
+        prev.map((notification) => ({
+          ...notification,
+          isRead: true,
+          readAt: notification.readAt ?? new Date().toISOString(),
+        }))
+      );
+
+      setUnreadCount(0);
+    } catch (error) {
+      console.error("Failed to mark all notifications as read:", error);
+    } finally {
+      setMarkingAllAsRead(false);
+    }
+  };
 
   return (
     <>
@@ -22,8 +155,7 @@ export function AdminTopbar() {
             </p>
 
             <h1 className="mt-1 font-heading text-xl font-semibold text-white">
-              Welcome back
-              {admin?.name ? `, ${admin.name}` : ""}
+              Welcome back{admin?.name ? `, ${admin.name}` : ""}
             </h1>
           </div>
 
@@ -34,21 +166,124 @@ export function AdminTopbar() {
               <input
                 type="search"
                 placeholder="Search dashboard..."
-                className="h-11 w-full rounded-2xl border border-white/10 bg-white/[0.04] pl-11 pr-4 text-sm text-white outline-none placeholder:text-white/30 focus:border-primary/50 focus:ring-2 focus:ring-primary/15"
+                className="h-11 w-full rounded-2xl border border-white/10 bg-white/4 pl-11 pr-4 text-sm text-white outline-none placeholder:text-white/30 focus:border-primary/50 focus:ring-2 focus:ring-primary/15"
               />
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white/70 transition-colors hover:text-primary"
-              aria-label="Notifications"
-            >
-              <Bell className="h-5 w-5" />
-            </button>
+            <div ref={dropdownRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setNotificationsOpen((prev) => !prev)}
+                className="relative inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/4 text-white/70 transition-colors hover:text-primary"
+                aria-label="Open notifications"
+              >
+                <Bell className="h-5 w-5" />
 
-            <div className="hidden items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2 sm:flex">
+                {unreadCount > 0 && (
+                  <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[0.65rem] font-bold text-white shadow-[0_0_16px_rgba(34,197,94,0.55)]">
+                    {unreadCount > 9 ? "9+" : unreadCount}
+                  </span>
+                )}
+              </button>
+
+              {notificationsOpen && (
+                <div className="absolute right-0 mt-3 w-[min(92vw,24rem)] overflow-hidden rounded-3xl border border-white/10 bg-[#07100b]/95 shadow-2xl backdrop-blur-2xl">
+                  <div className="flex items-start justify-between gap-4 border-b border-white/10 px-5 py-4">
+                    <div>
+                      <h2 className="font-heading text-base font-semibold text-white">
+                        Notifications
+                      </h2>
+
+                      <p className="mt-1 text-xs text-white/40">
+                        {unreadCount} unread notification
+                        {unreadCount === 1 ? "" : "s"}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href="/admin/notifications"
+                        onClick={() => setNotificationsOpen(false)}
+                        className="rounded-lg border border-white/10 bg-white/4 px-3 py-2 text-xs font-semibold text-white/55 transition-colors hover:border-primary/25 hover:text-primary"
+                      >
+                        View all
+                      </Link>
+
+                      <button
+                        type="button"
+                        onClick={handleMarkAllAsRead}
+                        disabled={unreadCount === 0 || markingAllAsRead}
+                        className="rounded-lg border border-primary/15 bg-primary/10 px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/15 disabled:pointer-events-none disabled:border-white/10 disabled:bg-white/3 disabled:text-white/30"
+                      >
+                        {markingAllAsRead ? "Marking..." : "Mark all read"}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="max-h-96 overflow-y-auto p-2">
+                    {loadingNotifications ? (
+                      <div className="px-5 py-10 text-center text-sm text-white/45">
+                        Loading notifications...
+                      </div>
+                    ) : notifications.length > 0 ? (
+                      <div className="space-y-2">
+                        {notifications.map((notification) => (
+                          <button
+                            key={notification.uuid}
+                            type="button"
+                            onClick={() => handleNotificationClick(notification)}
+                            className={cn(
+                              "block w-full rounded-2xl border px-4 py-3 text-left transition-colors",
+                              notification.isRead
+                                ? "border-white/5 bg-white/2.5 hover:bg-white/4.5"
+                                : "border-primary/15 bg-primary/10 hover:bg-primary/15"
+                            )}
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              <h3 className="line-clamp-1 text-sm font-semibold text-white">
+                                {notification.title}
+                              </h3>
+
+                              {!notification.isRead && (
+                                <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-primary" />
+                              )}
+                            </div>
+
+                            <p className="mt-1 line-clamp-2 text-xs leading-5 text-white/50">
+                              {notification.message}
+                            </p>
+
+                            <div className="mt-3 flex items-center justify-between gap-3">
+                              <span
+                                className={cn(
+                                  "rounded-full px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.08em]",
+                                  notification.priority === "urgent" && "bg-red-500/15 text-red-300",
+                                  notification.priority === "high" && "bg-yellow-500/15 text-yellow-300",
+                                  notification.priority === "medium" && "bg-blue-500/15 text-blue-300",
+                                  notification.priority === "low" && "bg-white/10 text-white/45"
+                                )}
+                              >
+                                {notification.priority}
+                              </span>
+
+                              <span className="text-xs text-white/35">{notification.time}</span>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="px-5 py-10 text-center text-sm text-white/45">
+                        No notifications yet.
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="hidden items-center gap-3 rounded-2xl border border-white/10 bg-white/4 px-3 py-2 sm:flex">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-sm font-bold text-white">
                 {admin?.name?.charAt(0).toUpperCase() ?? "A"}
               </div>
@@ -57,7 +292,6 @@ export function AdminTopbar() {
                 <p className="text-sm font-semibold text-white">
                   {admin?.name ?? "Admin"}
                 </p>
-
                 <p className="text-xs text-white/40">
                   {admin?.roles ?? "Administrator"}
                 </p>
@@ -67,7 +301,7 @@ export function AdminTopbar() {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white/70 transition-colors hover:text-primary lg:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/4 text-white/70 transition-colors hover:text-primary lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />

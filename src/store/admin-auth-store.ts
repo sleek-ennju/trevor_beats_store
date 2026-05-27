@@ -3,6 +3,7 @@ import { persist } from "zustand/middleware";
 
 import {
   adminLogin,
+  adminLogout,
   type AdminLoginData,
   type AdminLoginPayload,
 } from "@/lib/api/admin-auth-api";
@@ -20,7 +21,7 @@ type AdminAuthStore = {
   token: string | null;
   isAuthenticated: boolean;
   login: (payload: AdminLoginPayload) => Promise<string>;
-  logout: () => void;
+  logout: () => Promise<void>;
 };
 
 function mapAdmin(data: AdminLoginData): AdminUser {
@@ -33,8 +34,36 @@ function mapAdmin(data: AdminLoginData): AdminUser {
   };
 }
 
-function isAdminLoginData(data: AdminLoginData | { error: string }): data is AdminLoginData {
-  return "token" in data;
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isAdminLoginData(data: unknown): data is AdminLoginData {
+  return (
+    isRecord(data) &&
+    typeof data.id === "string" &&
+    typeof data.email === "string" &&
+    typeof data.name === "string" &&
+    typeof data.status === "string" &&
+    typeof data.roles === "string" &&
+    typeof data.token === "string"
+  );
+}
+
+function getAdminLoginErrorMessage(data: unknown) {
+  if (!isRecord(data)) {
+    return "Admin login failed";
+  }
+
+  if (typeof data.error === "string") {
+    return data.error;
+  }
+
+  if (typeof data.message === "string") {
+    return data.message;
+  }
+
+  return "Admin login failed";
 }
 
 export const useAdminAuthStore = create<AdminAuthStore>()(
@@ -47,32 +76,35 @@ export const useAdminAuthStore = create<AdminAuthStore>()(
       login: async (payload) => {
         const response = await adminLogin(payload);
 
-        if (!response.data.success || !isAdminLoginData(response.data.data)) {
-          const errorMessage =
-            "error" in response.data.data
-              ? response.data.data.error
-              : "Admin login failed";
-
-          throw new Error(errorMessage);
+        if (!response.success || !isAdminLoginData(response.data)) {
+          throw new Error(getAdminLoginErrorMessage(response.data));
         }
 
-        const adminData = response.data.data;
-
         set({
-          admin: mapAdmin(adminData),
-          token: adminData.token,
+          admin: mapAdmin(response.data),
+          token: response.data.token,
           isAuthenticated: true,
         });
 
-        return adminData.message || "Login successful";
+        return response.data.message || "Login successful";
       },
 
-      logout: () => {
-        set({
-          admin: null,
-          token: null,
-          isAuthenticated: false,
-        });
+      logout: async () => {
+        const currentToken = useAdminAuthStore.getState().token;
+
+        try {
+          if (currentToken) {
+            await adminLogout(currentToken);
+          }
+        } catch (error) {
+          console.error("ADMIN LOGOUT ERROR:", error);
+        } finally {
+          set({
+            admin: null,
+            token: null,
+            isAuthenticated: false,
+          });
+        }
       },
     }),
     {

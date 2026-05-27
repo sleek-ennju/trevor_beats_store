@@ -55,8 +55,8 @@ export function AdminLoginForm() {
       <div className="absolute -left-24 top-20 h-72 w-72 rounded-full bg-primary/20 blur-3xl" />
       <div className="absolute -right-24 bottom-20 h-80 w-80 rounded-full bg-primary/10 blur-3xl" />
 
-      <section className="relative z-10 grid w-full max-w-5xl overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.055] shadow-2xl backdrop-blur-xl lg:grid-cols-[1fr_0.95fr]">
-        <div className="hidden min-h-[34rem] border-r border-white/10 p-8 lg:flex lg:flex-col lg:justify-between">
+      <section className="relative z-10 grid w-full max-w-5xl overflow-hidden rounded-4xl border border-white/10 bg-white/5.5 shadow-2xl backdrop-blur-xl lg:grid-cols-[1fr_0.95fr]">
+        <div className="hidden min-h-136 border-r border-white/10 p-8 lg:flex lg:flex-col lg:justify-between">
           <div>
             <div className="inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/75">
               <span className="h-2 w-2 rounded-full bg-primary shadow-[0_0_18px_rgba(34,197,94,0.85)]" />

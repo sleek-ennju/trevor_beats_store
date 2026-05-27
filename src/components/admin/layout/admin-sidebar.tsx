@@ -3,7 +3,8 @@
 import Image from "next/image";
 import { Link, usePathname } from "@/i18n/navigation";
 import {
-  BarChart3,
+  // BarChart3,
+  Bell,
   CalendarDays,
   Disc3,
   LayoutDashboard,
@@ -17,6 +18,9 @@ import {
 
 import { cn } from "@/lib/utils/utils";
 import { useAdminAuthStore } from "@/store/admin-auth-store";
+import { useCartToastStore } from "@/store/cart-toast-store";
+import { useRouter } from "@/i18n/navigation";
+import { useState } from "react";
 
 const navItems = [
   {
@@ -55,9 +59,9 @@ const navItems = [
     icon: Users,
   },
   {
-    label: "Analytics",
-    href: "/admin/analytics",
-    icon: BarChart3,
+    label: "Notifications",
+    href: "/admin/notifications",
+    icon: Bell,
   },
   {
     label: "Settings",
@@ -68,7 +72,29 @@ const navItems = [
 
 export function AdminSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+
   const logout = useAdminAuthStore((state) => state.logout);
+
+  const showToast = useCartToastStore((state) => state.showToast);
+
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const handleLogout = async () => {
+    try {
+      setLoggingOut(true);
+
+      await logout();
+
+      showToast("Logged out successfully");
+
+      router.replace("/admin/login");
+    } catch {
+      showToast("Could not logout admin");
+    } finally {
+      setLoggingOut(false);
+    }
+  };
 
   return (
     <aside className="fixed left-0 top-0 z-40 hidden h-screen w-72 border-r border-white/10 bg-black/30 px-4 py-5 backdrop-blur-2xl lg:block">
@@ -123,7 +149,7 @@ export function AdminSidebar() {
           })}
         </nav>
 
-        <div className="mt-4 shrink-0 rounded-3xl border border-white/10 bg-white/[0.04] p-4">
+        <div className="mt-4 shrink-0 rounded-3xl border border-white/10 bg-white/4 p-4">
           <p className="text-xs uppercase tracking-[0.18em] text-primary">
             Secure Zone
           </p>
@@ -134,11 +160,13 @@ export function AdminSidebar() {
 
           <button
             type="button"
-            onClick={logout}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white/75 transition-colors hover:border-red-500/30 hover:bg-red-500/10 hover:text-red-300"
+            onClick={handleLogout}
+            disabled={loggingOut}
+            className=" mt-2 flex w-full items-center gap-3 rounded-2xl border border-red-500/10 bg-red-500/5 px-4 py-3 text-sm font-medium text-red-400 transition-colors hover:bg-red-500/10 disabled:pointer-events-none disabled:opacity-70"
           >
             <LogOut className="h-4 w-4" />
-            Logout
+
+            {loggingOut ? "Logging out..." : "Logout"}
           </button>
         </div>
       </div>

@@ -100,7 +100,7 @@ export function AdminOrdersPageContent() {
   return (
     <>
       <div className="space-y-6 pb-10">
-        <section className="flex flex-col justify-between gap-5 rounded-[2rem] border border-white/10 bg-white/[0.04] p-6 backdrop-blur-xl lg:flex-row lg:items-end">
+        <section className="flex flex-col justify-between gap-5 rounded-4xl border border-white/10 bg-white/4 p-6 backdrop-blur-xl lg:flex-row lg:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
               Orders
@@ -121,7 +121,7 @@ export function AdminOrdersPageContent() {
           </div>
         </section>
 
-        <section className="overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.045] backdrop-blur-xl">
+        <section className="overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/4.5 backdrop-blur-xl">
           <div className="flex flex-col gap-4 border-b border-white/10 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="relative">
               <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />
@@ -150,7 +150,7 @@ export function AdminOrdersPageContent() {
 
               <button
                 type="button"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.04] px-4 text-sm font-medium text-white/70 transition-colors hover:text-primary"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/4 px-4 text-sm font-medium text-white/70 transition-colors hover:text-primary"
               >
                 <SlidersHorizontal className="h-4 w-4" />
                 Filters
@@ -159,7 +159,7 @@ export function AdminOrdersPageContent() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1180px] table-fixed text-left">
+            <table className="w-full min-w-295 table-fixed text-left">
                 <thead>
                     <tr className="border-b border-white/10 text-xs uppercase tracking-[0.14em] text-white/35">
                         <th className="w-36 px-6 py-4 font-medium">Order ID</th>
@@ -228,7 +228,7 @@ export function AdminOrdersPageContent() {
                         <button
                         type="button"
                         onClick={() => setSelectedOrder(order)}
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/60 transition-colors hover:text-primary"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/4 text-white/60 transition-colors hover:text-primary"
                         >
                         <MoreVertical className="h-4 w-4" />
                         </button>

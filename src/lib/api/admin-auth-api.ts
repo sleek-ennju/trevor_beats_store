@@ -16,18 +16,20 @@ export type AdminLoginData = {
 };
 
 export type AdminLoginErrorData = {
-  error: string;
-};
-
-export type AdminLoginResponse = {
-  success: boolean;
-  status: number;
-  data: AdminLoginData | AdminLoginErrorData;
+  error?: string;
+  message?: string;
 };
 
 export async function adminLogin(payload: AdminLoginPayload) {
-  return apiClient<AdminLoginResponse>("/admin/auth/login", {
+  return apiClient<AdminLoginData | AdminLoginErrorData>("/admin/auth/login", {
     method: "POST",
     body: JSON.stringify(payload),
+  });
+}
+
+export async function adminLogout(token: string) {
+  return apiClient<{ success: boolean }>("/admin/auth/logout", {
+    method: "POST",
+    token,
   });
 }
