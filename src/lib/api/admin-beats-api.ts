@@ -1,0 +1,231 @@
+import { apiClient } from "@/lib/api/api-client";
+
+// Admin get all beats
+export type AdminBeatStatus = "active" | "inactive" | "draft" | string;
+
+export type AdminBeat = {
+  uuid: string;
+  title: string;
+  description: string;
+  category: string;
+  genre: string;
+  mood: string;
+  key_signature: string;
+  bpm: number;
+  audio_preview_url: string;
+  wave_file_url: string;
+  cover_image_url: string;
+  duration: string;
+  view_count: number;
+  is_featured: 0 | 1;
+  featured_order: number;
+  status: AdminBeatStatus;
+  created_at: string;
+  updated_at: string;
+  min_price: string;
+  license_count: number;
+  likes_count: number;
+  plays_count: number;
+  total_sold: number;
+};
+
+export type AdminBeatsPagination = {
+  current_page: number;
+  per_page: number;
+  total: number;
+  total_pages: number;
+};
+
+export type GetAdminBeatsParams = {
+  page?: number;
+  limit?: number;
+  status?: string;
+  genre?: string;
+  category?: string;
+  search?: string;
+};
+
+export type GetAdminBeatsData = {
+  success: boolean;
+  data: AdminBeat[];
+  pagination: AdminBeatsPagination;
+};
+
+function buildAdminBeatsQuery(params: GetAdminBeatsParams) {
+  const searchParams = new URLSearchParams();
+
+  if (params.page) searchParams.set("page", String(params.page));
+  if (params.limit) searchParams.set("limit", String(params.limit));
+  if (params.status) searchParams.set("status", params.status);
+  if (params.genre) searchParams.set("genre", params.genre);
+  if (params.category) searchParams.set("category", params.category);
+  if (params.search) searchParams.set("search", params.search);
+
+  const queryString = searchParams.toString();
+
+  return queryString ? `?${queryString}` : "";
+}
+
+export async function getAdminBeats(
+  token: string,
+  params: GetAdminBeatsParams = {}
+) {
+  return apiClient<GetAdminBeatsData>(
+    `/admin/beats${buildAdminBeatsQuery(params)}`,
+    {
+      method: "GET",
+      token,
+    }
+  );
+}
+
+// Admin beat stats
+export type AdminBeatStatsData = {
+  success: boolean;
+  data: {
+    beats: {
+      total: number;
+      active: number;
+      inactive: number;
+      deactivated: number;
+      total_views: number;
+    };
+    licenses: {
+      total: number;
+      active: number;
+      price_range: {
+        min: number;
+        max: number;
+        avg: number;
+      };
+    };
+    sales: {
+      total_licenses_sold: number;
+      total_revenue: number;
+    };
+    engagement: {
+      total_likes: number;
+      total_plays: number;
+    };
+    categories: {
+      total_categories: number;
+      total_genres: number;
+    };
+  };
+};
+
+export async function getAdminBeatStats(token: string) {
+  return apiClient<AdminBeatStatsData>("/admin/beats/stats", {
+    method: "GET",
+    token,
+  });
+}
+
+
+// Admin single beat
+export type AdminBeatLicense = {
+  uuid: string;
+  price: number;
+  max_streams: number | null;
+  display_name: string;
+  is_available: 0 | 1;
+  license_tier: "basic" | "standard" | "unlimited" | string;
+  max_downloads: number | null;
+  commercial_use: 0 | 1;
+  exclusive_rights: 0 | 1;
+  license_tier_uuid: string;
+};
+
+export type AdminSingleBeat = AdminBeat & {
+  licenses: AdminBeatLicense[];
+  user_comments: unknown[];
+  available_license_count: number;
+  comment_count: number;
+};
+
+export type GetAdminSingleBeatData = {
+  success: boolean;
+  data: AdminSingleBeat;
+};
+
+export async function getAdminSingleBeat(token: string, beatUuid: string) {
+  return apiClient<GetAdminSingleBeatData>(`/admin/beats/${beatUuid}`, {
+    method: "GET",
+    token,
+  });
+}
+
+// featured beat
+export type UpdateFeaturedPayload = {
+  is_featured: boolean;
+};
+
+export type UpdateFeaturedResponse = {
+  success: boolean;
+  message: string;
+};
+
+export async function updateBeatFeaturedStatus(
+  token: string,
+  beatUuid: string,
+  payload: UpdateFeaturedPayload
+) {
+  return apiClient<UpdateFeaturedResponse>(
+    `/admin/beats/${beatUuid}/featured`,
+    {
+      method: "PATCH",
+      token,
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+// Update beat status (active, inactive, draft)
+export type UpdateBeatStatusPayload = {
+  status: "active" | "inactive" | "deactivate";
+};
+
+export type UpdateBeatStatusResponse = {
+  success: boolean;
+  message: string;
+  data: {
+    old_status: string;
+    new_status: string;
+  };
+};
+
+export async function updateBeatStatus(
+  token: string,
+  beatUuid: string,
+  payload: UpdateBeatStatusPayload
+) {
+  return apiClient<UpdateBeatStatusResponse>(
+    `/admin/beats/${beatUuid}/status`,
+    {
+      method: "PATCH",
+      token,
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+// Delete beat
+export type DeleteBeatResponse = {
+  success: boolean;
+  message: string;
+};
+
+export async function deleteBeat(
+  token: string,
+  beatUuid: string
+) {
+  return apiClient<DeleteBeatResponse>(
+    `/admin/beats/${beatUuid}`,
+    {
+      method: "DELETE",
+      token,
+    }
+  );
+}
+
+

@@ -1,9 +1,10 @@
 "use client";
 
+import { useEffect, useMemo, useState, useCallback } from "react";
 import Image from "next/image";
 import {
   Disc3,
-  MoreVertical,
+  Loader2,
   Music2,
   PlayCircle,
   Plus,
@@ -13,77 +14,147 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils/utils";
+import {
+  getAdminBeats,
+  getAdminBeatStats,
+  getAdminSingleBeat,
+  type AdminBeat,
+  type AdminBeatStatus,
+  type AdminBeatStatsData,
+  type AdminSingleBeat,
+} from "@/lib/api/admin-beats-api";
+import { useAdminAuthStore } from "@/store/admin-auth-store";
+import { useCartToastStore } from "@/store/cart-toast-store";
+import { AdminBeatDetailsDrawer } from "@/components/admin/beats/admin-beat-details-drawer";
+import { AdminBeatRowActions } from "./admin-beat-row-actions";
 
-const stats = [
-  {
-    label: "Total Sales",
-    value: "142",
-    icon: ShoppingCart,
-  },
-  {
-    label: "Total Plays",
-    value: "45.2k",
-    icon: PlayCircle,
-  },
-  {
-    label: "Licenses Sold",
-    value: "82",
-    icon: Disc3,
-  },
-];
+const DEFAULT_LIMIT = 5;
 
-const beats = [
-  {
-    title: "Dark Trap Beat",
-    genre: "Afrobeat",
-    bpm: 140,
-    price: "$150.00",
-    status: "Published",
-    date: "May 24, 2026",
-    image: "/essentials/category-trap.png",
-  },
-  {
-    title: "Drill Street Anthem",
-    genre: "Drill",
-    bpm: 144,
-    price: "$120.00",
-    status: "Draft",
-    date: "May 23, 2026",
-    image: "/essentials/category-drill.png",
-  },
-  {
-    title: "Afro Love Rhythm",
-    genre: "Afro",
-    bpm: 102,
-    price: "$95.00",
-    status: "Published",
-    date: "May 22, 2026",
-    image: "/essentials/category-afrobeat.png",
-  },
-  {
-    title: "Midnight R&B",
-    genre: "R&B",
-    bpm: 88,
-    price: "$110.00",
-    status: "Published",
-    date: "May 21, 2026",
-    image: "/essentials/category-rnb.png",
-  },
-  {
-    title: "Dancehall Heat",
-    genre: "Dancehall",
-    bpm: 116,
-    price: "$130.00",
-    status: "Draft",
-    date: "May 20, 2026",
-    image: "/essentials/category-dancehall.png",
-  },
-];
+function formatUSD(value: string | number) {
+  return `$${Number(value).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+function formatStatus(status: AdminBeatStatus) {
+  if (status === "active") return "Active";
+  if (status === "inactive") return "Inactive";
+  if (status === "draft") return "Draft";
+
+  return status;
+}
 
 export function AdminBeatsPageContent() {
+  const token = useAdminAuthStore((state) => state.token);
+  const showToast = useCartToastStore((state) => state.showToast);
+
+  const [beats, setBeats] = useState<AdminBeat[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const [selectedBeat, setSelectedBeat] = useState<AdminSingleBeat | null>(null);
+  const [loadingSingleBeat, setLoadingSingleBeat] = useState(false);
+
+  const [beatStats, setBeatStats] = useState<AdminBeatStatsData["data"] | null>(
+  null
+);
+
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(DEFAULT_LIMIT);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+
+
+  const fetchBeats = useCallback(async () => {
+    if (!token) return;
+
+    try {
+      setLoading(true);
+
+      const [beatsResponse, statsResponse] = await Promise.all([
+        getAdminBeats(token, {
+          page,
+          limit,
+          status: status || undefined,
+          search: search.trim() || undefined,
+        }),
+        getAdminBeatStats(token),
+      ]);
+
+      setBeats(beatsResponse.data.data);
+      setTotal(beatsResponse.data.pagination.total);
+      setTotalPages(beatsResponse.data.pagination.total_pages);
+      setBeatStats(statsResponse.data.data);
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : "Could not load beats";
+
+      showToast(message);
+    } finally {
+      setLoading(false);
+    }
+  }, [token, page, limit, status, search, showToast]);
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      void fetchBeats();
+    }, 350);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, [fetchBeats]);
+
+  const stats = useMemo(
+    () => [
+      {
+        label: "Total Sales",
+        value: String(beatStats?.sales.total_licenses_sold ?? 0),
+        icon: ShoppingCart,
+      },
+      {
+        label: "Total Plays",
+        value: String(beatStats?.engagement.total_plays ?? 0),
+        icon: PlayCircle,
+      },
+      {
+        label: "Licenses Sold",
+        value: String(beatStats?.licenses.total ?? 0),
+        icon: Disc3,
+      },
+    ],
+    [beatStats]
+  );
+
+  const firstItem = total === 0 ? 0 : (page - 1) * limit + 1;
+  const lastItem = Math.min(page * limit, total);
+
+  const handleViewBeat = async (beatUuid: string) => {
+    if (!token) return;
+
+    try {
+      setLoadingSingleBeat(true);
+      setSelectedBeat(null);
+
+      const response = await getAdminSingleBeat(token, beatUuid);
+
+      setSelectedBeat(response.data.data);
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : "Could not load beat details";
+
+      showToast(message);
+    } finally {
+      setLoadingSingleBeat(false);
+    }
+  };
+
   return (
     <div className="space-y-6 pb-10">
-      <section className="flex flex-col justify-between gap-5 rounded-[2rem] border border-white/10 bg-white/[0.04] p-6 backdrop-blur-xl lg:flex-row lg:items-end">
+      <section className="flex flex-col justify-between gap-5 rounded-4xl border border-white/10 bg-white/4 p-6 backdrop-blur-xl lg:flex-row lg:items-end">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
             Beats Inventory
@@ -114,13 +185,11 @@ export function AdminBeatsPageContent() {
           return (
             <article
               key={stat.label}
-              className="rounded-[1.5rem] border border-white/10 bg-white/[0.045] p-5 backdrop-blur-xl"
+              className="rounded-3xl border border-white/10 bg-white/4.5 p-5 backdrop-blur-xl"
             >
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-sm text-white/45">
-                    {stat.label}
-                  </p>
+                  <p className="text-sm text-white/45">{stat.label}</p>
 
                   <h2 className="mt-2 font-heading text-3xl font-semibold text-white">
                     {stat.value}
@@ -136,7 +205,7 @@ export function AdminBeatsPageContent() {
         })}
       </section>
 
-      <section className="overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.045] backdrop-blur-xl">
+      <section className="overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/4.5 backdrop-blur-xl">
         <div className="flex flex-col gap-4 border-b border-white/10 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h2 className="font-heading text-lg font-semibold text-white">
@@ -144,7 +213,7 @@ export function AdminBeatsPageContent() {
             </h2>
 
             <p className="mt-1 text-xs text-white/40">
-              Showing 1 to {beats.length} of 142 beats
+              Showing {firstItem} to {lastItem} of {total} beats
             </p>
           </div>
 
@@ -154,14 +223,33 @@ export function AdminBeatsPageContent() {
 
               <input
                 type="search"
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setPage(1);
+                }}
                 placeholder="Search beats..."
                 className="h-11 w-full rounded-2xl border border-white/10 bg-black/20 pl-11 pr-4 text-sm text-white outline-none placeholder:text-white/30 focus:border-primary/50 focus:ring-2 focus:ring-primary/15 sm:w-72"
               />
             </div>
 
+            <select
+              value={status}
+              onChange={(event) => {
+                setStatus(event.target.value);
+                setPage(1);
+              }}
+              className="h-11 rounded-2xl border border-white/10 bg-black/20 px-4 text-sm text-white outline-none focus:border-primary/50"
+            >
+              <option value="">Status: All</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+              <option value="draft">Draft</option>
+            </select>
+
             <button
               type="button"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.04] px-4 text-sm font-medium text-white/70 transition-colors hover:text-primary"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/4 px-4 text-sm font-medium text-white/70 transition-colors hover:text-primary"
             >
               <SlidersHorizontal className="h-4 w-4" />
               Filter
@@ -170,116 +258,169 @@ export function AdminBeatsPageContent() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] text-left">
+          <table className="w-full min-w-295 text-left">
             <thead>
               <tr className="border-b border-white/10 text-xs uppercase tracking-[0.14em] text-white/35">
-                <th className="px-5 py-4 font-medium">Beat Title</th>
-                <th className="px-5 py-4 font-medium">Genre</th>
-                <th className="px-5 py-4 font-medium">BPM</th>
-                <th className="px-5 py-4 font-medium">Price / Lease</th>
-                <th className="px-5 py-4 font-medium">Status</th>
-                <th className="px-5 py-4 font-medium">Date Added</th>
-                <th className="px-5 py-4 text-right font-medium">
+                <th className="w-[320px] px-5 py-4 font-medium">Beat Title</th>
+                <th className="w-45 px-5 py-4 font-medium">Genre</th>
+                <th className="w-40 px-5 py-4 font-medium">Category</th>
+                <th className="w-25 px-5 py-4 font-medium">BPM</th>
+                <th className="w-35 px-5 py-4 font-medium">Price</th>
+                <th className="w-35 px-5 py-4 font-medium">Status</th>
+                <th className="w-45 px-5 py-4 font-medium">Date Added</th>
+                <th className="w-25 px-5 py-4 text-right font-medium">
                   Action
                 </th>
               </tr>
             </thead>
 
             <tbody className="divide-y divide-white/10">
-              {beats.map((beat) => (
-                <tr
-                  key={`${beat.title}-${beat.date}`}
-                  className="text-sm text-white/65"
-                >
-                  <td className="px-5 py-4">
-                    <div className="flex items-center gap-3">
-                      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-white/10">
-                        <Image
-                          src={beat.image}
-                          alt={beat.title}
-                          fill
-                          sizes="48px"
-                          className="object-cover"
-                        />
-                      </div>
-
-                      <div>
-                        <p className="font-semibold text-white">
-                          {beat.title}
-                        </p>
-
-                        <p className="mt-1 flex items-center gap-1 text-xs text-white/35">
-                          <Music2 className="h-3.5 w-3.5" />
-                          Trevor Beats
-                        </p>
-                      </div>
+              {loading ? (
+                <tr>
+                  <td colSpan={8} className="px-5 py-16">
+                    <div className="flex flex-col items-center justify-center gap-3 text-center">
+                      <Loader2 className="h-7 w-7 animate-spin text-primary" />
+                      <p className="text-sm text-white/45">Loading beats...</p>
                     </div>
                   </td>
+                </tr>
+              ) : beats.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="px-5 py-16">
+                    <div className="text-center">
+                      <p className="font-heading text-xl font-semibold text-white">
+                        No beats found
+                      </p>
 
-                  <td className="px-5 py-4">
-                    {beat.genre}
-                  </td>
-
-                  <td className="px-5 py-4">
-                    {beat.bpm}
-                  </td>
-
-                  <td className="px-5 py-4">
-                    {beat.price}
-                  </td>
-
-                  <td className="px-5 py-4">
-                    <span
-                      className={cn(
-                        "rounded-full px-3 py-1 text-xs font-semibold",
-                        beat.status === "Published"
-                          ? "bg-primary/10 text-primary"
-                          : "bg-white/10 text-white/55"
-                      )}
-                    >
-                      {beat.status}
-                    </span>
-                  </td>
-
-                  <td className="px-5 py-4 text-white/45">
-                    {beat.date}
-                  </td>
-
-                  <td className="px-5 py-4 text-right">
-                    <button
-                      type="button"
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/60 transition-colors hover:text-primary"
-                      aria-label={`Open actions for ${beat.title}`}
-                    >
-                      <MoreVertical className="h-4 w-4" />
-                    </button>
+                      <p className="mt-2 text-sm text-white/45">
+                        Try changing your search or filters.
+                      </p>
+                    </div>
                   </td>
                 </tr>
-              ))}
+              ) : (
+                beats.map((beat) => (
+                  <tr key={beat.uuid} className="text-sm text-white/65">
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-white/10">
+                          <Image
+                            src={beat.cover_image_url}
+                            alt={beat.title}
+                            fill
+                            sizes="48px"
+                            className="object-cover"
+                          />
+                        </div>
+
+                        <div className="min-w-0">
+                          <p className="max-w-57.5 truncate font-semibold text-white">
+                            {beat.title}
+                          </p>
+
+                          <p className="mt-1 flex items-center gap-1 text-xs text-white/35">
+                            <Music2 className="h-3.5 w-3.5" />
+                            {beat.duration} • {beat.key_signature}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td className="px-5 py-4">{beat.genre}</td>
+
+                    <td className="px-5 py-4">{beat.category}</td>
+
+                    <td className="px-5 py-4">{beat.bpm}</td>
+
+                    <td className="px-5 py-4">{formatUSD(beat.min_price)}</td>
+
+                    <td className="px-5 py-4">
+                      <span
+                        className={cn(
+                          "rounded-full px-3 py-1 text-xs font-semibold",
+                          beat.status === "active"
+                            ? "bg-primary/10 text-primary"
+                            : beat.status === "draft"
+                              ? "bg-yellow-500/10 text-yellow-300"
+                              : "bg-white/10 text-white/55"
+                        )}
+                      >
+                        {formatStatus(beat.status)}
+                      </span>
+                    </td>
+
+                    <td className="px-5 py-4 text-white/45">
+                      {beat.created_at}
+                    </td>
+
+                    <td className="px-5 py-4 text-right">
+                      <AdminBeatRowActions
+                        beat={beat}
+                        onView={handleViewBeat}
+                        onRefresh={fetchBeats}
+                      />
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
 
         <div className="flex flex-col gap-4 border-t border-white/10 px-5 py-4 text-sm text-white/45 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            Showing 1 to {beats.length} of 142 beats
+            Showing {firstItem} to {lastItem} of {total} beats
           </p>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span>Rows per page</span>
 
-            <select className="rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-white outline-none">
-              <option>5</option>
-              <option>10</option>
-              <option>20</option>
+            <select
+              value={limit}
+              onChange={(event) => {
+                setLimit(Number(event.target.value));
+                setPage(1);
+              }}
+              className="rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-white outline-none"
+            >
+              <option value={5}>5</option>
+              <option value={10}>10</option>
+              <option value={20}>20</option>
             </select>
 
             <span className="ml-2">
-              Page 1 of 12
+              Page {page} of {totalPages}
             </span>
+
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+              className="rounded-xl border border-white/10 bg-white/4 px-3 py-2 text-white/60 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
+            >
+              Prev
+            </button>
+
+            <button
+              type="button"
+              disabled={page >= totalPages}
+              onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
+              className="rounded-xl border border-white/10 bg-white/4 px-3 py-2 text-white/60 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
+            >
+              Next
+            </button>
           </div>
         </div>
       </section>
+
+      <AdminBeatDetailsDrawer
+        beat={selectedBeat}
+        loading={loadingSingleBeat}
+        onClose={() => {
+          setSelectedBeat(null);
+          setLoadingSingleBeat(false);
+        }}
+      />
     </div>
   );
 }
