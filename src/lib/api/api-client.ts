@@ -25,6 +25,30 @@ async function parseResponse(response: Response): Promise<unknown> {
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function getErrorMessage(parsed: unknown, fallback: string) {
+  if (!isRecord(parsed)) return fallback;
+
+  if (typeof parsed.message === "string") {
+    return parsed.message;
+  }
+
+  if (isRecord(parsed.data)) {
+    if (typeof parsed.data.message === "string") {
+      return parsed.data.message;
+    }
+
+    if (typeof parsed.data.error === "string") {
+      return parsed.data.error;
+    }
+  }
+
+  return fallback;
+}
+
 export async function apiClient<T>(
   endpoint: string,
   options: ApiClientOptions = {}
@@ -35,10 +59,13 @@ export async function apiClient<T>(
 
   const { token, headers, ...fetchOptions } = options;
 
+  const isFormData =
+    typeof FormData !== "undefined" && fetchOptions.body instanceof FormData;
+
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...fetchOptions,
     headers: {
-      "Content-Type": "application/json",
+      ...(!isFormData ? { "Content-Type": "application/json" } : {}),
       Accept: "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...headers,
@@ -48,52 +75,15 @@ export async function apiClient<T>(
   const parsed = await parseResponse(response);
 
   if (!response.ok) {
-  if (parsed && typeof parsed === "object") {
-    // case: { message: "..." }
-    if (
-      "message" in parsed &&
-      typeof parsed.message === "string"
-    ) {
-      throw new Error(parsed.message);
-    }
-
-    // case: { data: { message: "..." } }
-    if (
-      "data" in parsed &&
-      parsed.data &&
-      typeof parsed.data === "object" &&
-      "message" in parsed.data &&
-      typeof parsed.data.message === "string"
-    ) {
-      throw new Error(parsed.data.message);
-    }
-
-    // ✅ case: { data: { error: "..." } }
-    if (
-      "data" in parsed &&
-      parsed.data &&
-      typeof parsed.data === "object" &&
-      "error" in parsed.data &&
-      typeof parsed.data.error === "string"
-    ) {
-      throw new Error(parsed.data.error);
-    }
+    throw new Error(
+      getErrorMessage(parsed, `Request failed with status ${response.status}`)
+    );
   }
 
-  throw new Error(`Request failed with status ${response.status}`);
-}
-
-  if (
-    parsed &&
-    typeof parsed === "object" &&
-    "success" in parsed &&
-    parsed.success === false
-  ) {
-    if ("message" in parsed && typeof parsed.message === "string") {
-      throw new Error(parsed.message);
-    }
-
-    throw new Error("Something went wrong. Please try again.");
+  if (isRecord(parsed) && parsed.success === false) {
+    throw new Error(
+      getErrorMessage(parsed, "Something went wrong. Please try again.")
+    );
   }
 
   return parsed as ApiResponse<T>;

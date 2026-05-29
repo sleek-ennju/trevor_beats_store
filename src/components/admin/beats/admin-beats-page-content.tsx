@@ -27,6 +27,17 @@ import { useAdminAuthStore } from "@/store/admin-auth-store";
 import { useCartToastStore } from "@/store/cart-toast-store";
 import { AdminBeatDetailsDrawer } from "@/components/admin/beats/admin-beat-details-drawer";
 import { AdminBeatRowActions } from "./admin-beat-row-actions";
+import { UploadBeatDrawer } from "./upload-beat-drawer";
+
+import {
+  initialUploadBeatForm,
+  type UploadBeatForm,
+} from "@/components/admin/beats/upload-beat-types";
+import { UploadBeatStepDetails } from "@/components/admin/beats/upload-beat-step-details";
+import { UploadBeatStepPricing } from "@/components/admin/beats/upload-beat-step-pricing";
+import { UploadBeatStepFiles } from "@/components/admin/beats/upload-beat-step-files";
+import { UploadBeatReview } from "@/components/admin/beats/upload-beat-review";
+import { createAdminBeat } from "@/lib/api/admin-beats-api";
 
 const DEFAULT_LIMIT = 5;
 
@@ -55,9 +66,8 @@ export function AdminBeatsPageContent() {
   const [selectedBeat, setSelectedBeat] = useState<AdminSingleBeat | null>(null);
   const [loadingSingleBeat, setLoadingSingleBeat] = useState(false);
 
-  const [beatStats, setBeatStats] = useState<AdminBeatStatsData["data"] | null>(
-  null
-);
+  const [beatStats, setBeatStats] = useState<AdminBeatStatsData["data"] | null>(null);
+  const [creatingBeat, setCreatingBeat] = useState(false);
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(DEFAULT_LIMIT);
@@ -66,6 +76,34 @@ export function AdminBeatsPageContent() {
 
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+
+  const [uploadDrawerOpen, setUploadDrawerOpen] = useState(false);
+  const [currentStep, setCurrentStep] = useState(1);
+
+  const [uploadForm, setUploadForm] = useState<UploadBeatForm>(initialUploadBeatForm);
+
+  const updateUploadForm = <K extends keyof UploadBeatForm>(
+    key: K,
+    value: UploadBeatForm[K]
+  ) => {
+    setUploadForm((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
+  };
+
+  const updateUploadLicenses = (
+    tier: keyof UploadBeatForm["licenses"],
+    value: string
+  ) => {
+    setUploadForm((prev) => ({
+      ...prev,
+      licenses: {
+        ...prev.licenses,
+        [tier]: value,
+      },
+    }));
+  };
 
 
   const fetchBeats = useCallback(async () => {
@@ -97,6 +135,17 @@ export function AdminBeatsPageContent() {
       setLoading(false);
     }
   }, [token, page, limit, status, search, showToast]);
+
+  const fetchBeatStats = useCallback(async () => {
+    if (!token) return;
+
+    try {
+      const response = await getAdminBeatStats(token);
+      setBeatStats(response.data.data);
+    } catch (error) {
+      console.error("Failed to load beat stats:", error);
+    }
+  }, [token]);
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
@@ -152,275 +201,429 @@ export function AdminBeatsPageContent() {
     }
   };
 
+  const validateCurrentStep = () => {
+    if (currentStep === 1) {
+      if (!uploadForm.cover_image) return "Please upload a cover image";
+      if (!uploadForm.title.trim()) return "Please enter the beat title";
+      if (!uploadForm.description.trim()) return "Please enter the description";
+      if (!uploadForm.category.trim()) return "Please enter the category";
+      if (!uploadForm.genre.trim()) return "Please enter the genre";
+      if (!uploadForm.mood.trim()) return "Please enter the mood";
+      if (!uploadForm.key_signature.trim()) return "Please enter the key signature";
+      if (!uploadForm.bpm.trim()) return "Please enter the BPM";
+      if (!uploadForm.duration.trim()) return "Please enter the duration";
+    }
+
+    if (currentStep === 2) {
+      if (!uploadForm.licenses.basic.trim()) return "Please enter the basic license price";
+      if (!uploadForm.licenses.standard.trim()) return "Please enter the standard license price";
+      if (!uploadForm.licenses.unlimited.trim()) return "Please enter the unlimited license price";
+    }
+
+    if (currentStep === 3) {
+      if (!uploadForm.audio_preview) {
+        return "Please upload the preview audio";
+      }
+
+      if (!uploadForm.wave_file) {
+        return "Please upload the WAV file";
+      }
+    }
+
+    
+
+    return "";
+  };
+
+  const handleUploadNext = () => {
+    const error = validateCurrentStep();
+
+    if (error) {
+      showToast(error);
+      return;
+    }
+
+    setCurrentStep((prev) => Math.min(4, prev + 1));
+  };
+
+  const handleUploadBack = () => {
+    setCurrentStep((prev) => Math.max(1, prev - 1));
+  };
+
+  const handleCreateBeat = async () => {
+    try {
+      if (
+        !uploadForm.cover_image ||
+        !uploadForm.audio_preview ||
+        !uploadForm.wave_file
+      ) {
+        showToast("Missing required files");
+        return;
+      }
+
+      setCreatingBeat(true);
+
+      if (!token) {
+        showToast("Please login again");
+        return;
+      }
+
+      await createAdminBeat(token, {
+        title: uploadForm.title,
+        description: uploadForm.description,
+        category: uploadForm.category,
+        genre: uploadForm.genre,
+        mood: uploadForm.mood,
+        key_signature: uploadForm.key_signature,
+        bpm: uploadForm.bpm,
+        duration: uploadForm.duration,
+        status: uploadForm.status,
+
+        licenses: {
+          basic: uploadForm.licenses.basic,
+          standard: uploadForm.licenses.standard,
+          unlimited: uploadForm.licenses.unlimited,
+        },
+
+        cover_image: uploadForm.cover_image,
+        audio_preview: uploadForm.audio_preview,
+        wave_file: uploadForm.wave_file,
+      });
+
+      showToast("Beat uploaded successfully");
+
+      setUploadDrawerOpen(false);
+
+      setCurrentStep(1);
+
+      setUploadForm(initialUploadBeatForm);
+
+      await fetchBeats();
+      await fetchBeatStats();
+    } catch (error) {
+      showToast(
+        error instanceof Error
+          ? error.message
+          : "Failed to upload beat"
+      );
+    } finally {
+      setCreatingBeat(false);
+    }
+  };
+
   return (
-    <div className="space-y-6 pb-10">
-      <section className="flex flex-col justify-between gap-5 rounded-4xl border border-white/10 bg-white/4 p-6 backdrop-blur-xl lg:flex-row lg:items-end">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
-            Beats Inventory
-          </p>
-
-          <h1 className="mt-3 font-heading text-3xl font-semibold text-white md:text-4xl">
-            Beat Management
-          </h1>
-
-          <p className="mt-3 max-w-xl text-sm leading-7 text-white/55">
-            Manage your catalog, pricing, publishing status, and beat activity.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
-        >
-          <Plus className="h-4 w-4" />
-          Upload New Beat
-        </button>
-      </section>
-
-      <section className="grid gap-4 md:grid-cols-3">
-        {stats.map((stat) => {
-          const Icon = stat.icon;
-
-          return (
-            <article
-              key={stat.label}
-              className="rounded-3xl border border-white/10 bg-white/4.5 p-5 backdrop-blur-xl"
-            >
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <p className="text-sm text-white/45">{stat.label}</p>
-
-                  <h2 className="mt-2 font-heading text-3xl font-semibold text-white">
-                    {stat.value}
-                  </h2>
-                </div>
-
-                <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15">
-                  <Icon className="h-5 w-5" />
-                </div>
-              </div>
-            </article>
-          );
-        })}
-      </section>
-
-      <section className="overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/4.5 backdrop-blur-xl">
-        <div className="flex flex-col gap-4 border-b border-white/10 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+    <>
+      <div className="space-y-6 pb-10">
+        <section className="flex flex-col justify-between gap-5 rounded-4xl border border-white/10 bg-white/4 p-6 backdrop-blur-xl lg:flex-row lg:items-end">
           <div>
-            <h2 className="font-heading text-lg font-semibold text-white">
-              Catalog
-            </h2>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
+              Beats Inventory
+            </p>
 
-            <p className="mt-1 text-xs text-white/40">
-              Showing {firstItem} to {lastItem} of {total} beats
+            <h1 className="mt-3 font-heading text-3xl font-semibold text-white md:text-4xl">
+              Beat Management
+            </h1>
+
+            <p className="mt-3 max-w-xl text-sm leading-7 text-white/55">
+              Manage your catalog, pricing, publishing status, and beat activity.
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />
+          <button
+            type="button"
+            onClick={() => setUploadDrawerOpen(true)}
+            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
+          >
+            <Plus className="h-4 w-4" />
+            Upload New Beat
+          </button>
+        </section>
 
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  setPage(1);
-                }}
-                placeholder="Search beats..."
-                className="h-11 w-full rounded-2xl border border-white/10 bg-black/20 pl-11 pr-4 text-sm text-white outline-none placeholder:text-white/30 focus:border-primary/50 focus:ring-2 focus:ring-primary/15 sm:w-72"
-              />
+        <section className="grid gap-4 md:grid-cols-3">
+          {stats.map((stat) => {
+            const Icon = stat.icon;
+
+            return (
+              <article
+                key={stat.label}
+                className="rounded-3xl border border-white/10 bg-white/4.5 p-5 backdrop-blur-xl"
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-sm text-white/45">{stat.label}</p>
+
+                    <h2 className="mt-2 font-heading text-3xl font-semibold text-white">
+                      {stat.value}
+                    </h2>
+                  </div>
+
+                  <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </section>
+
+        <section className="overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/4.5 backdrop-blur-xl">
+          <div className="flex flex-col gap-4 border-b border-white/10 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <h2 className="font-heading text-lg font-semibold text-white">
+                Catalog
+              </h2>
+
+              <p className="mt-1 text-xs text-white/40">
+                Showing {firstItem} to {lastItem} of {total} beats
+              </p>
             </div>
 
-            <select
-              value={status}
-              onChange={(event) => {
-                setStatus(event.target.value);
-                setPage(1);
-              }}
-              className="h-11 rounded-2xl border border-white/10 bg-black/20 px-4 text-sm text-white outline-none focus:border-primary/50"
-            >
-              <option value="">Status: All</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-              <option value="draft">Draft</option>
-            </select>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />
 
-            <button
-              type="button"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/4 px-4 text-sm font-medium text-white/70 transition-colors hover:text-primary"
-            >
-              <SlidersHorizontal className="h-4 w-4" />
-              Filter
-            </button>
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(event) => {
+                    setSearch(event.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="Search beats..."
+                  className="h-11 w-full rounded-2xl border border-white/10 bg-black/20 pl-11 pr-4 text-sm text-white outline-none placeholder:text-white/30 focus:border-primary/50 focus:ring-2 focus:ring-primary/15 sm:w-72"
+                />
+              </div>
+
+              <select
+                value={status}
+                onChange={(event) => {
+                  setStatus(event.target.value);
+                  setPage(1);
+                }}
+                className="h-11 rounded-2xl border border-white/10 bg-black/20 px-4 text-sm text-white outline-none focus:border-primary/50"
+              >
+                <option value="">Status: All</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+                <option value="draft">Draft</option>
+              </select>
+
+              <button
+                type="button"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/4 px-4 text-sm font-medium text-white/70 transition-colors hover:text-primary"
+              >
+                <SlidersHorizontal className="h-4 w-4" />
+                Filter
+              </button>
+            </div>
           </div>
-        </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-295 text-left">
-            <thead>
-              <tr className="border-b border-white/10 text-xs uppercase tracking-[0.14em] text-white/35">
-                <th className="w-[320px] px-5 py-4 font-medium">Beat Title</th>
-                <th className="w-45 px-5 py-4 font-medium">Genre</th>
-                <th className="w-40 px-5 py-4 font-medium">Category</th>
-                <th className="w-25 px-5 py-4 font-medium">BPM</th>
-                <th className="w-35 px-5 py-4 font-medium">Price</th>
-                <th className="w-35 px-5 py-4 font-medium">Status</th>
-                <th className="w-45 px-5 py-4 font-medium">Date Added</th>
-                <th className="w-25 px-5 py-4 text-right font-medium">
-                  Action
-                </th>
-              </tr>
-            </thead>
-
-            <tbody className="divide-y divide-white/10">
-              {loading ? (
-                <tr>
-                  <td colSpan={8} className="px-5 py-16">
-                    <div className="flex flex-col items-center justify-center gap-3 text-center">
-                      <Loader2 className="h-7 w-7 animate-spin text-primary" />
-                      <p className="text-sm text-white/45">Loading beats...</p>
-                    </div>
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-295 text-left">
+              <thead>
+                <tr className="border-b border-white/10 text-xs uppercase tracking-[0.14em] text-white/35">
+                  <th className="w-[320px] px-5 py-4 font-medium">Beat Title</th>
+                  <th className="w-45 px-5 py-4 font-medium">Genre</th>
+                  <th className="w-40 px-5 py-4 font-medium">Category</th>
+                  <th className="w-25 px-5 py-4 font-medium">BPM</th>
+                  <th className="w-35 px-5 py-4 font-medium">Price</th>
+                  <th className="w-35 px-5 py-4 font-medium">Status</th>
+                  <th className="w-45 px-5 py-4 font-medium">Date Added</th>
+                  <th className="w-25 px-5 py-4 text-right font-medium">
+                    Action
+                  </th>
                 </tr>
-              ) : beats.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="px-5 py-16">
-                    <div className="text-center">
-                      <p className="font-heading text-xl font-semibold text-white">
-                        No beats found
-                      </p>
+              </thead>
 
-                      <p className="mt-2 text-sm text-white/45">
-                        Try changing your search or filters.
-                      </p>
-                    </div>
-                  </td>
-                </tr>
-              ) : (
-                beats.map((beat) => (
-                  <tr key={beat.uuid} className="text-sm text-white/65">
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-white/10">
-                          <Image
-                            src={beat.cover_image_url}
-                            alt={beat.title}
-                            fill
-                            sizes="48px"
-                            className="object-cover"
-                          />
-                        </div>
-
-                        <div className="min-w-0">
-                          <p className="max-w-57.5 truncate font-semibold text-white">
-                            {beat.title}
-                          </p>
-
-                          <p className="mt-1 flex items-center gap-1 text-xs text-white/35">
-                            <Music2 className="h-3.5 w-3.5" />
-                            {beat.duration} • {beat.key_signature}
-                          </p>
-                        </div>
+              <tbody className="divide-y divide-white/10">
+                {loading ? (
+                  <tr>
+                    <td colSpan={8} className="px-5 py-16">
+                      <div className="flex flex-col items-center justify-center gap-3 text-center">
+                        <Loader2 className="h-7 w-7 animate-spin text-primary" />
+                        <p className="text-sm text-white/45">Loading beats...</p>
                       </div>
                     </td>
+                  </tr>
+                ) : beats.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="px-5 py-16">
+                      <div className="text-center">
+                        <p className="font-heading text-xl font-semibold text-white">
+                          No beats found
+                        </p>
 
-                    <td className="px-5 py-4">{beat.genre}</td>
-
-                    <td className="px-5 py-4">{beat.category}</td>
-
-                    <td className="px-5 py-4">{beat.bpm}</td>
-
-                    <td className="px-5 py-4">{formatUSD(beat.min_price)}</td>
-
-                    <td className="px-5 py-4">
-                      <span
-                        className={cn(
-                          "rounded-full px-3 py-1 text-xs font-semibold",
-                          beat.status === "active"
-                            ? "bg-primary/10 text-primary"
-                            : beat.status === "draft"
-                              ? "bg-yellow-500/10 text-yellow-300"
-                              : "bg-white/10 text-white/55"
-                        )}
-                      >
-                        {formatStatus(beat.status)}
-                      </span>
-                    </td>
-
-                    <td className="px-5 py-4 text-white/45">
-                      {beat.created_at}
-                    </td>
-
-                    <td className="px-5 py-4 text-right">
-                      <AdminBeatRowActions
-                        beat={beat}
-                        onView={handleViewBeat}
-                        onRefresh={fetchBeats}
-                      />
+                        <p className="mt-2 text-sm text-white/45">
+                          Try changing your search or filters.
+                        </p>
+                      </div>
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                ) : (
+                  beats.map((beat) => (
+                    <tr key={beat.uuid} className="text-sm text-white/65">
+                      <td className="px-5 py-4">
+                        <div className="flex items-center gap-3">
+                          <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-white/10">
+                            <Image
+                              src={beat.cover_image_url}
+                              alt={beat.title}
+                              fill
+                              sizes="48px"
+                              className="object-cover"
+                            />
+                          </div>
 
-        <div className="flex flex-col gap-4 border-t border-white/10 px-5 py-4 text-sm text-white/45 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            Showing {firstItem} to {lastItem} of {total} beats
-          </p>
+                          <div className="min-w-0">
+                            <p className="max-w-57.5 truncate font-semibold text-white">
+                              {beat.title}
+                            </p>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <span>Rows per page</span>
+                            <p className="mt-1 flex items-center gap-1 text-xs text-white/35">
+                              <Music2 className="h-3.5 w-3.5" />
+                              {beat.duration} • {beat.key_signature}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
 
-            <select
-              value={limit}
-              onChange={(event) => {
-                setLimit(Number(event.target.value));
-                setPage(1);
-              }}
-              className="rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-white outline-none"
-            >
-              <option value={5}>5</option>
-              <option value={10}>10</option>
-              <option value={20}>20</option>
-            </select>
+                      <td className="px-5 py-4">{beat.genre}</td>
 
-            <span className="ml-2">
-              Page {page} of {totalPages}
-            </span>
+                      <td className="px-5 py-4">{beat.category}</td>
 
-            <button
-              type="button"
-              disabled={page <= 1}
-              onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-              className="rounded-xl border border-white/10 bg-white/4 px-3 py-2 text-white/60 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
-            >
-              Prev
-            </button>
+                      <td className="px-5 py-4">{beat.bpm}</td>
 
-            <button
-              type="button"
-              disabled={page >= totalPages}
-              onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-              className="rounded-xl border border-white/10 bg-white/4 px-3 py-2 text-white/60 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
-            >
-              Next
-            </button>
+                      <td className="px-5 py-4">{formatUSD(beat.min_price)}</td>
+
+                      <td className="px-5 py-4">
+                        <span
+                          className={cn(
+                            "rounded-full px-3 py-1 text-xs font-semibold",
+                            beat.status === "active"
+                              ? "bg-primary/10 text-primary"
+                              : beat.status === "draft"
+                                ? "bg-yellow-500/10 text-yellow-300"
+                                : "bg-white/10 text-white/55"
+                          )}
+                        >
+                          {formatStatus(beat.status)}
+                        </span>
+                      </td>
+
+                      <td className="px-5 py-4 text-white/45">
+                        {beat.created_at}
+                      </td>
+
+                      <td className="px-5 py-4 text-right">
+                        <AdminBeatRowActions
+                          beat={beat}
+                          onView={handleViewBeat}
+                          onRefresh={fetchBeats}
+                        />
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
           </div>
-        </div>
-      </section>
 
-      <AdminBeatDetailsDrawer
-        beat={selectedBeat}
-        loading={loadingSingleBeat}
+          <div className="flex flex-col gap-4 border-t border-white/10 px-5 py-4 text-sm text-white/45 sm:flex-row sm:items-center sm:justify-between">
+            <p>
+              Showing {firstItem} to {lastItem} of {total} beats
+            </p>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span>Rows per page</span>
+
+              <select
+                value={limit}
+                onChange={(event) => {
+                  setLimit(Number(event.target.value));
+                  setPage(1);
+                }}
+                className="rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-white outline-none"
+              >
+                <option value={5}>5</option>
+                <option value={10}>10</option>
+                <option value={20}>20</option>
+              </select>
+
+              <span className="ml-2">
+                Page {page} of {totalPages}
+              </span>
+
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+                className="rounded-xl border border-white/10 bg-white/4 px-3 py-2 text-white/60 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
+              >
+                Prev
+              </button>
+
+              <button
+                type="button"
+                disabled={page >= totalPages}
+                onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
+                className="rounded-xl border border-white/10 bg-white/4 px-3 py-2 text-white/60 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <AdminBeatDetailsDrawer
+          beat={selectedBeat}
+          loading={loadingSingleBeat}
+          onClose={() => {
+            setSelectedBeat(null);
+            setLoadingSingleBeat(false);
+          }}
+        />
+      </div>
+
+      <UploadBeatDrawer
+        open={uploadDrawerOpen}
+        step={currentStep}
         onClose={() => {
-          setSelectedBeat(null);
-          setLoadingSingleBeat(false);
+          if (creatingBeat) return;
+
+          setUploadDrawerOpen(false);
+
+          setCurrentStep(1);
+
+          setUploadForm(initialUploadBeatForm);
         }}
-      />
-    </div>
+        onBack={handleUploadBack}
+        onNext={handleUploadNext}
+        onSubmit={handleCreateBeat}
+        submitting={creatingBeat}
+      >
+       {currentStep === 1 && (
+          <UploadBeatStepDetails
+            form={uploadForm}
+            updateForm={updateUploadForm}
+          />
+        )}
+
+        {currentStep === 2 && (
+          <UploadBeatStepPricing
+            form={uploadForm}
+            updateLicenses={updateUploadLicenses}
+          />
+        )}
+
+        {currentStep === 3 && (
+          <UploadBeatStepFiles
+            form={uploadForm}
+            updateForm={updateUploadForm}
+          />
+        )}
+
+        {currentStep === 4 && <UploadBeatReview form={uploadForm} />}
+      </UploadBeatDrawer>
+    </>
   );
 }

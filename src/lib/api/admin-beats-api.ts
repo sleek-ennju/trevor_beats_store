@@ -228,4 +228,67 @@ export async function deleteBeat(
   );
 }
 
+// Upload new beat
+export type CreateBeatPayload = {
+  title: string;
+  description: string;
+  category: string;
+  genre: string;
+  mood: string;
+  key_signature: string;
+  bpm: string;
+  duration: string;
+  status: "active" | "inactive" | "deactivate";
+  licenses: {
+    basic: string;
+    standard: string;
+    unlimited: string;
+  };
+  audio_preview: File;
+  wave_file: File;
+  cover_image: File;
+};
+
+export type CreateBeatResponse = {
+  success: boolean;
+  message: string;
+  data: {
+    uuid: string;
+  };
+};
+
+export async function createAdminBeat(
+  token: string,
+  payload: CreateBeatPayload
+) {
+  const formData = new FormData();
+
+  formData.append("title", payload.title);
+  formData.append("description", payload.description);
+  formData.append("category", payload.category);
+  formData.append("genre", payload.genre);
+  formData.append("mood", payload.mood);
+  formData.append("key_signature", payload.key_signature);
+  formData.append("bpm", payload.bpm);
+  formData.append("duration", payload.duration);
+  formData.append("status", payload.status);
+
+  formData.append("licenses[basic]", payload.licenses.basic);
+  formData.append("licenses[standard]", payload.licenses.standard);
+  formData.append("licenses[unlimited]", payload.licenses.unlimited);
+
+  formData.append("audio_preview", payload.audio_preview);
+  formData.append("wave_file", payload.wave_file);
+  formData.append("cover_image", payload.cover_image);
+
+  return apiClient<CreateBeatResponse>("/admin/create/beats", {
+    method: "POST",
+    token,
+    body: formData,
+    headers: {
+      // Let the browser set the correct Content-Type with boundary for multipart/form-data
+    },
+  });
+}
+
 
