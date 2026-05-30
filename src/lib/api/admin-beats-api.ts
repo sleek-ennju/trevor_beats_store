@@ -43,6 +43,7 @@ export type GetAdminBeatsParams = {
   genre?: string;
   category?: string;
   search?: string;
+  isfeatured?: string;
 };
 
 export type GetAdminBeatsData = {
@@ -60,6 +61,9 @@ function buildAdminBeatsQuery(params: GetAdminBeatsParams) {
   if (params.genre) searchParams.set("genre", params.genre);
   if (params.category) searchParams.set("category", params.category);
   if (params.search) searchParams.set("search", params.search);
+  if (params.isfeatured) {
+    searchParams.set("isfeatured", params.isfeatured);
+  }
 
   const queryString = searchParams.toString();
 

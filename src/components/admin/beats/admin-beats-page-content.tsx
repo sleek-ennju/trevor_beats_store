@@ -10,7 +10,7 @@ import {
   Plus,
   Search,
   ShoppingCart,
-  SlidersHorizontal,
+  // SlidersHorizontal,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils/utils";
@@ -79,6 +79,7 @@ export function AdminBeatsPageContent() {
 
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [featuredFilter, setFeaturedFilter] = useState("");
 
   const [uploadDrawerOpen, setUploadDrawerOpen] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
@@ -131,6 +132,7 @@ export function AdminBeatsPageContent() {
             page,
             limit,
             status: status || undefined,
+            isfeatured: featuredFilter || undefined,
           });
 
       const [beatsResponse, statsResponse] = await Promise.all([
@@ -150,7 +152,7 @@ export function AdminBeatsPageContent() {
     } finally {
       setLoading(false);
     }
-  }, [token, page, limit, status, search, showToast]);
+  }, [token, page, limit, status, search, featuredFilter, showToast]);
 
   const fetchBeatStats = useCallback(async () => {
     if (!token) return;
@@ -516,13 +518,27 @@ export function AdminBeatsPageContent() {
                 <option value="draft">Draft</option>
               </select>
 
-              <button
+              <select
+                value={featuredFilter}
+                disabled={Boolean(search.trim())}
+                onChange={(event) => {
+                  setFeaturedFilter(event.target.value);
+                  setPage(1);
+                }}
+                className="h-11 rounded-2xl border border-white/10 bg-black/20 px-4 text-sm text-white outline-none focus:border-primary/50 disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                <option value="">Featured: All</option>
+                <option value="true">Featured</option>
+                <option value="false">Not Featured</option>
+              </select>
+
+              {/* <button
                 type="button"
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/4 px-4 text-sm font-medium text-white/70 transition-colors hover:text-primary"
               >
                 <SlidersHorizontal className="h-4 w-4" />
                 Filter
-              </button>
+              </button> */}
             </div>
           </div>
 
