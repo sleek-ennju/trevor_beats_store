@@ -1,101 +1,160 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import {
-  MoreVertical,
-  Search,
-  ShoppingCart,
-  SlidersHorizontal,
+import { useCallback, useEffect, useState } from "react";
+import { 
+  Loader2, 
+  Search, 
+  ShoppingCart, 
+  // SlidersHorizontal 
 } from "lucide-react";
 
 import { cn } from "@/lib/utils/utils";
 import {
-  AdminOrderDetailsDrawer,
+  getAdminOrders,
+  getAdminSingleOrder,
+  searchAdminOrders,
   type AdminOrder,
-} from "@/components/admin/orders/admin-order-details-drawer";
+  type AdminSearchOrder,
+  type AdminSingleOrder,
+} from "@/lib/api/admin-orders-api";
 
-const orders: AdminOrder[] = [
-  {
-    id: "#10234",
-    customerName: "John Doe",
-    customerEmail: "john.doe@example.com",
-    beatName: "Trap Soul Beat",
-    licenseType: "Basic",
-    amount: 79.99,
-    paymentMethod: "Credit Card (Visa)",
-    status: "Paid",
-    date: "Jan 15, 2026",
-  },
-  {
-    id: "#10235",
-    customerName: "John Kelving Malachi",
-    customerEmail: "malachi@example.com",
-    beatName: "Midnight Vibes",
-    licenseType: "Unlimited",
-    amount: 150,
-    paymentMethod: "Paystack",
-    status: "Pending",
-    date: "May 24, 2026",
-  },
-  {
-    id: "#10236",
-    customerName: "Sarah Adams",
-    customerEmail: "sarah@example.com",
-    beatName: "Dark Trap Beat",
-    licenseType: "Standard",
-    amount: 150,
-    paymentMethod: "PayPal",
-    status: "Paid",
-    date: "May 24, 2026",
-  },
-  {
-    id: "#10237",
-    customerName: "David Elvis",
-    customerEmail: "david@example.com",
-    beatName: "Summer Breeze",
-    licenseType: "Unlimited",
-    amount: 150,
-    paymentMethod: "Stripe",
-    status: "Failed",
-    date: "May 24, 2026",
-  },
-  {
-    id: "#10238",
-    customerName: "Rhea Novak",
-    customerEmail: "rhea@example.com",
-    beatName: "Dark Trap Beat",
-    licenseType: "Standard",
-    amount: 150,
-    paymentMethod: "Crypto",
-    status: "Paid",
-    date: "May 24, 2026",
-  },
-];
+import { useAdminAuthStore } from "@/store/admin-auth-store";
+import { useCartToastStore } from "@/store/cart-toast-store";
+
+import { AdminOrderDetailsDrawer } from "@/components/admin/orders/admin-order-details-drawer";
+import { AdminOrderRowActions } from "./admin-order-row-actions";
+
+const DEFAULT_LIMIT = 5;
+
+type OrderRow = AdminOrder | AdminSearchOrder;
+
+function formatUSD(value: string | number) {
+  return `$${Number(value).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+function formatStatus(status: string) {
+  return status.charAt(0).toUpperCase() + status.slice(1);
+}
+
+function formatDate(date: string) {
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return date;
+  }
+
+  return parsedDate.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function getOrderNumber(order: OrderRow) {
+  return "order_number" in order ? order.order_number : order.reference;
+}
+
+function getOrderType(order: OrderRow) {
+  return "order_type" in order ? order.order_type ?? "Beat" : "Order";
+}
+
+function getItemCount(order: OrderRow) {
+  return "total_items" in order ? order.total_items : order.items_count;
+}
+
+function getPaymentMethod(order: OrderRow) {
+  return "payment_method" in order ? order.payment_method : "N/A";
+}
 
 export function AdminOrdersPageContent() {
-  const [selectedOrder, setSelectedOrder] = useState<AdminOrder | null>(null);
+  const token = useAdminAuthStore((state) => state.token);
+  const showToast = useCartToastStore((state) => state.showToast);
+
+  const [selectedOrder, setSelectedOrder] = useState<AdminSingleOrder | null>(null);
+  const [loadingSingleOrder, setLoadingSingleOrder] = useState(false);
+
+  const [orders, setOrders] = useState<OrderRow[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("");
 
-  const filteredOrders = useMemo(() => {
-    const query = search.trim().toLowerCase();
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(DEFAULT_LIMIT);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
 
-    if (!query) return orders;
+  const fetchOrders = useCallback(async () => {
+    if (!token) return;
 
-    return orders.filter((order) =>
-      [
-        order.id,
-        order.customerName,
-        order.customerEmail,
-        order.beatName,
-        order.licenseType,
-        order.status,
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(query)
-    );
-  }, [search]);
+    try {
+      setLoading(true);
+
+      const searchQuery = search.trim();
+
+      const response = searchQuery
+        ? await searchAdminOrders(token, {
+            page,
+            limit,
+            query: searchQuery,
+          })
+        : await getAdminOrders(token, {
+            page,
+            limit,
+            status: status || undefined,
+            payment_method: paymentMethod || undefined,
+          });
+
+      setOrders(response.data.data);
+      setTotal(response.data.pagination.total);
+      setTotalPages(response.data.pagination.total_pages);
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : "Could not load orders";
+
+      showToast(message);
+    } finally {
+      setLoading(false);
+    }
+  }, [token, page, limit, search, status, paymentMethod, showToast]);
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      void fetchOrders();
+    }, 350);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [fetchOrders]);
+
+  const handleViewOrder = async (orderUuid: string) => {
+    if (!token) {
+      showToast("Please login again");
+      return;
+    }
+
+    try {
+      setLoadingSingleOrder(true);
+      setSelectedOrder(null);
+
+      const response = await getAdminSingleOrder(token, orderUuid);
+
+      setSelectedOrder(response.data.data);
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : "Could not load order details";
+
+      showToast(message);
+    } finally {
+      setLoadingSingleOrder(false);
+    }
+  };
+
+  const firstItem = total === 0 ? 0 : (page - 1) * limit + 1;
+  const lastItem = Math.min(page * limit, total);
 
   return (
     <>
@@ -129,129 +188,261 @@ export function AdminOrdersPageContent() {
               <input
                 type="search"
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search orders..."
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setPage(1);
+                }}
+                placeholder="Search order, customer, or email..."
                 className="h-11 w-full rounded-2xl border border-white/10 bg-black/20 pl-11 pr-4 text-sm text-white outline-none placeholder:text-white/30 focus:border-primary/50 focus:ring-2 focus:ring-primary/15 sm:w-80"
               />
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row">
-              <select className="h-11 rounded-2xl border border-white/10 bg-black/20 px-4 text-sm text-white outline-none focus:border-primary/50">
-                <option>Status: All</option>
-                <option>Paid</option>
-                <option>Pending</option>
-                <option>Failed</option>
+              <select
+                value={status}
+                disabled={Boolean(search.trim())}
+                onChange={(event) => {
+                  setStatus(event.target.value);
+                  setPage(1);
+                }}
+                className="h-11 rounded-2xl border border-white/10 bg-black/20 px-4 text-sm text-white outline-none focus:border-primary/50 disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                <option value="">Status: All</option>
+                <option value="pending">Pending</option>
+                <option value="paid">Paid</option>
+                <option value="refund">Refund</option>
+                <option value="processing">Processing</option>
+                <option value="failed">Failed</option>
               </select>
 
-              <select className="h-11 rounded-2xl border border-white/10 bg-black/20 px-4 text-sm text-white outline-none focus:border-primary/50">
-                <option>Date: Newest First</option>
-                <option>Date: Oldest First</option>
+              <select
+                value={paymentMethod}
+                disabled={Boolean(search.trim())}
+                onChange={(event) => {
+                  setPaymentMethod(event.target.value);
+                  setPage(1);
+                }}
+                className="h-11 rounded-2xl border border-white/10 bg-black/20 px-4 text-sm text-white outline-none focus:border-primary/50 disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                <option value="">Payment: All</option>
+                <option value="stripe">Stripe</option>
+                <option value="paypal">PayPal</option>
+                <option value="crypto">Crypto</option>
+                <option value="paystack">Paystack</option>
               </select>
 
-              <button
+              {/* <button
                 type="button"
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/4 px-4 text-sm font-medium text-white/70 transition-colors hover:text-primary"
               >
                 <SlidersHorizontal className="h-4 w-4" />
                 Filters
-              </button>
+              </button> */}
             </div>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full min-w-295 table-fixed text-left">
-                <thead>
-                    <tr className="border-b border-white/10 text-xs uppercase tracking-[0.14em] text-white/35">
-                        <th className="w-36 px-6 py-4 font-medium">Order ID</th>
-                        <th className="w-72 px-6 py-4 font-medium">Customer Name</th>
-                        <th className="w-72 px-6 py-4 font-medium">Beat Name</th>
-                        <th className="w-44 px-6 py-4 font-medium">License Type</th>
-                        <th className="w-36 px-6 py-4 font-medium">Amount</th>
-                        <th className="w-36 px-6 py-4 font-medium">Status</th>
-                        <th className="w-44 px-6 py-4 font-medium">Date</th>
-                        <th className="w-28 px-6 py-4 text-right font-medium">Action</th>
-                    </tr>
-                </thead>
+              <thead>
+                <tr className="border-b border-white/10 text-xs uppercase tracking-[0.14em] text-white/35">
+                  <th className="w-44 px-6 py-4 font-medium">Order ID</th>
+                  <th className="w-72 px-6 py-4 font-medium">Customer</th>
+                  <th className="w-44 px-6 py-4 font-medium">Order Type</th>
+                  <th className="w-40 px-6 py-4 font-medium">Items</th>
+                  <th className="w-40 px-6 py-4 font-medium">Amount</th>
+                  <th className="w-40 px-6 py-4 font-medium">Payment</th>
+                  <th className="w-36 px-6 py-4 font-medium">Status</th>
+                  <th className="w-44 px-6 py-4 font-medium">Date</th>
+                  <th className="w-28 px-6 py-4 text-right font-medium">
+                    Action
+                  </th>
+                </tr>
+              </thead>
 
-                <tbody className="divide-y divide-white/10">
-                {filteredOrders.map((order) => (
-                    <tr key={order.id} className="text-sm text-white/65">
-                    <td className="px-6 py-5 font-semibold text-white">
-                        {order.id}
+              <tbody className="divide-y divide-white/10">
+                {loading ? (
+                  <tr>
+                    <td colSpan={9} className="px-6 py-16">
+                      <div className="flex flex-col items-center justify-center gap-3 text-center">
+                        <Loader2 className="h-7 w-7 animate-spin text-primary" />
+                        <p className="text-sm text-white/45">
+                          Loading orders...
+                        </p>
+                      </div>
                     </td>
-
-                    <td className="px-6 py-5">
-                        <p className="whitespace-nowrap font-medium text-white/85">
-                        {order.customerName}
+                  </tr>
+                ) : orders.length === 0 ? (
+                  <tr>
+                    <td colSpan={9} className="px-6 py-16">
+                      <div className="text-center">
+                        <p className="font-heading text-xl font-semibold text-white">
+                          No orders found
                         </p>
 
-                        <p className="mt-1 whitespace-nowrap text-xs text-white/35">
-                        {order.customerEmail}
+                        <p className="mt-2 text-sm text-white/45">
+                          Try changing your search or filters.
                         </p>
+                      </div>
                     </td>
+                  </tr>
+                ) : (
+                  orders.map((order) => {
+                    const orderNumber = getOrderNumber(order);
+                    const itemCount = getItemCount(order);
+                    const payment = getPaymentMethod(order);
 
-                    <td className="px-6 py-5">
-                        <p className="whitespace-nowrap font-medium text-white/80">
-                        {order.beatName}
-                        </p>
-                    </td>
+                    return (
+                      <tr key={order.uuid} className="text-sm text-white/65">
+                        <td className="px-6 py-5">
+                          <p title={orderNumber} className="font-semibold text-white truncate">
+                            {orderNumber}
+                          </p>
 
-                    <td className="px-6 py-5">
-                        <span className="inline-flex rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/70">
-                        {order.licenseType}
-                        </span>
-                    </td>
+                          <p className="mt-1 truncate text-xs text-white/35">
+                            {order.reference}
+                          </p>
+                        </td>
 
-                    <td className="px-6 py-5 whitespace-nowrap">
-                        ${order.amount.toFixed(2)}
-                    </td>
+                        <td className="px-6 py-5">
+                          <p className="whitespace-nowrap font-medium text-white/85">
+                            {order.customer_name}
+                          </p>
 
-                    <td className="px-6 py-5">
-                        <span
-                        className={cn(
-                            "inline-flex rounded-full px-3 py-1 text-xs font-semibold",
-                            order.status === "Paid" && "bg-primary/15 text-primary",
-                            order.status === "Pending" &&
-                            "bg-yellow-500/15 text-yellow-300",
-                            order.status === "Failed" && "bg-red-500/15 text-red-300"
-                        )}
-                        >
-                        {order.status}
-                        </span>
-                    </td>
+                          <p className="mt-1 whitespace-nowrap text-xs text-white/35">
+                            {order.customer_email}
+                          </p>
+                        </td>
 
-                    <td className="px-6 py-5 whitespace-nowrap text-white/45">
-                        {order.date}
-                    </td>
+                        <td className="px-6 py-5 capitalize">
+                          {getOrderType(order)}
+                        </td>
 
-                    <td className="px-6 py-5 text-right">
-                        <button
-                        type="button"
-                        onClick={() => setSelectedOrder(order)}
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/4 text-white/60 transition-colors hover:text-primary"
-                        >
-                        <MoreVertical className="h-4 w-4" />
-                        </button>
-                    </td>
-                    </tr>
-                ))}
-                </tbody>
+                        <td className="px-6 py-5 whitespace-nowrap">
+                          {itemCount} item{itemCount === 1 ? "" : "s"}
+                        </td>
+
+                        <td className="px-6 py-5 whitespace-nowrap font-semibold text-white/85">
+                          {formatUSD(order.total_amount)}
+                        </td>
+
+                        <td className="px-6 py-5 capitalize">{payment}</td>
+
+                        <td className="px-6 py-5">
+                          <span
+                            className={cn(
+                              "inline-flex rounded-full px-3 py-1 text-xs font-semibold",
+                              order.status === "paid" &&
+                                "bg-primary/15 text-primary",
+                              order.status === "pending" &&
+                                "bg-yellow-500/15 text-yellow-300",
+                              order.status === "processing" &&
+                                "bg-blue-500/15 text-blue-300",
+                              order.status === "refund" &&
+                                "bg-purple-500/15 text-purple-300",
+                              order.status === "failed" &&
+                                "bg-red-500/15 text-red-300"
+                            )}
+                          >
+                            {formatStatus(order.status)}
+                          </span>
+                        </td>
+
+                        <td className="px-6 py-5 whitespace-nowrap text-white/45">
+                          {formatDate(order.created_at)}
+                        </td>
+
+                        <td className="px-6 py-5 text-right">
+                          <AdminOrderRowActions
+                            order={{
+                              uuid: order.uuid,
+                              reference: order.reference,
+                              order_number: orderNumber,
+                              total_amount: order.total_amount,
+                              currency: order.currency,
+                              order_type: getOrderType(order),
+                              status: order.status,
+                              payment_method: payment,
+                              created_at: order.created_at,
+                              updated_at:
+                                "updated_at" in order
+                                  ? order.updated_at
+                                  : order.created_at,
+                              customer_uuid:
+                                "customer_uuid" in order
+                                  ? order.customer_uuid
+                                  : order.user_uuid,
+                              customer_name: order.customer_name,
+                              customer_email: order.customer_email,
+                              total_items: itemCount,
+                              transaction_reference:
+                                "transaction_reference" in order
+                                  ? order.transaction_reference
+                                  : null,
+                              transaction_method:
+                                "transaction_method" in order
+                                  ? order.transaction_method
+                                  : null,
+                              transaction_status:
+                                "transaction_status" in order
+                                  ? order.transaction_status
+                                  : null,
+                            }}
+                            onView={handleViewOrder}
+                            onRefresh={fetchOrders}
+                          />
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
             </table>
-            </div>
+          </div>
 
           <div className="flex flex-col gap-4 border-t border-white/10 px-5 py-4 text-sm text-white/45 sm:flex-row sm:items-center sm:justify-between">
-            <p>Showing 1 to {filteredOrders.length} of 60 Orders</p>
+            <p>
+              Showing {firstItem} to {lastItem} of {total} Orders
+            </p>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <span>Rows per page</span>
 
-              <select className="rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-white outline-none">
-                <option>5</option>
-                <option>10</option>
-                <option>20</option>
+              <select
+                value={limit}
+                onChange={(event) => {
+                  setLimit(Number(event.target.value));
+                  setPage(1);
+                }}
+                className="rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-white outline-none"
+              >
+                <option value={5}>5</option>
+                <option value={10}>10</option>
+                <option value={20}>20</option>
               </select>
 
-              <span className="ml-2">Page 1 of 12</span>
+              <span className="ml-2">
+                Page {page} of {totalPages}
+              </span>
+
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+                className="rounded-xl border border-white/10 bg-white/4 px-3 py-2 text-white/60 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
+              >
+                Prev
+              </button>
+
+              <button
+                type="button"
+                disabled={page >= totalPages}
+                onClick={() =>
+                  setPage((prev) => Math.min(totalPages, prev + 1))
+                }
+                className="rounded-xl border border-white/10 bg-white/4 px-3 py-2 text-white/60 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
+              >
+                Next
+              </button>
             </div>
           </div>
         </section>
@@ -259,7 +450,11 @@ export function AdminOrdersPageContent() {
 
       <AdminOrderDetailsDrawer
         order={selectedOrder}
-        onClose={() => setSelectedOrder(null)}
+        loading={loadingSingleOrder}
+        onClose={() => {
+          setSelectedOrder(null);
+          setLoadingSingleOrder(false);
+        }}
       />
     </>
   );
