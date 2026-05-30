@@ -18,10 +18,13 @@ import {
   getAdminBeats,
   getAdminBeatStats,
   getAdminSingleBeat,
+  searchAdminBeats,
   type AdminBeat,
   type AdminBeatStatus,
   type AdminBeatStatsData,
   type AdminSingleBeat,
+  updateAdminBeat,
+  createAdminBeat,
 } from "@/lib/api/admin-beats-api";
 import { useAdminAuthStore } from "@/store/admin-auth-store";
 import { useCartToastStore } from "@/store/cart-toast-store";
@@ -37,7 +40,7 @@ import { UploadBeatStepDetails } from "@/components/admin/beats/upload-beat-step
 import { UploadBeatStepPricing } from "@/components/admin/beats/upload-beat-step-pricing";
 import { UploadBeatStepFiles } from "@/components/admin/beats/upload-beat-step-files";
 import { UploadBeatReview } from "@/components/admin/beats/upload-beat-review";
-import { createAdminBeat } from "@/lib/api/admin-beats-api";
+
 
 const DEFAULT_LIMIT = 5;
 
@@ -80,6 +83,10 @@ export function AdminBeatsPageContent() {
   const [uploadDrawerOpen, setUploadDrawerOpen] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
 
+  const [formMode, setFormMode] = useState<"create" | "edit">("create");
+  const [editingBeatUuid, setEditingBeatUuid] = useState<string | null>(null);
+  
+
   const [uploadForm, setUploadForm] = useState<UploadBeatForm>(initialUploadBeatForm);
 
   const updateUploadForm = <K extends keyof UploadBeatForm>(
@@ -112,13 +119,22 @@ export function AdminBeatsPageContent() {
     try {
       setLoading(true);
 
+      const searchQuery = search.trim();
+
+      const beatsRequest = searchQuery
+        ? searchAdminBeats(token, {
+            page,
+            limit,
+            query: searchQuery,
+          })
+        : getAdminBeats(token, {
+            page,
+            limit,
+            status: status || undefined,
+          });
+
       const [beatsResponse, statsResponse] = await Promise.all([
-        getAdminBeats(token, {
-          page,
-          limit,
-          status: status || undefined,
-          search: search.trim() || undefined,
-        }),
+        beatsRequest,
         getAdminBeatStats(token),
       ]);
 
@@ -250,66 +266,152 @@ export function AdminBeatsPageContent() {
     setCurrentStep((prev) => Math.max(1, prev - 1));
   };
 
-  const handleCreateBeat = async () => {
-    try {
-      if (
-        !uploadForm.cover_image ||
-        !uploadForm.audio_preview ||
-        !uploadForm.wave_file
-      ) {
-        showToast("Missing required files");
-        return;
-      }
+  const handleSaveBeat = async () => {
+    if (!token) {
+      showToast("Please login again");
+      return;
+    }
 
+    try {
       setCreatingBeat(true);
 
-      if (!token) {
-        showToast("Please login again");
-        return;
+      if (formMode === "create") {
+        if (
+          !uploadForm.cover_image ||
+          !uploadForm.audio_preview ||
+          !uploadForm.wave_file
+        ) {
+          showToast("Missing required files");
+          return;
+        }
+
+        const response = await createAdminBeat(token, {
+          title: uploadForm.title,
+          description: uploadForm.description,
+          category: uploadForm.genre,
+          genre: uploadForm.genre,
+          mood: uploadForm.mood,
+          key_signature: uploadForm.key_signature,
+          bpm: uploadForm.bpm,
+          duration: uploadForm.duration,
+          status: uploadForm.status,
+          licenses: uploadForm.licenses,
+          cover_image: uploadForm.cover_image,
+          audio_preview: uploadForm.audio_preview,
+          wave_file: uploadForm.wave_file,
+        });
+
+        showToast(response.data.message || "Beat uploaded successfully");
       }
 
-      await createAdminBeat(token, {
-        title: uploadForm.title,
-        description: uploadForm.description,
-        category: uploadForm.category,
-        genre: uploadForm.genre,
-        mood: uploadForm.mood,
-        key_signature: uploadForm.key_signature,
-        bpm: uploadForm.bpm,
-        duration: uploadForm.duration,
-        status: uploadForm.status,
+      if (formMode === "edit") {
+        if (!editingBeatUuid) {
+          showToast("No beat selected for editing");
+          return;
+        }
 
-        licenses: {
-          basic: uploadForm.licenses.basic,
-          standard: uploadForm.licenses.standard,
-          unlimited: uploadForm.licenses.unlimited,
-        },
+        const response = await updateAdminBeat(token, editingBeatUuid, {
+          title: uploadForm.title,
+          description: uploadForm.description,
+          category: uploadForm.genre,
+          genre: uploadForm.genre,
+          mood: uploadForm.mood,
+          key_signature: uploadForm.key_signature,
+          bpm: uploadForm.bpm,
+          duration: uploadForm.duration,
+          status: uploadForm.status,
+          licenses: uploadForm.licenses,
+          ...(uploadForm.cover_image
+            ? { cover_image: uploadForm.cover_image }
+            : {}),
+          ...(uploadForm.audio_preview
+            ? { audio_preview: uploadForm.audio_preview }
+            : {}),
+          ...(uploadForm.wave_file ? { wave_file: uploadForm.wave_file } : {}),
+        });
 
-        cover_image: uploadForm.cover_image,
-        audio_preview: uploadForm.audio_preview,
-        wave_file: uploadForm.wave_file,
-      });
-
-      showToast("Beat uploaded successfully");
+        showToast(response.data.message || "Beat updated successfully");
+      }
 
       setUploadDrawerOpen(false);
-
       setCurrentStep(1);
-
+      setFormMode("create");
+      setEditingBeatUuid(null);
       setUploadForm(initialUploadBeatForm);
 
       await fetchBeats();
       await fetchBeatStats();
-    } catch (error) {
-      showToast(
-        error instanceof Error
-          ? error.message
-          : "Failed to upload beat"
-      );
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : "Could not save beat";
+
+      showToast(message);
     } finally {
       setCreatingBeat(false);
     }
   };
+
+  const handleEditBeat = async (beatUuid: string) => {
+    if (!token) {
+      showToast("Please login again");
+      return;
+    }
+
+    try {
+
+      const response = await getAdminSingleBeat(token, beatUuid);
+      const beat = response.data.data;
+
+      const basicLicense = beat.licenses.find(
+        (license) => license.license_tier === "basic"
+      );
+
+      const standardLicense = beat.licenses.find(
+        (license) => license.license_tier === "standard"
+      );
+
+      const unlimitedLicense = beat.licenses.find(
+        (license) => license.license_tier === "unlimited"
+      );
+
+      setFormMode("edit");
+      setEditingBeatUuid(beat.uuid);
+      setCurrentStep(1);
+
+      setUploadForm({
+        title: beat.title,
+        description: beat.description,
+        category: beat.genre,
+        genre: beat.genre,
+        mood: beat.mood,
+        key_signature: beat.key_signature,
+        bpm: String(beat.bpm),
+        duration: beat.duration,
+        status: beat.status as UploadBeatForm["status"],
+
+        licenses: {
+          basic: String(basicLicense?.price ?? ""),
+          standard: String(standardLicense?.price ?? ""),
+          unlimited: String(unlimitedLicense?.price ?? ""),
+        },
+
+        cover_image: null,
+        audio_preview: null,
+        wave_file: null,
+      });
+
+      setUploadDrawerOpen(true);
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : "Could not load beat for editing";
+
+      showToast(message);
+    } finally {
+      
+    }
+  };
+
+
 
   return (
     <>
@@ -331,7 +433,13 @@ export function AdminBeatsPageContent() {
 
           <button
             type="button"
-            onClick={() => setUploadDrawerOpen(true)}
+            onClick={() => {
+              setFormMode("create");
+              setEditingBeatUuid(null);
+              setUploadForm(initialUploadBeatForm);
+              setCurrentStep(1);
+              setUploadDrawerOpen(true);
+            }}
             className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
           >
             <Plus className="h-4 w-4" />
@@ -518,6 +626,7 @@ export function AdminBeatsPageContent() {
                         <AdminBeatRowActions
                           beat={beat}
                           onView={handleViewBeat}
+                          onEdit={handleEditBeat}
                           onRefresh={fetchBeats}
                         />
                       </td>
@@ -587,19 +696,20 @@ export function AdminBeatsPageContent() {
       <UploadBeatDrawer
         open={uploadDrawerOpen}
         step={currentStep}
+        mode={formMode}
+        submitting={creatingBeat}
         onClose={() => {
           if (creatingBeat) return;
 
           setUploadDrawerOpen(false);
-
           setCurrentStep(1);
-
+          setFormMode("create");
+          setEditingBeatUuid(null);
           setUploadForm(initialUploadBeatForm);
         }}
         onBack={handleUploadBack}
         onNext={handleUploadNext}
-        onSubmit={handleCreateBeat}
-        submitting={creatingBeat}
+        onSubmit={handleSaveBeat}
       >
        {currentStep === 1 && (
           <UploadBeatStepDetails

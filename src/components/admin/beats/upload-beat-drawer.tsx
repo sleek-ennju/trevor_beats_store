@@ -8,6 +8,7 @@ import { UploadBeatProgress } from "./upload-beat-progress";
 type UploadBeatDrawerProps = {
   open: boolean;
   step: number;
+  mode: "create" | "edit";
   submitting?: boolean;
   onClose: () => void;
   onBack: () => void;
@@ -19,6 +20,7 @@ type UploadBeatDrawerProps = {
 export function UploadBeatDrawer({
   open,
   step,
+  mode,
   submitting = false,
   onClose,
   onBack,
@@ -53,11 +55,13 @@ export function UploadBeatDrawer({
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <h2 className="font-heading text-2xl font-semibold text-white">
-                    Upload Beat
+                    {mode === "create" ? "Upload Beat" : "Edit Beat"}
                   </h2>
 
                   <p className="mt-1 text-sm text-white/45">
-                    Create a new beat for your store.
+                    {mode === "create"
+                      ? "Create a new beat for your store."
+                      : "Update this beat’s details, pricing, and files."}
                   </p>
                 </div>
 
@@ -82,21 +86,29 @@ export function UploadBeatDrawer({
             <div className="border-t border-white/10 px-6 py-4">
                 <div className="flex items-center justify-between gap-3">
                     <button
-                        type="button"
-                        disabled={step === 1 || submitting}
-                        onClick={onBack}
-                        className="rounded-2xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold text-white/60 transition-colors hover:text-white disabled:pointer-events-none disabled:opacity-40"
+                      type="button"
+                      disabled={step === 1 || submitting}
+                      onClick={onBack}
+                      className="rounded-2xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold text-white/60 transition-colors hover:text-white disabled:pointer-events-none disabled:opacity-40"
                     >
-                        Back
+                      Back
                     </button>
 
                     <button
-                        type="button"
-                        disabled={submitting}
-                        onClick={step === 4 ? onSubmit : onNext}
-                        className="rounded-2xl bg-primary px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-60"
+                      type="button"
+                      disabled={submitting}
+                      onClick={step === 4 ? onSubmit : onNext}
+                      className="rounded-2xl bg-primary px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-60"
                     >
-                        {step === 4 ? (submitting ? "Uploading..." : "Upload Beat") : "Continue"}
+                      {step === 4
+                        ? submitting
+                          ? mode === "create"
+                            ? "Uploading..."
+                            : "Saving..."
+                          : mode === "create"
+                            ? "Upload Beat"
+                            : "Save Changes"
+                        : "Continue"}
                     </button>
                 </div>
             </div>

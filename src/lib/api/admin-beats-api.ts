@@ -291,4 +291,122 @@ export async function createAdminBeat(
   });
 }
 
+// Admin Edit beat
+export type UpdateBeatResponse = {
+  success: boolean;
+  message: string;
+};
+
+export async function updateAdminBeat(
+  token: string,
+  beatUUID: string,
+  payload: Partial<CreateBeatPayload>
+) {
+  const formData = new FormData();
+
+  if (payload.title) {
+    formData.append("title", payload.title);
+  }
+
+  if (payload.description) {
+    formData.append("description", payload.description);
+  }
+
+  if (payload.category) {
+    formData.append("category", payload.category);
+  }
+
+  if (payload.genre) {
+    formData.append("genre", payload.genre);
+  }
+
+  if (payload.mood) {
+    formData.append("mood", payload.mood);
+  }
+
+  if (payload.key_signature) {
+    formData.append("key_signature", payload.key_signature);
+  }
+
+  if (payload.bpm) {
+    formData.append("bpm", payload.bpm);
+  }
+
+  if (payload.duration) {
+    formData.append("duration", payload.duration);
+  }
+
+  if (payload.status) {
+    formData.append("status", payload.status);
+  }
+
+  if (payload.licenses?.basic) {
+    formData.append(
+      "licenses[basic]",
+      payload.licenses.basic
+    );
+  }
+
+  if (payload.licenses?.standard) {
+    formData.append(
+      "licenses[standard]",
+      payload.licenses.standard
+    );
+  }
+
+  if (payload.licenses?.unlimited) {
+    formData.append(
+      "licenses[unlimited]",
+      payload.licenses.unlimited
+    );
+  }
+
+  if (payload.cover_image) {
+    formData.append(
+      "cover_image",
+      payload.cover_image
+    );
+  }
+
+  return apiClient<UpdateBeatResponse>(
+    `/admin/beats/${beatUUID}`,
+    {
+      method: "POST",
+      token,
+      body: formData,
+    }
+  );
+}
+
+
+// Admin search beats
+export type SearchAdminBeatsParams = {
+  page?: number;
+  limit?: number;
+  query: string;
+};
+
+function buildSearchBeatsQuery(params: SearchAdminBeatsParams) {
+  const searchParams = new URLSearchParams();
+
+  if (params.page) searchParams.set("page", String(params.page));
+  if (params.limit) searchParams.set("limit", String(params.limit));
+  searchParams.set("query", params.query);
+
+  return `?${searchParams.toString()}`;
+}
+
+export async function searchAdminBeats(
+  token: string,
+  params: SearchAdminBeatsParams
+) {
+  return apiClient<GetAdminBeatsData>(
+    `/admin/beats/search${buildSearchBeatsQuery(params)}`,
+    {
+      method: "GET",
+      token,
+    }
+  );
+}
+
 
