@@ -15,6 +15,7 @@ import {
 
 import { cn } from "@/lib/utils/utils";
 import type { AdminSingleOrder } from "@/lib/api/admin-orders-api";
+import { generateOrderInvoicePdf } from "@/lib/utils/generate-order-invoice-pdf";
 
 type AdminOrderDetailsDrawerProps = {
   order: AdminSingleOrder | null;
@@ -313,7 +314,13 @@ export function AdminOrderDetailsDrawer({
             <div className="border-t border-white/10 px-6 py-5">
               <button
                 type="button"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-primary/30 bg-primary/10 px-5 py-4 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-white"
+                disabled={!order || loading}
+                onClick={() => {
+                  if (!order) return;
+
+                  generateOrderInvoicePdf(order);
+                }}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-primary/30 bg-primary/10 px-5 py-4 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-white disabled:pointer-events-none disabled:opacity-50"
               >
                 <Download className="h-4 w-4" />
                 Download Invoice
