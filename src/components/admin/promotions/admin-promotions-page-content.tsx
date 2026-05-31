@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Loader2, Megaphone, Search, SlidersHorizontal } from "lucide-react";
+import { Loader2, Megaphone, Search } from "lucide-react";
 
 import { cn } from "@/lib/utils/utils";
 import {
@@ -249,13 +249,7 @@ export function AdminPromotionsPageContent() {
                 <option value="refund">Refund</option>
               </select>
 
-              <button
-                type="button"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/4 px-4 text-sm font-medium text-white/70 transition-colors hover:text-primary"
-              >
-                <SlidersHorizontal className="h-4 w-4" />
-                Filters
-              </button>
+              
             </div>
           </div>
 
