@@ -1,0 +1,92 @@
+"use client";
+
+import { Loader2, X } from "lucide-react";
+
+type EditBlockedDateModalProps = {
+  open: boolean;
+  date: string;
+  reason: string;
+  loading: boolean;
+  onDateChange: (value: string) => void;
+  onReasonChange: (value: string) => void;
+  onClose: () => void;
+  onSubmit: () => void;
+};
+
+export function EditBlockedDateModal({
+  open,
+  date,
+  reason,
+  loading,
+  onDateChange,
+  onReasonChange,
+  onClose,
+  onSubmit,
+}: EditBlockedDateModalProps) {
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-9999 flex items-center justify-center bg-black/75 px-4 backdrop-blur-sm">
+      <div className="w-full max-w-md rounded-4xl border border-white/10 bg-[#07100b] p-5 shadow-2xl">
+        <div className="mb-5 flex items-center justify-between gap-4">
+          <div>
+            <h2 className="font-heading text-xl font-semibold text-white">
+              Edit Blocked Date
+            </h2>
+
+            <p className="mt-1 text-sm text-white/45">
+              Update the full-day blocked availability.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            disabled={loading}
+            onClick={onClose}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white/60 transition-colors hover:text-white disabled:pointer-events-none disabled:opacity-50"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="space-y-4">
+          <input
+            type="date"
+            value={date}
+            onChange={(event) => onDateChange(event.target.value)}
+            className="h-12 w-full rounded-2xl border border-white/10 bg-black/25 px-4 text-sm text-white outline-none focus:border-primary/50"
+          />
+
+          <textarea
+            value={reason}
+            onChange={(event) => onReasonChange(event.target.value)}
+            placeholder="Reason..."
+            rows={4}
+            className="w-full resize-none rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-primary/50"
+          />
+        </div>
+
+        <div className="mt-5 flex justify-end gap-3">
+          <button
+            type="button"
+            disabled={loading}
+            onClick={onClose}
+            className="rounded-2xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold text-white/60 transition-colors hover:text-white disabled:pointer-events-none disabled:opacity-50"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            disabled={loading}
+            onClick={onSubmit}
+            className="inline-flex items-center gap-2 rounded-2xl bg-primary px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-70"
+          >
+            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+            Save Changes
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

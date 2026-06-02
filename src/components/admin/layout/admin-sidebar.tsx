@@ -6,6 +6,7 @@ import {
   // BarChart3,
   Bell,
   CalendarDays,
+  CalendarRange,
   Disc3,
   LayoutDashboard,
   LogOut,
@@ -13,7 +14,7 @@ import {
   Music2,
   Settings,
   ShoppingBag,
-  Users,
+  // Users,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils/utils";
@@ -53,10 +54,15 @@ const navItems = [
     href: "/admin/promotions",
     icon: Megaphone,
   },
+  // {
+  //   label: "Customers",
+  //   href: "/admin/customers",
+  //   icon: Users,
+  // },
   {
-    label: "Customers",
-    href: "/admin/customers",
-    icon: Users,
+    label: "Availability",
+    href: "/admin/availability",
+    icon: CalendarRange,
   },
   {
     label: "Notifications",
