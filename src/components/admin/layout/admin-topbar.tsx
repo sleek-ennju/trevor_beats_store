@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Bell, Menu, Search } from "lucide-react";
+import { Bell, Menu, } from "lucide-react";
 
 import { cn } from "@/lib/utils/utils";
 import { useAdminAuthStore } from "@/store/admin-auth-store";
@@ -193,18 +193,7 @@ export function AdminTopbar() {
               Welcome back{admin?.name ? `, ${admin.name}` : ""}
             </h1>
           </div>
-
-          <div className="hidden min-w-0 max-w-md flex-1 md:block">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />
-
-              <input
-                type="search"
-                placeholder="Search dashboard..."
-                className="h-11 w-full rounded-2xl border border-white/10 bg-white/4 pl-11 pr-4 text-sm text-white outline-none placeholder:text-white/30 focus:border-primary/50 focus:ring-2 focus:ring-primary/15"
-              />
-            </div>
-          </div>
+          
 
           <div className="flex items-center gap-3">
             <div ref={dropdownRef} className="relative">
