@@ -5,7 +5,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import {
   // BarChart3,
   Bell,
-  CalendarDays,
+  // CalendarDays,
   CalendarRange,
   Disc3,
   LayoutDashboard,
@@ -39,11 +39,11 @@ const navItems = [
     href: "/admin/orders",
     icon: ShoppingBag,
   },
-  {
-    label: "Bookings",
-    href: "/admin/bookings",
-    icon: CalendarDays,
-  },
+  // {
+  //   label: "Bookings",
+  //   href: "/admin/bookings",
+  //   icon: CalendarDays,
+  // },
   {
     label: "Services",
     href: "/admin/services",
