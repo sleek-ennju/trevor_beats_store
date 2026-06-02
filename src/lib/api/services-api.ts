@@ -6,17 +6,6 @@ export type ServicePaymentMethod =
   | "crypto"
   | "paystack";
 
-export type SubmitMixMasteringPayload = {
-  fullname: string;
-  email: string;
-  currency: "USD";
-  amount: number;
-  description: string;
-  service_type: "mix_mastering";
-  backup: boolean;
-  payment_method: ServicePaymentMethod;
-};
-
 export type SubmitServicePaymentResponse = {
   success: boolean;
   message: string;
@@ -25,14 +14,40 @@ export type SubmitServicePaymentResponse = {
   order_uuid: string;
 };
 
+
+
+export type MixMasteringPayload = {
+  fullname: string;
+  email: string;
+  currency: string;
+  amount: number;
+  description: string;
+  service_type: "mix_mastering";
+  backup: boolean;
+  payment_method: ServicePaymentMethod;
+  file: File;
+};
+
 export async function submitMixMastering(
-  payload: SubmitMixMasteringPayload,
+  payload: MixMasteringPayload,
   token: string
 ) {
+  const formData = new FormData();
+
+  formData.append("fullname", payload.fullname);
+  formData.append("email", payload.email);
+  formData.append("currency", payload.currency);
+  formData.append("amount", String(payload.amount));
+  formData.append("description", payload.description);
+  formData.append("service_type", payload.service_type);
+  formData.append("backup", String(payload.backup));
+  formData.append("payment_method", payload.payment_method);
+  formData.append("file", payload.file);
+
   return apiClient<SubmitServicePaymentResponse>("/submit/mix_mastering", {
     method: "POST",
     token,
-    body: JSON.stringify(payload),
+    body: formData,
   });
 }
 

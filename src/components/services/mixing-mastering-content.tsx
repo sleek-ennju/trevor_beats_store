@@ -24,6 +24,7 @@ type FormState = {
   email: string;
   description: string;
   backup: boolean;
+  file: File | null;
 };
 
 const initialForm: FormState = {
@@ -31,6 +32,7 @@ const initialForm: FormState = {
   email: "",
   description: "",
   backup: false,
+  file: null,
 };
 
 function formatUSD(value: number) {
@@ -55,7 +57,7 @@ export function MixingMasteringContent() {
     t("hero.highlights.turnaround"),
     t("hero.highlights.filesNeeded"),
     t("hero.highlights.revisions"),
-    t("hero.highlights.delivery"),
+    t("hero.highlights.secureUpload"),
   ];
 
   useEffect(() => {
@@ -64,8 +66,11 @@ export function MixingMasteringContent() {
     if (!savedDraft) return;
 
     try {
-      const parsed = JSON.parse(savedDraft) as FormState;
-      setForm(parsed);
+      const parsed = JSON.parse(savedDraft) as Omit<FormState, "file">;
+      setForm({
+        ...parsed,
+        file: null,
+      });
     } catch {
       sessionStorage.removeItem(MIXING_MASTERING_DRAFT_KEY);
     }
@@ -91,6 +96,10 @@ export function MixingMasteringContent() {
     if (!form.fullname.trim()) return t("validation.fullname");
     if (!form.email.trim()) return t("validation.email");
 
+    if (!form.file) {
+      return "Please upload your stems file";
+    }
+
     return "";
   };
 
@@ -105,7 +114,12 @@ export function MixingMasteringContent() {
     if (!isAuthenticated) {
       sessionStorage.setItem(
         MIXING_MASTERING_DRAFT_KEY,
-        JSON.stringify(form)
+        JSON.stringify({
+          fullname: form.fullname,
+          email: form.email,
+          description: form.description,
+          backup: form.backup,
+        })
       );
 
       showToast(t("toast.signInToBook"));
@@ -131,6 +145,11 @@ export function MixingMasteringContent() {
       return;
     }
 
+    if (!form.file) {
+      showToast("Please upload your stems file");
+      return;
+    }
+
     try {
       setProcessingMethod(paymentMethod);
 
@@ -144,6 +163,7 @@ export function MixingMasteringContent() {
           service_type: "mix_mastering",
           backup: form.backup,
           payment_method: paymentMethod,
+          file: form.file,
         },
         token
       );
@@ -277,6 +297,33 @@ export function MixingMasteringContent() {
 
               <div>
                 <label className="text-sm font-medium text-muted-foreground">
+                  Upload Stems File
+                </label>
+
+                <label className="mt-2 flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-border bg-background px-4 py-6 text-center transition-colors hover:border-primary">
+                  <FileAudio className="h-8 w-8 text-primary" />
+
+                  <span className="mt-3 text-sm font-medium text-foreground">
+                    {form.file ? form.file.name : "Click to upload stems file"}
+                  </span>
+
+                  <span className="mt-1 text-xs text-muted-foreground">
+                    WAV, MP3, ZIP, FLAC, AIFF
+                  </span>
+
+                  <input
+                    type="file"
+                    className="hidden"
+                    accept=".wav,.mp3,.zip,.flac,.aiff,.rar"
+                    onChange={(event) =>
+                      updateForm("file", event.target.files?.[0] ?? null)
+                    }
+                  />
+                </label>
+              </div>
+
+              <div>
+                <label className="text-sm font-medium text-muted-foreground">
                   {t("form.backup")}
                 </label>
 
@@ -383,7 +430,7 @@ export function MixingMasteringContent() {
                   type="button"
                   disabled={processingMethod !== null}
                   onClick={() => handlePayment("stripe")}
-                  className="group flex w-full items-center justify-center rounded-xl border border-[#635BFF]/15 bg-white px-4 py-4 shadow-sm transition-all duration-300 hover:border-[#635BFF]/35 hover:shadow-[0_0_25px_rgba(99,91,255,0.12)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70 dark:bg-[#0F1115]"
+                  className="group flex w-full items-center justify-center rounded-xl border border-[#635BFF]/25 bg-white px-4 py-4 shadow-sm transition-all duration-300 hover:border-[#635BFF]/45 hover:shadow-[0_0_25px_rgba(99,91,255,0.12)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70 dark:border-[#635BFF]/35 dark:bg-white dark:shadow-[0_0_20px_rgba(99,91,255,0.10)] dark:hover:border-[#635BFF]/60 dark:hover:shadow-[0_0_28px_rgba(99,91,255,0.18)]"
                 >
                   {processingMethod === "stripe" ? (
                     <span className="font-semibold text-foreground">
@@ -404,7 +451,7 @@ export function MixingMasteringContent() {
                   type="button"
                   disabled={processingMethod !== null}
                   onClick={() => handlePayment("paystack")}
-                  className="group flex w-full items-center justify-center rounded-xl border border-[#00C3F7]/15 bg-white px-4 py-4 shadow-sm transition-all duration-300 hover:border-[#00C3F7]/35 hover:shadow-[0_0_25px_rgba(0,195,247,0.12)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70 dark:bg-[#0F1115]"
+                  className="group flex w-full items-center justify-center rounded-xl border border-[#00C3F7]/25 bg-white px-4 py-4 shadow-sm transition-all duration-300 hover:border-[#00C3F7]/45 hover:shadow-[0_0_25px_rgba(0,195,247,0.12)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70 dark:border-[#00C3F7]/35 dark:bg-white dark:shadow-[0_0_20px_rgba(0,195,247,0.10)] dark:hover:border-[#00C3F7]/60 dark:hover:shadow-[0_0_28px_rgba(0,195,247,0.18)]"
                 >
                   {processingMethod === "paystack" ? (
                     <span className="font-semibold text-foreground">
