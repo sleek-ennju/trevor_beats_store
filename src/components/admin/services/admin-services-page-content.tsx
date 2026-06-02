@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, Music2, Search } from "lucide-react";
 
 import {
@@ -20,6 +21,9 @@ const DEFAULT_LIMIT = 5;
 export function AdminServicesPageContent() {
     const token = useAdminAuthStore((state) => state.token);
     const showToast = useCartToastStore((state) => state.showToast);
+    const searchParams = useSearchParams();
+    const serviceUuidFromUrl = searchParams.get("service");
+    const lastOpenedServiceRef = useRef<string | null>(null);
 
     const [services, setServices] = useState<AdminSessionService[]>([]);
     const [loading, setLoading] = useState(true);
@@ -75,27 +79,42 @@ export function AdminServicesPageContent() {
     const firstItem = total === 0 ? 0 : (page - 1) * limit + 1;
     const lastItem = Math.min(page * limit, total);
 
-    const handleViewService = async (serviceUuid: string) => {
-        if (!token) {
+    const handleViewService = useCallback(
+        async (serviceUuid: string) => {
+            if (!token) {
             showToast("Please login again");
             return;
-        }
+            }
 
-        try {
+            try {
             setLoadingSingleService(true);
             setSelectedService(null);
 
             const response = await getAdminSingleSessionService(token, serviceUuid);
 
             setSelectedService(response.data.data);
-        } catch (error: unknown) {
+            } catch (error: unknown) {
             showToast(
-            error instanceof Error ? error.message : "Could not load service details"
+                error instanceof Error ? error.message : "Could not load service details"
             );
-        } finally {
+            } finally {
             setLoadingSingleService(false);
+            }
+        },
+        [token, showToast]
+    );
+
+    useEffect(() => {
+        if (!serviceUuidFromUrl) return;
+
+        if (lastOpenedServiceRef.current === serviceUuidFromUrl) {
+            return;
         }
-    };
+
+        lastOpenedServiceRef.current = serviceUuidFromUrl;
+
+        void handleViewService(serviceUuidFromUrl);
+    }, [serviceUuidFromUrl, handleViewService]);
 
     function getServiceStatusClasses(status: string) {
         switch (status) {

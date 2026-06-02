@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { 
   Loader2, 
   Search, 
@@ -72,6 +73,9 @@ function getPaymentMethod(order: OrderRow) {
 export function AdminOrdersPageContent() {
   const token = useAdminAuthStore((state) => state.token);
   const showToast = useCartToastStore((state) => state.showToast);
+  const searchParams = useSearchParams();
+  const orderUuidFromUrl = searchParams.get("order");
+  const lastOpenedOrderRef = useRef<string | null>(null);
 
   const [selectedOrder, setSelectedOrder] = useState<AdminSingleOrder | null>(null);
   const [loadingSingleOrder, setLoadingSingleOrder] = useState(false);
@@ -130,28 +134,43 @@ export function AdminOrdersPageContent() {
     return () => window.clearTimeout(timeoutId);
   }, [fetchOrders]);
 
-  const handleViewOrder = async (orderUuid: string) => {
-    if (!token) {
-      showToast("Please login again");
-      return;
-    }
+  const handleViewOrder = useCallback(
+    async (orderUuid: string) => {
+      if (!token) {
+        showToast("Please login again");
+        return;
+      }
 
-    try {
-      setLoadingSingleOrder(true);
-      setSelectedOrder(null);
+      try {
+        setLoadingSingleOrder(true);
+        setSelectedOrder(null);
 
-      const response = await getAdminSingleOrder(token, orderUuid);
+        const response = await getAdminSingleOrder(token, orderUuid);
 
-      setSelectedOrder(response.data.data);
-    } catch (error: unknown) {
-      const message =
-        error instanceof Error ? error.message : "Could not load order details";
+        setSelectedOrder(response.data.data);
+      } catch (error: unknown) {
+        const message =
+          error instanceof Error ? error.message : "Could not load order details";
 
-      showToast(message);
-    } finally {
-      setLoadingSingleOrder(false);
-    }
-  };
+        showToast(message);
+      } finally {
+        setLoadingSingleOrder(false);
+      }
+    },
+    [token, showToast]
+);
+
+useEffect(() => {
+  if (!orderUuidFromUrl) return;
+
+  if (lastOpenedOrderRef.current === orderUuidFromUrl) {
+    return;
+  }
+
+  lastOpenedOrderRef.current = orderUuidFromUrl;
+
+  void handleViewOrder(orderUuidFromUrl);
+}, [orderUuidFromUrl, handleViewOrder]);
 
   const firstItem = total === 0 ? 0 : (page - 1) * limit + 1;
   const lastItem = Math.min(page * limit, total);

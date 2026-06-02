@@ -55,6 +55,25 @@ function formatTypeLabel(type: string) {
 
 function getSafeDestination(link: string | null | undefined) {
   if (!link || link === "null") return "/admin";
+
+  const serviceMatch = link.match(/\/admin\/services\/([^/?#]+)/);
+
+  if (serviceMatch?.[1]) {
+    return `/admin/services?service=${serviceMatch[1]}`;
+  }
+
+  const orderMatch = link.match(/\/admin\/orders\/([^/?#]+)/);
+
+  if (orderMatch?.[1]) {
+    return `/admin/orders?order=${orderMatch[1]}`;
+  }
+
+  const promotionMatch = link.match(/\/admin\/promotions\/([^/?#]+)/);
+
+  if (promotionMatch?.[1]) {
+    return `/admin/promotions?promotion=${promotionMatch[1]}`;
+  }
+
   return link;
 }
 

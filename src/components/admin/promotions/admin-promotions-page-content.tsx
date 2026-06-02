@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Loader2, Megaphone, Search } from "lucide-react";
 
 import { cn } from "@/lib/utils/utils";
@@ -105,6 +106,9 @@ function toAdminPromotion(promotion: PromotionRow): AdminPromotion {
 export function AdminPromotionsPageContent() {
   const token = useAdminAuthStore((state) => state.token);
   const showToast = useCartToastStore((state) => state.showToast);
+  const searchParams = useSearchParams();
+  const promotionUuidFromUrl = searchParams.get("promotion");
+  const lastOpenedPromotionRef = useRef<string | null>(null);
 
   const [selectedPromotion, setSelectedPromotion] =
     useState<AdminSinglePromotion | null>(null);
@@ -162,30 +166,45 @@ export function AdminPromotionsPageContent() {
     return () => window.clearTimeout(timeoutId);
   }, [fetchPromotions]);
 
-  const handleViewPromotion = async (promotionUuid: string) => {
-    if (!token) {
-      showToast("Please login again");
+  const handleViewPromotion = useCallback(
+    async (promotionUuid: string) => {
+      if (!token) {
+        showToast("Please login again");
+        return;
+      }
+
+      try {
+        setLoadingSinglePromotion(true);
+        setSelectedPromotion(null);
+
+        const response = await getAdminSinglePromotion(token, promotionUuid);
+
+        setSelectedPromotion(response.data.data);
+      } catch (error: unknown) {
+        const message =
+          error instanceof Error
+            ? error.message
+            : "Could not load promotion details";
+
+        showToast(message);
+      } finally {
+        setLoadingSinglePromotion(false);
+      }
+    },
+    [token, showToast]
+  );
+
+  useEffect(() => {
+    if (!promotionUuidFromUrl) return;
+
+    if (lastOpenedPromotionRef.current === promotionUuidFromUrl) {
       return;
     }
 
-    try {
-      setLoadingSinglePromotion(true);
-      setSelectedPromotion(null);
+    lastOpenedPromotionRef.current = promotionUuidFromUrl;
 
-      const response = await getAdminSinglePromotion(token, promotionUuid);
-
-      setSelectedPromotion(response.data.data);
-    } catch (error: unknown) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : "Could not load promotion details";
-
-      showToast(message);
-    } finally {
-      setLoadingSinglePromotion(false);
-    }
-  };
+    void handleViewPromotion(promotionUuidFromUrl);
+  }, [promotionUuidFromUrl, handleViewPromotion]);
 
   const firstItem = total === 0 ? 0 : (page - 1) * limit + 1;
   const lastItem = Math.min(page * limit, total);
