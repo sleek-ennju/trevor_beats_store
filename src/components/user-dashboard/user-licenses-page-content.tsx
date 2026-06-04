@@ -5,7 +5,7 @@ import Image from "next/image";
 import { BadgeCheck, Loader2, Search } from "lucide-react";
 
 import {
-  downloadUserPurchasedBeat,
+  downloadUserPurchasedBeatFile,
   getSingleUserLicense,
   getUserBeatLicenses,
   type UserLicenseRecord,
@@ -106,34 +106,39 @@ export function UserLicensesPageContent() {
     }
   };
 
-  const handleDownload = async (licenseUuid: string) => {
-    if (!token) {
-      showToast("Please login again");
-      return;
-    }
+ const handleDownload = async (licenseUuid: string) => {
+  if (!token) {
+    showToast("Please login again");
+    return;
+  }
 
-    try {
-      setDownloadingLicenseUuid(licenseUuid);
+  try {
+    setDownloadingLicenseUuid(licenseUuid);
 
-      const response = await downloadUserPurchasedBeat(token, licenseUuid);
+    const blob = await downloadUserPurchasedBeatFile(token, licenseUuid);
 
-      showToast(response.data.message || "Download ready");
+    const url = window.URL.createObjectURL(blob);
 
-      window.open(
-        response.data.data.download_url,
-        "_blank",
-        "noopener,noreferrer"
-      );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "trevor-beats-download.wav";
+    document.body.appendChild(link);
+    link.click();
 
-      await fetchLicenses();
-    } catch (error: unknown) {
-      showToast(
-        error instanceof Error ? error.message : "Could not download beat"
-      );
-    } finally {
-      setDownloadingLicenseUuid(null);
-    }
-  };
+    link.remove();
+    window.URL.revokeObjectURL(url);
+
+    showToast("Download started");
+
+    await fetchLicenses();
+  } catch (error: unknown) {
+    showToast(
+      error instanceof Error ? error.message : "Could not download beat"
+    );
+  } finally {
+    setDownloadingLicenseUuid(null);
+  }
+};
 
   const firstItem = total === 0 ? 0 : (page - 1) * limit + 1;
   const lastItem = Math.min(page * limit, total);

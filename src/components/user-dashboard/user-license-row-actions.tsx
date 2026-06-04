@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Eye, MoreVertical } from "lucide-react";
-// import { Download, Eye, Loader2, MoreVertical } from "lucide-react";
+
 
 import type { UserLicenseRecord } from "@/lib/api/user-dashboard-api";
 import { cn } from "@/lib/utils/utils";
@@ -17,15 +17,14 @@ type UserLicenseRowActionsProps = {
 export function UserLicenseRowActions({
   license,
   onView,
-//   onDownload,
-//   downloading,
+
 }: UserLicenseRowActionsProps) {
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
 
   const licenseUuid = license.license.uuid;
   const beatTitle = license.beat.title;
-//   const canDownload = license.license.is_active;
+
 
   useEffect(() => {
     const handlePointerDown = (event: MouseEvent) => {
@@ -64,19 +63,7 @@ export function UserLicenseRowActions({
               onView(licenseUuid);
             }}
           />
-
-          {/* <ActionButton
-            icon={downloading ? Loader2 : Download}
-            label={downloading ? "Preparing..." : "Download beat"}
-            loading={downloading}
-            muted={!canDownload}
-            onClick={() => {
-              if (!canDownload || downloading) return;
-
-              setOpen(false);
-              onDownload(licenseUuid);
-            }}
-          /> */}
+          
         </div>
       )}
     </div>
