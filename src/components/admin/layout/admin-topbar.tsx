@@ -17,6 +17,32 @@ import {
 } from "@/lib/api/admin-notifications-api";
 import { Link } from "@/i18n/navigation";
 
+function getSafeAdminNotificationDestination(link: string | null | undefined) {
+  if (!link || link === "null") return "/admin";
+
+  if (link.includes("?")) return link;
+
+  const serviceMatch = link.match(/\/admin\/services\/([^/?#]+)/);
+
+  if (serviceMatch?.[1]) {
+    return `/admin/services?service=${serviceMatch[1]}`;
+  }
+
+  const orderMatch = link.match(/\/admin\/orders\/([^/?#]+)/);
+
+  if (orderMatch?.[1]) {
+    return `/admin/orders?order=${orderMatch[1]}`;
+  }
+
+  const promotionMatch = link.match(/\/admin\/promotions\/([^/?#]+)/);
+
+  if (promotionMatch?.[1]) {
+    return `/admin/promotions?promotion=${promotionMatch[1]}`;
+  }
+
+  return link;
+}
+
 export function AdminTopbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -118,10 +144,7 @@ export function AdminTopbar() {
   const handleNotificationClick = async ( notification: AdminNotification ) => {
     if (!token) return;
 
-    const destination =
-      notification.link && notification.link !== "null"
-        ? notification.link
-        : "/admin";
+    const destination = getSafeAdminNotificationDestination(notification.link);
 
     try {
       if (!notification.isRead) {

@@ -11,8 +11,6 @@ import { removeLocaleFromPath } from "@/lib/utils/remove-locale-from-path";
 const navItems = [
   { labelKey: "beats", href: "/beats" },
   { labelKey: "services", href: "/services" },
-  { labelKey: "studioBooking", href: "/services/studio-booking" },
-  // { labelKey: "promotion", href: "/services/music-promotion" },
   { labelKey: "signup", href: "/signup" },
 ] as const;
 

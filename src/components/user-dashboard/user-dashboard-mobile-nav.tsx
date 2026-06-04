@@ -54,7 +54,7 @@ const websiteNavItems = [
   },
   {
     label: "Book Studio",
-    href: "/studio-booking",
+    href: "/services/studio-booking",
     icon: CalendarDays,
   },
 ];

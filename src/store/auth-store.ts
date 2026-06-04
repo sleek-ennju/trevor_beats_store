@@ -37,11 +37,13 @@ type AuthState = {
   user: AuthUser | null;
   token: string | null;
   isAuthenticated: boolean;
+  hasHydrated: boolean;
 
   login: (email: string, password: string) => Promise<string>;
   register: (payload: RegisterPayload) => Promise<string>;
   loginWithGoogle: () => Promise<string>;
   logout: () => Promise<void>;
+  setHasHydrated: (value: boolean) => void;
 };
 
 function getUserId(data: AuthResponseData): string {
@@ -64,6 +66,11 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       token: null,
       isAuthenticated: false,
+      hasHydrated: false,
+
+      setHasHydrated: (value) => {
+        set({ hasHydrated: value });
+      },
 
       login: async (email, password) => {
         const response = await apiClient<AuthResponseData>("/auth/login", {
@@ -132,6 +139,9 @@ export const useAuthStore = create<AuthState>()(
         token: state.token,
         isAuthenticated: state.isAuthenticated,
       }),
+      onRehydrateStorage: () => (state) => {
+        state?.setHasHydrated(true);
+      },
     }
   )
 );
