@@ -3,9 +3,7 @@
 import Image from "next/image";
 import { Link, usePathname } from "@/i18n/navigation";
 import {
-  // BarChart3,
   Bell,
-  // CalendarDays,
   CalendarRange,
   Disc3,
   LayoutDashboard,
@@ -14,7 +12,6 @@ import {
   Music2,
   Settings,
   ShoppingBag,
-  // Users,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils/utils";
@@ -39,11 +36,6 @@ const navItems = [
     href: "/admin/orders",
     icon: ShoppingBag,
   },
-  // {
-  //   label: "Bookings",
-  //   href: "/admin/bookings",
-  //   icon: CalendarDays,
-  // },
   {
     label: "Services",
     href: "/admin/services",
@@ -54,11 +46,6 @@ const navItems = [
     href: "/admin/promotions",
     icon: Megaphone,
   },
-  // {
-  //   label: "Customers",
-  //   href: "/admin/customers",
-  //   icon: Users,
-  // },
   {
     label: "Availability",
     href: "/admin/availability",

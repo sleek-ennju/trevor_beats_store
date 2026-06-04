@@ -1,7 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, LogOut, Settings, ShoppingBag, User } from "lucide-react";
+import {
+  BadgeCheck,
+  ChevronDown,
+  LayoutDashboard,
+  LogOut,
+  Settings,
+  User,
+} from "lucide-react";
 
 import { cn } from "@/lib/utils/utils";
 import { useAuthStore } from "@/store/auth-store";
@@ -40,11 +48,6 @@ export function AuthDropdown({ className }: AuthDropdownProps) {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
-
-  const handlePlaceholderClick = (label: string) => {
-    setOpen(false);
-    showToast(t("availableSoon", { label }));
-  };
 
   const handleLogout = async () => {
     await logout();
@@ -91,23 +94,34 @@ export function AuthDropdown({ className }: AuthDropdownProps) {
           </div>
 
           <div className="p-2">
-            <button
-              type="button"
-              onClick={() => handlePlaceholderClick("My purchases")}
+            <Link
+              href="/dashboard"
+              onClick={() => setOpen(false)}
               className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-foreground transition-colors hover:bg-muted"
             >
-              <ShoppingBag className="h-4 w-4 text-primary" />
-              {t("myPurchases")}
-            </button>
+              <LayoutDashboard className="h-4 w-4 text-primary" />
+              {t("dashboard")}
+            </Link>
 
-            <button
-              type="button"
-              onClick={() => handlePlaceholderClick("Account settings")}
+            <Link
+              href="/dashboard/licenses"
+              onClick={() => setOpen(false)}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-foreground transition-colors hover:bg-muted"
+            >
+              <BadgeCheck className="h-4 w-4 text-primary" />
+              {t("myLicenses")}
+            </Link>
+
+            <Link
+              href="/dashboard/settings"
+              onClick={() => setOpen(false)}
               className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-foreground transition-colors hover:bg-muted"
             >
               <Settings className="h-4 w-4 text-primary" />
               {t("accountSettings")}
-            </button>
+            </Link>
+
+            <div className="my-2 h-px bg-border" />
 
             <button
               type="button"

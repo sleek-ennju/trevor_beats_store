@@ -13,12 +13,12 @@
     "closeMenuOverlay": "Close menu overlay",
     "mobileMenu": "Mobile menu"
   },
-  "AuthDropdown": {
-    "myPurchases": "My Purchases",
+    "AuthDropdown": {
+    "dashboard": "Dashboard",
+    "myLicenses": "My Licenses",
     "accountSettings": "Account Settings",
     "logout": "Logout",
-    "loggedOut": "Logged out",
-    "availableSoon": "{label} will be available soon"
+    "loggedOut": "You have been logged out"
   },
     "NavSearch": {
     "label": "Search for beats",

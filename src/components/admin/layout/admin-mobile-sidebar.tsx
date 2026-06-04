@@ -3,8 +3,8 @@
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  BarChart3,
-  CalendarDays,
+  Bell,
+  CalendarRange,
   Disc3,
   LayoutDashboard,
   LogOut,
@@ -12,7 +12,6 @@ import {
   Music2,
   Settings,
   ShoppingBag,
-  Users,
   X,
 } from "lucide-react";
 
@@ -44,11 +43,6 @@ const navItems = [
     icon: ShoppingBag,
   },
   {
-    label: "Bookings",
-    href: "/admin/bookings",
-    icon: CalendarDays,
-  },
-  {
     label: "Services",
     href: "/admin/services",
     icon: Music2,
@@ -59,14 +53,14 @@ const navItems = [
     icon: Megaphone,
   },
   {
-    label: "Customers",
-    href: "/admin/customers",
-    icon: Users,
+    label: "Availability",
+    href: "/admin/availability",
+    icon: CalendarRange,
   },
   {
-    label: "Analytics",
-    href: "/admin/analytics",
-    icon: BarChart3,
+    label: "Notifications",
+    href: "/admin/notifications",
+    icon: Bell,
   },
   {
     label: "Settings",
@@ -148,7 +142,7 @@ export function AdminMobileSidebar({
                 type="button"
                 onClick={onClose}
                 aria-label="Close menu"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white/70 transition-colors hover:text-primary"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/4 text-white/70 transition-colors hover:text-primary"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -190,7 +184,7 @@ export function AdminMobileSidebar({
               })}
             </nav>
 
-            <div className="mt-4 shrink-0 rounded-3xl border border-white/10 bg-white/[0.04] p-4">
+            <div className="mt-4 shrink-0 rounded-3xl border border-white/10 bg-white/4 p-4">
               <p className="text-xs uppercase tracking-[0.18em] text-primary">
                 Secure Zone
               </p>

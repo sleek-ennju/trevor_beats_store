@@ -14,11 +14,11 @@
     "mobileMenu": "Menu mobile"
   },
   "AuthDropdown": {
-    "myPurchases": "Mes achats",
+    "dashboard": "Tableau de bord",
+    "myLicenses": "Mes licences",
     "accountSettings": "Paramètres du compte",
-    "logout": "Déconnexion",
-    "loggedOut": "Déconnecté",
-    "availableSoon": "{label} sera bientôt disponible"
+    "logout": "Se déconnecter",
+    "loggedOut": "Vous avez été déconnecté"
   },
     "NavSearch": {
     "label": "Rechercher des instrumentales",
