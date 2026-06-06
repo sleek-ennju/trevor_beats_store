@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   BadgeCheck,
   CalendarDays,
@@ -16,50 +17,52 @@ import {
 import { cn } from "@/lib/utils/utils";
 import { useAuthStore } from "@/store/auth-store";
 
-const dashboardNavItems = [
-  {
-    label: "Overview",
-    href: "/dashboard",
-    icon: Home,
-  },
-  {
-    label: "Licenses",
-    href: "/dashboard/licenses",
-    icon: BadgeCheck,
-  },
-  {
-    label: "Downloads",
-    href: "/dashboard/downloads",
-    icon: Download,
-  },
-  {
-    label: "Profile",
-    href: "/dashboard/profile",
-    icon: User,
-  },
-  {
-    label: "Settings",
-    href: "/dashboard/settings",
-    icon: Settings,
-  },
-];
-
-const websiteNavItems = [
-  {
-    label: "Browse Beats",
-    href: "/beats",
-    icon: Music2,
-  },
-  {
-    label: "Book Studio",
-    href: "/services/studio-booking",
-    icon: CalendarDays,
-  },
-];
-
 export function UserDashboardSidebar() {
   const pathname = usePathname();
   const logout = useAuthStore((state) => state.logout);
+
+  const t = useTranslations("UserDashboardSidebar");
+
+  const dashboardNavItems = [
+    {
+      label: t("overview"),
+      href: "/dashboard",
+      icon: Home,
+    },
+    {
+      label: t("licenses"),
+      href: "/dashboard/licenses",
+      icon: BadgeCheck,
+    },
+    {
+      label: t("downloads"),
+      href: "/dashboard/downloads",
+      icon: Download,
+    },
+    {
+      label: t("profile"),
+      href: "/dashboard/profile",
+      icon: User,
+    },
+    {
+      label: t("settings"),
+      href: "/dashboard/settings",
+      icon: Settings,
+    },
+  ];
+
+  const websiteNavItems = [
+    {
+      label: t("browseBeats"),
+      href: "/beats",
+      icon: Music2,
+    },
+    {
+      label: t("bookStudio"),
+      href: "/services/studio-booking",
+      icon: CalendarDays,
+    },
+  ];
 
   return (
     <aside className="hidden min-h-dvh w-72 shrink-0 border-r border-border bg-card/80 px-4 py-5 backdrop-blur-xl lg:flex lg:flex-col">
@@ -69,11 +72,11 @@ export function UserDashboardSidebar() {
         </p>
 
         <h2 className="mt-2 font-heading text-xl font-semibold text-foreground">
-          Customer Portal
+          {t("customerPortal")}
         </h2>
 
         <p className="mt-2 text-xs leading-5 text-muted-foreground">
-          Manage your beats, licenses, and downloads.
+          {t("portalDescription")}
         </p>
       </div>
 
@@ -103,7 +106,7 @@ export function UserDashboardSidebar() {
 
         <div className="border-t border-border pt-5">
           <p className="mb-3 px-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-            Explore
+            {t("explore")}
           </p>
 
           <div className="space-y-2">
@@ -128,7 +131,7 @@ export function UserDashboardSidebar() {
           className="flex w-full items-center gap-3 rounded-2xl border border-red-500/15 bg-red-500/5 px-4 py-3 text-sm font-medium text-red-400 transition-colors hover:bg-red-500/10"
         >
           <LogOut className="h-4 w-4" />
-          Logout
+          {t("logout")}
         </button>
       </div>
     </aside>

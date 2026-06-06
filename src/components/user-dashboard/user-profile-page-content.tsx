@@ -3,27 +3,29 @@
 import { Mail, ShieldCheck, User } from "lucide-react";
 
 import { useAuthStore } from "@/store/auth-store";
+import { useTranslations } from "next-intl";
 
 export function UserProfilePageContent() {
   const user = useAuthStore((state) => state.user);
 
-  const username = user?.username || "Customer";
-  const email = user?.email || "No email available";
+  const t = useTranslations("UserProfile");
+  const username = user?.username || t("customerFallback");
+  const email = user?.email || t("emailFallback");
   const initials = username.slice(0, 2).toUpperCase();
 
   return (
     <div className="space-y-6 pb-16">
       <section className="rounded-4xl border border-border bg-card/80 p-6 shadow-sm md:p-8">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
-          Profile
+          {t("eyebrow")}
         </p>
 
         <h1 className="mt-3 font-heading text-3xl font-semibold text-foreground md:text-4xl">
-          Account Profile
+          {t("title")}
         </h1>
 
         <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
-          View your customer account details connected to Trevor Beats.
+          {t("description")}
         </p>
       </section>
 
@@ -40,32 +42,32 @@ export function UserProfilePageContent() {
           <p className="mt-2 text-sm text-muted-foreground">{email}</p>
 
           <div className="mt-5 inline-flex rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-xs font-semibold text-primary">
-            Customer Account
+            {t("customerAccount")}
           </div>
         </div>
 
         <div className="rounded-4xl border border-border bg-card/80 p-6 shadow-sm">
           <h2 className="font-heading text-xl font-semibold text-foreground">
-            Account Details
+            {t("accountDetails")}
           </h2>
 
           <div className="mt-5 grid gap-4">
             <ProfileInfo
               icon={User}
-              label="Username"
+              label={t("username")}
               value={username}
             />
 
             <ProfileInfo
               icon={Mail}
-              label="Email Address"
+              label={t("emailAddress")}
               value={email}
             />
 
             <ProfileInfo
               icon={ShieldCheck}
-              label="Account Status"
-              value={user?.status || "Active"}
+              label={t("accountStatus")}
+              value={user?.status || t("active")}
             />
           </div>
         </div>

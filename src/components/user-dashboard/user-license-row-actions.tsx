@@ -6,6 +6,7 @@ import { Eye, MoreVertical } from "lucide-react";
 
 import type { UserLicenseRecord } from "@/lib/api/user-dashboard-api";
 import { cn } from "@/lib/utils/utils";
+import { useTranslations } from "next-intl";
 
 type UserLicenseRowActionsProps = {
   license: UserLicenseRecord;
@@ -24,6 +25,7 @@ export function UserLicenseRowActions({
 
   const licenseUuid = license.license.uuid;
   const beatTitle = license.beat.title;
+  const t = useTranslations("UserLicenses");
 
 
   useEffect(() => {
@@ -57,7 +59,7 @@ export function UserLicenseRowActions({
         <div className="absolute right-0 top-11 z-50 w-52 overflow-hidden rounded-2xl border border-border bg-card p-2 text-left shadow-2xl">
           <ActionButton
             icon={Eye}
-            label="View license"
+            label={t("viewLicense")}
             onClick={() => {
               setOpen(false);
               onView(licenseUuid);

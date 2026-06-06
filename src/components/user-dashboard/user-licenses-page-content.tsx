@@ -15,6 +15,7 @@ import { UserLicenseDetailsDrawer } from "./user-license-details-drawer";
 import { UserLicenseRowActions } from "./user-license-row-actions";
 import { useAuthStore } from "@/store/auth-store";
 import { useCartToastStore } from "@/store/cart-toast-store";
+import { useTranslations } from "next-intl";
 
 
 
@@ -23,6 +24,7 @@ const DEFAULT_LIMIT = 10;
 export function UserLicensesPageContent() {
   const token = useAuthStore((state) => state.token);
   const showToast = useCartToastStore((state) => state.showToast);
+  const t = useTranslations("UserLicenses");
 
   const [licenses, setLicenses] = useState<UserLicenseRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -86,7 +88,7 @@ export function UserLicensesPageContent() {
 
   const handleViewLicense = async (licenseUuid: string) => {
     if (!token) {
-      showToast("Please login again");
+      showToast(t("loginAgain"));
       return;
     }
 
@@ -99,7 +101,7 @@ export function UserLicensesPageContent() {
       setSelectedLicense(response.data.data);
     } catch (error: unknown) {
       showToast(
-        error instanceof Error ? error.message : "Could not load license details"
+        error instanceof Error ? error.message : t("couldNotLoadLicenseDetails")
       );
     } finally {
       setLoadingSingleLicense(false);
@@ -108,7 +110,7 @@ export function UserLicensesPageContent() {
 
  const handleDownload = async (licenseUuid: string) => {
   if (!token) {
-    showToast("Please login again");
+    showToast(t("loginAgain"));
     return;
   }
 
@@ -128,12 +130,12 @@ export function UserLicensesPageContent() {
     link.remove();
     window.URL.revokeObjectURL(url);
 
-    showToast("Download started");
+    showToast(t("downloadStarted"));
 
     await fetchLicenses();
   } catch (error: unknown) {
     showToast(
-      error instanceof Error ? error.message : "Could not download beat"
+      error instanceof Error ? error.message : t("couldNotDownloadBeat")
     );
   } finally {
     setDownloadingLicenseUuid(null);
@@ -151,16 +153,15 @@ export function UserLicensesPageContent() {
           <div className="flex items-center justify-between gap-5">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
-                License Library
+                {t("eyebrow")}
               </p>
 
               <h1 className="mt-3 font-heading text-3xl font-semibold text-foreground md:text-4xl">
-                My Licenses
+                {t("title")}
               </h1>
 
               <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
-                View your purchased beats, license keys, usage rights, and
-                download files.
+                {t("description")}
               </p>
             </div>
 
@@ -174,11 +175,11 @@ export function UserLicensesPageContent() {
           <div className="flex flex-col gap-4 border-b border-border px-5 py-4 md:flex-row md:items-center md:justify-between">
             <div>
               <h2 className="font-heading text-xl font-semibold text-foreground">
-                Purchased Licenses
+                {t("purchasedLicenses")}
               </h2>
 
               <p className="mt-1 text-sm text-muted-foreground">
-                Showing {firstItem} to {lastItem} of {total}
+                {t("showingResults", { first: firstItem, last: lastItem, total })}
               </p>
             </div>
 
@@ -189,7 +190,7 @@ export function UserLicensesPageContent() {
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search beat, license, or order..."
+                placeholder={t("searchPlaceholder")}
                 className="h-11 w-full rounded-2xl border border-border bg-background pl-11 pr-4 text-sm outline-none placeholder:text-muted-foreground focus:border-primary sm:w-80"
               />
             </div>
@@ -199,14 +200,14 @@ export function UserLicensesPageContent() {
             <table className="w-full min-w-245 table-fixed text-left">
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-[0.14em] text-muted-foreground">
-                  <th className="w-80 px-6 py-4 font-medium">Beat</th>
-                  <th className="w-44 px-6 py-4 font-medium">License</th>
-                  <th className="w-56 px-6 py-4 font-medium">License Key</th>
-                  <th className="w-44 px-6 py-4 font-medium">Purchased</th>
-                  <th className="w-36 px-6 py-4 font-medium">Downloads</th>
-                  <th className="w-32 px-6 py-4 font-medium">Status</th>
+                  <th className="w-80 px-6 py-4 font-medium">{t("beat")}</th>
+                  <th className="w-44 px-6 py-4 font-medium">{t("license")}</th>
+                  <th className="w-56 px-6 py-4 font-medium">{t("licenseKey")}</th>
+                  <th className="w-44 px-6 py-4 font-medium">{t("purchased")}</th>
+                  <th className="w-36 px-6 py-4 font-medium">{t("downloads")}</th>
+                  <th className="w-32 px-6 py-4 font-medium">{t("status")}</th>
                   <th className="w-32 px-6 py-4 text-right font-medium">
-                    Action
+                    {t("action")}
                   </th>
                 </tr>
               </thead>
@@ -218,7 +219,7 @@ export function UserLicensesPageContent() {
                       <div className="flex flex-col items-center justify-center gap-3 text-center">
                         <Loader2 className="h-7 w-7 animate-spin text-primary" />
                         <p className="text-sm text-muted-foreground">
-                          Loading licenses...
+                          {t("loadingLicenses")}
                         </p>
                       </div>
                     </td>
@@ -227,10 +228,10 @@ export function UserLicensesPageContent() {
                   <tr>
                     <td colSpan={7} className="px-6 py-16 text-center">
                       <p className="font-heading text-xl font-semibold text-foreground">
-                        No licenses found
+                        {t("noLicensesFound")}
                       </p>
                       <p className="mt-2 text-sm text-muted-foreground">
-                        Try changing your search or purchase your first beat.
+                        {t("noLicensesDescription")}
                       </p>
                     </td>
                   </tr>
@@ -281,7 +282,7 @@ export function UserLicensesPageContent() {
 
                       <td className="px-6 py-5">
                         <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                          {item.license.is_active ? "Active" : "Inactive"}
+                          {item.license.is_active ? t("active") : t("inactive")}
                         </span>
                       </td>
 
@@ -302,7 +303,7 @@ export function UserLicensesPageContent() {
 
           <div className="flex flex-col gap-4 border-t border-border px-5 py-4 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <span>Rows per page</span>
+              <span>{t("rowsPerPage")}</span>
 
               <select
                 value={limit}
@@ -320,7 +321,7 @@ export function UserLicensesPageContent() {
 
             <div className="flex items-center gap-3">
               <span>
-                Page {page} of {totalPages}
+                {t("pageOf", { page, totalPages })}
               </span>
 
               <button
@@ -329,7 +330,7 @@ export function UserLicensesPageContent() {
                 onClick={() => setPage((prev) => Math.max(1, prev - 1))}
                 className="rounded-xl border border-border bg-background px-3 py-2 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
               >
-                Prev
+                {t("prev")}
               </button>
 
               <button
@@ -338,7 +339,7 @@ export function UserLicensesPageContent() {
                 onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
                 className="rounded-xl border border-border bg-background px-3 py-2 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
               >
-                Next
+                {t("next")}
               </button>
             </div>
           </div>

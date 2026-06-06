@@ -7,11 +7,13 @@ import { Globe2, LogOut, Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils/utils";
 import { useAuthStore } from "@/store/auth-store";
 import { useCartToastStore } from "@/store/cart-toast-store";
+import { useTranslations } from "next-intl";
 
 export function UserSettingsPageContent() {
   const { resolvedTheme, setTheme } = useTheme();
   const router = useRouter();
   const pathname = usePathname();
+  const t = useTranslations("UserSettings");
 
   const logout = useAuthStore((state) => state.logout);
   const showToast = useCartToastStore((state) => state.showToast);
@@ -27,30 +29,30 @@ export function UserSettingsPageContent() {
 
   const handleLogout = async () => {
     await logout();
-    showToast("You have been logged out");
+    showToast(t("loggedOut"));
   };
 
   return (
     <div className="space-y-6 pb-16">
       <section className="rounded-4xl border border-border bg-card/80 p-6 shadow-sm md:p-8">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
-          Settings
+          {t("eyebrow")}
         </p>
 
         <h1 className="mt-3 font-heading text-3xl font-semibold text-foreground md:text-4xl">
-          Account Settings
+          {t("title")}
         </h1>
 
         <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
-          Manage your dashboard appearance, language, and account session.
+          {t("description")}
         </p>
       </section>
 
       <section className="grid gap-6 lg:grid-cols-2">
         <SettingsCard
           icon={Moon}
-          title="Appearance"
-          description="Choose how your dashboard should look."
+          title={t("appearance")}
+          description={t("appearanceDescription")}
         >
           <div className="grid gap-3 sm:grid-cols-2">
             <button
@@ -64,7 +66,7 @@ export function UserSettingsPageContent() {
               )}
             >
               <Sun className="h-4 w-4" />
-              Light
+              {t("light")}
             </button>
 
             <button
@@ -78,15 +80,15 @@ export function UserSettingsPageContent() {
               )}
             >
               <Moon className="h-4 w-4" />
-              Dark
+              {t("dark")}
             </button>
           </div>
         </SettingsCard>
 
         <SettingsCard
           icon={Globe2}
-          title="Language"
-          description="Select your preferred dashboard language."
+          title={t("language")}
+          description={t("languageDescription")}
         >
           <div className="grid gap-3 sm:grid-cols-2">
             <button
@@ -99,7 +101,7 @@ export function UserSettingsPageContent() {
                   : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-primary"
               )}
             >
-              English
+              {t("english")}
             </button>
 
             <button
@@ -112,15 +114,15 @@ export function UserSettingsPageContent() {
                   : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-primary"
               )}
             >
-              French
+              {t("french")}
             </button>
           </div>
         </SettingsCard>
 
         <SettingsCard
           icon={LogOut}
-          title="Account"
-          description="End your current dashboard session."
+          title={t("account")}
+          description={t("accountDescription")}
         >
           <button
             type="button"
@@ -128,7 +130,7 @@ export function UserSettingsPageContent() {
             className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-red-500/15 bg-red-500/5 px-5 py-4 text-sm font-semibold text-red-500 transition-colors hover:bg-red-500/10"
           >
             <LogOut className="h-4 w-4" />
-            Logout
+            {t("logout")}
           </button>
         </SettingsCard>
       </section>

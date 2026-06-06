@@ -880,5 +880,244 @@
       "pricingDescription": "Le coût final dépend du niveau de personnalisation requis.",
       "cta": "Envoyer un message à Trevor"
     }
+  },
+  "UserDashboardSidebar": {
+    "customerPortal": "Portail Client",
+    "portalDescription": "Gérez vos beats, licences et téléchargements.",
+    "overview": "Vue d'ensemble",
+    "licenses": "Licences",
+    "downloads": "Téléchargements",
+    "profile": "Profil",
+    "settings": "Paramètres",
+    "explore": "Explorer",
+    "browseBeats": "Parcourir les Beats",
+    "bookStudio": "Réserver le Studio",
+    "logout": "Déconnexion"
+  },
+  "UserDashboardHeader": {
+    "eyebrow": "Tableau de bord client",
+    "welcome": "Bienvenue",
+    "customer": "Client",
+    "openNavigation": "Ouvrir la navigation du tableau de bord",
+    "openCart": "Ouvrir le panier"
+  },
+  "UserDashboardAuthGuard": {
+    "loadingDashboard": "Chargement du tableau de bord",
+    "verifyingSession": "Nous vérifions votre session et chargeons les informations de votre compte."
+  },
+  "UserDashboardMobileNav": {
+    "customerPortal": "Portail Client",
+    "portalDescription": "Gérez vos beats et licences.",
+    "overview": "Vue d'ensemble",
+    "licenses": "Licences",
+    "downloads": "Téléchargements",
+    "profile": "Profil",
+    "settings": "Paramètres",
+    "explore": "Explorer",
+    "browseBeats": "Parcourir les Beats",
+    "bookStudio": "Réserver le Studio",
+    "logout": "Déconnexion",
+    "closeNavigation": "Fermer la navigation du tableau de bord",
+    "closeMenu": "Fermer le menu"
+  },
+  
+  "UserLicenseDetailsDrawer": {
+    "title": "Détails de la licence",
+    "loadingLicense": "Chargement de la licence...",
+    "loadingDetails": "Chargement des détails de la licence...",
+    "closeOverlay": "Fermer les détails de la licence",
+    "closeDrawer": "Fermer les détails de la licence",
+    "licenseKeyCopied": "Clé de licence copiée",
+
+    "licenseInformation": "Informations sur la licence",
+    "licenseKey": "Clé de licence",
+    "licenseType": "Type de licence",
+    "purchased": "Achetée le",
+    "expires": "Expire le",
+    "never": "Jamais",
+    "copyLicenseKey": "Copier la clé de licence",
+
+    "beatDetails": "Détails du beat",
+    "genre": "Genre",
+    "mood": "Ambiance",
+    "key": "Tonalité",
+    "bpm": "BPM",
+    "duration": "Durée",
+    "category": "Catégorie",
+
+    "usageRights": "Droits d'utilisation",
+    "commercialUse": "Utilisation commerciale",
+    "exclusiveRights": "Droits exclusifs",
+    "physicalCopies": "Copies physiques",
+    "filmSync": "Synchronisation film",
+    "tvSync": "Synchronisation TV",
+
+    "limitsDownloads": "Limites et téléchargements",
+    "downloadsUsed": "Téléchargements utilisés",
+    "maxDownloads": "Téléchargements max.",
+    "streamsUsed": "Streams utilisés",
+    "maxStreams": "Streams max.",
+    "radioStations": "Stations radio",
+    "unlimited": "Illimité",
+
+    "purchaseInformation": "Informations d'achat",
+    "order": "Commande",
+    "amount": "Montant",
+    "seller": "Vendeur",
+    "orderDate": "Date de commande",
+
+    "preparingDownload": "Préparation du téléchargement...",
+    "downloadBeat": "Télécharger le beat"
+  },
+  
+  "UserDashboardHome": {
+    "portalBadge": "Portail Client",
+    "welcomeBack": "Bon retour, {name} 👋",
+    "heroDescription": "Gérez vos beats achetés, clés de licence, droits d'utilisation et téléchargements depuis un tableau de bord premium.",
+
+    "licensesOwned": "Licences détenues",
+
+    "totalLicenses": "Licences totales",
+    "purchasedLicenses": "Licences achetées",
+
+    "activeLicenses": "Licences actives",
+    "readyToUse": "Prêtes à être utilisées",
+
+    "expiredLicenses": "Licences expirées",
+    "noLongerActive": "Plus actives",
+
+    "downloads": "Téléchargements",
+    "totalBeatDownloads": "Téléchargements totaux de beats",
+
+    "recentPurchases": "Achats récents",
+    "recentPurchasesDescription": "Vos dernières licences et téléchargements.",
+
+    "loadingDashboard": "Impossible de charger le tableau de bord",
+    "loadingRecentPurchases": "Chargement des achats récents...",
+
+    "noLicensesYet": "Aucune licence",
+    "noLicensesDescription": "Une fois vos beats achetés, vos licences apparaîtront ici.",
+
+    "downloadsCount": "{count} téléchargements",
+    "customerFallback": "ami"
+  },
+  "UserDownloads": {
+    "loginAgain": "Veuillez vous reconnecter",
+    "downloadStarted": "Téléchargement démarré",
+    "couldNotLoadDownloads": "Impossible de charger les téléchargements",
+    "couldNotDownloadBeat": "Impossible de télécharger le beat",
+
+    "downloadsBadge": "Téléchargements",
+    "title": "Centre de téléchargement",
+    "description": "Accédez à vos beats achetés et téléchargez les fichiers associés à vos licences actives.",
+
+    "availableDownloads": "Téléchargements disponibles",
+    "showingResults": "Affichage de {first} à {last} sur {total}",
+
+    "searchPlaceholder": "Rechercher un beat, une licence ou une commande...",
+
+    "loadingDownloads": "Chargement des téléchargements...",
+
+    "noDownloadsFound": "Aucun téléchargement trouvé",
+    "noDownloadsDescription": "Vos beats achetés apparaîtront ici lorsque des licences seront disponibles.",
+
+    "downloads": "Téléchargements",
+    "max": "Max",
+    "lastDownload": "Dernier téléchargement",
+    "status": "Statut",
+
+    "unlimited": "Illimité",
+    "never": "Jamais",
+
+    "active": "Actif",
+    "inactive": "Inactif",
+
+    "preparing": "Préparation...",
+    "downloadBeat": "Télécharger le beat",
+
+    "rowsPerPage": "Lignes par page",
+
+    "pageOf": "Page {page} sur {totalPages}",
+
+    "prev": "Préc.",
+    "next": "Suiv."
+  },
+  "UserLicenses": {
+    "loginAgain": "Veuillez vous reconnecter",
+    "downloadStarted": "Téléchargement démarré",
+    "couldNotLoadLicenses": "Impossible de charger les licences",
+    "couldNotLoadLicenseDetails": "Impossible de charger les détails de la licence",
+    "couldNotDownloadBeat": "Impossible de télécharger le beat",
+
+    "eyebrow": "Bibliothèque de licences",
+    "title": "Mes licences",
+    "description": "Consultez vos beats achetés, clés de licence, droits d'utilisation et fichiers à télécharger.",
+
+    "purchasedLicenses": "Licences achetées",
+    "showingResults": "Affichage de {first} à {last} sur {total}",
+    "searchPlaceholder": "Rechercher un beat, une licence ou une commande...",
+    "viewLicense": "Voir la licence",
+
+    "beat": "Beat",
+    "license": "Licence",
+    "licenseKey": "Clé de licence",
+    "purchased": "Acheté le",
+    "downloads": "Téléchargements",
+    "status": "Statut",
+    "action": "Action",
+
+    "loadingLicenses": "Chargement des licences...",
+    "noLicensesFound": "Aucune licence trouvée",
+    "noLicensesDescription": "Essayez de modifier votre recherche ou achetez votre premier beat.",
+
+    "active": "Actif",
+    "inactive": "Inactif",
+
+    "rowsPerPage": "Lignes par page",
+    "pageOf": "Page {page} sur {totalPages}",
+    "prev": "Préc.",
+    "next": "Suiv."
+  },
+  
+  "UserProfile": {
+    "customerFallback": "Client",
+    "emailFallback": "Aucune adresse e-mail disponible",
+
+    "eyebrow": "Profil",
+    "title": "Profil du compte",
+    "description": "Consultez les informations de votre compte client Trevor Beats.",
+
+    "customerAccount": "Compte Client",
+
+    "accountDetails": "Détails du compte",
+
+    "username": "Nom d'utilisateur",
+    "emailAddress": "Adresse e-mail",
+    "accountStatus": "Statut du compte",
+
+    "active": "Actif"
+  },
+  "UserSettings": {
+    "loggedOut": "Vous avez été déconnecté",
+
+    "eyebrow": "Paramètres",
+    "title": "Paramètres du compte",
+    "description": "Gérez l’apparence du tableau de bord, la langue et votre session.",
+
+    "appearance": "Apparence",
+    "appearanceDescription": "Choisissez l’apparence de votre tableau de bord.",
+    "light": "Clair",
+    "dark": "Sombre",
+
+    "language": "Langue",
+    "languageDescription": "Sélectionnez la langue préférée de votre tableau de bord.",
+    "english": "Anglais",
+    "french": "Français",
+
+    "account": "Compte",
+    "accountDescription": "Terminez votre session actuelle du tableau de bord.",
+    "logout": "Déconnexion"
   }
 }
+
+

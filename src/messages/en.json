@@ -881,5 +881,246 @@
       "pricingDescription": "Final cost depends on the level of customization required.",
       "cta": "Message Trevor Now"
     }
+  },
+  "UserDashboardSidebar": {
+    "customerPortal": "Customer Portal",
+    "portalDescription": "Manage your beats, licenses, and downloads.",
+    "overview": "Overview",
+    "licenses": "Licenses",
+    "downloads": "Downloads",
+    "profile": "Profile",
+    "settings": "Settings",
+    "explore": "Explore",
+    "browseBeats": "Browse Beats",
+    "bookStudio": "Book Studio",
+    "logout": "Logout"
+  },
+  "UserDashboardHeader": {
+    "eyebrow": "Customer Dashboard",
+    "welcome": "Welcome",
+    "customer": "Customer",
+    "openNavigation": "Open dashboard navigation",
+    "openCart": "Open cart"
+  },
+  "UserDashboardAuthGuard": {
+    "loadingDashboard": "Loading Dashboard",
+    "verifyingSession": "We're verifying your session and loading your account information."
+  },
+  "UserDashboardMobileNav": {
+    "customerPortal": "Customer Portal",
+    "portalDescription": "Manage your beats and licenses.",
+    "overview": "Overview",
+    "licenses": "Licenses",
+    "downloads": "Downloads",
+    "profile": "Profile",
+    "settings": "Settings",
+    "explore": "Explore",
+    "browseBeats": "Browse Beats",
+    "bookStudio": "Book Studio",
+    "logout": "Logout",
+    "closeNavigation": "Close dashboard navigation",
+    "closeMenu": "Close menu"
+  },
+  
+  "UserLicenseDetailsDrawer": {
+    "title": "License Details",
+    "loadingLicense": "Loading license...",
+    "loadingDetails": "Loading license details...",
+    "closeOverlay": "Close license details overlay",
+    "closeDrawer": "Close license details",
+    "licenseKeyCopied": "License key copied",
+
+    "licenseInformation": "License Information",
+    "licenseKey": "License Key",
+    "licenseType": "License Type",
+    "purchased": "Purchased",
+    "expires": "Expires",
+    "never": "Never",
+    "copyLicenseKey": "Copy License Key",
+
+    "beatDetails": "Beat Details",
+    "genre": "Genre",
+    "mood": "Mood",
+    "key": "Key",
+    "bpm": "BPM",
+    "duration": "Duration",
+    "category": "Category",
+
+    "usageRights": "Usage Rights",
+    "commercialUse": "Commercial Use",
+    "exclusiveRights": "Exclusive Rights",
+    "physicalCopies": "Physical Copies",
+    "filmSync": "Film Sync",
+    "tvSync": "TV Sync",
+
+    "limitsDownloads": "Limits & Downloads",
+    "downloadsUsed": "Downloads Used",
+    "maxDownloads": "Max Downloads",
+    "streamsUsed": "Streams Used",
+    "maxStreams": "Max Streams",
+    "radioStations": "Radio Stations",
+    "unlimited": "Unlimited",
+
+    "purchaseInformation": "Purchase Information",
+    "order": "Order",
+    "amount": "Amount",
+    "seller": "Seller",
+    "orderDate": "Order Date",
+
+    "preparingDownload": "Preparing download...",
+    "downloadBeat": "Download Beat"
+  },
+  
+  "UserDashboardHome": {
+    "portalBadge": "Customer Portal",
+    "welcomeBack": "Welcome back, {name} 👋",
+    "heroDescription": "Manage your purchased beats, license keys, usage rights, and downloads from one premium dashboard.",
+    "licensesOwned": "Licenses Owned",
+
+    "totalLicenses": "Total Licenses",
+    "purchasedLicenses": "Purchased licenses",
+
+    "activeLicenses": "Active Licenses",
+    "readyToUse": "Ready to use",
+
+    "expiredLicenses": "Expired Licenses",
+    "noLongerActive": "No longer active",
+
+    "downloads": "Downloads",
+    "totalBeatDownloads": "Total beat downloads",
+
+    "recentPurchases": "Recent Purchases",
+    "recentPurchasesDescription": "Your latest beat licenses and downloads.",
+
+    "loadingDashboard": "Could not load dashboard",
+    "loadingRecentPurchases": "Loading recent purchases...",
+
+    "noLicensesYet": "No licenses yet",
+    "noLicensesDescription": "Once you purchase beats, your licenses will appear here.",
+
+    "downloadsCount": "{count} downloads",
+    "customerFallback": "friend"
+  },
+  
+  "UserDownloads": {
+    "loginAgain": "Please login again",
+    "downloadStarted": "Download started",
+    "couldNotLoadDownloads": "Could not load downloads",
+    "couldNotDownloadBeat": "Could not download beat",
+
+    "downloadsBadge": "Downloads",
+    "title": "Download Center",
+    "description": "Access your purchased beats and download the files attached to your active licenses.",
+
+    "availableDownloads": "Available Downloads",
+    "showingResults": "Showing {first} to {last} of {total}",
+
+    "searchPlaceholder": "Search beat, license, or order...",
+
+    "loadingDownloads": "Loading downloads...",
+
+    "noDownloadsFound": "No downloads found",
+    "noDownloadsDescription": "Your purchased beats will appear here when licenses are available.",
+
+    "downloads": "Downloads",
+    "max": "Max",
+    "lastDownload": "Last Download",
+    "status": "Status",
+
+    "unlimited": "Unlimited",
+    "never": "Never",
+
+    "active": "Active",
+    "inactive": "Inactive",
+
+    "preparing": "Preparing...",
+    "downloadBeat": "Download Beat",
+
+    "rowsPerPage": "Rows per page",
+
+    "pageOf": "Page {page} of {totalPages}",
+
+    "prev": "Prev",
+    "next": "Next"
+  },
+  "UserLicenses": {
+    "loginAgain": "Please login again",
+    "downloadStarted": "Download started",
+    "couldNotLoadLicenses": "Could not load licenses",
+    "couldNotLoadLicenseDetails": "Could not load license details",
+    "couldNotDownloadBeat": "Could not download beat",
+
+    "eyebrow": "License Library",
+    "title": "My Licenses",
+    "description": "View your purchased beats, license keys, usage rights, and download files.",
+
+    "purchasedLicenses": "Purchased Licenses",
+    "showingResults": "Showing {first} to {last} of {total}",
+    "searchPlaceholder": "Search beat, license, or order...",
+
+    "viewLicense": "View License",
+
+    "beat": "Beat",
+    "license": "License",
+    "licenseKey": "License Key",
+    "purchased": "Purchased",
+    "downloads": "Downloads",
+    "status": "Status",
+    "action": "Action",
+
+    "loadingLicenses": "Loading licenses...",
+    "noLicensesFound": "No licenses found",
+    "noLicensesDescription": "Try changing your search or purchase your first beat.",
+
+    "active": "Active",
+    "inactive": "Inactive",
+
+    "rowsPerPage": "Rows per page",
+    "pageOf": "Page {page} of {totalPages}",
+    "prev": "Prev",
+    "next": "Next"
+  },
+  
+  "UserProfile": {
+    "customerFallback": "Customer",
+    "emailFallback": "No email available",
+
+    "eyebrow": "Profile",
+    "title": "Account Profile",
+    "description": "View your customer account details connected to Trevor Beats.",
+
+    "customerAccount": "Customer Account",
+
+    "accountDetails": "Account Details",
+
+    "username": "Username",
+    "emailAddress": "Email Address",
+    "accountStatus": "Account Status",
+
+    "active": "Active"
+  },
+  
+  "UserSettings": {
+    "loggedOut": "You have been logged out",
+
+    "eyebrow": "Settings",
+    "title": "Account Settings",
+    "description": "Manage your dashboard appearance, language, and account session.",
+
+    "appearance": "Appearance",
+    "appearanceDescription": "Choose how your dashboard should look.",
+    "light": "Light",
+    "dark": "Dark",
+
+    "language": "Language",
+    "languageDescription": "Select your preferred dashboard language.",
+    "english": "English",
+    "french": "French",
+
+    "account": "Account",
+    "accountDescription": "End your current dashboard session.",
+    "logout": "Logout"
   }
 }
+
+

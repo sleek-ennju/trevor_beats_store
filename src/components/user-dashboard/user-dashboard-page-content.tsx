@@ -19,6 +19,7 @@ import {
 } from "@/lib/api/user-dashboard-api";
 import { useAuthStore } from "@/store/auth-store";
 import { useCartToastStore } from "@/store/cart-toast-store";
+import { useTranslations } from "next-intl";
 
 const emptyStats: UserLicenseStats = {
   total_licenses: 0,
@@ -33,16 +34,17 @@ export function UserDashboardPageContent() {
     const token = useAuthStore((state) => state.token);
     const user = useAuthStore((state) => state.user);
     const showToast = useCartToastStore((state) => state.showToast);
+    const t = useTranslations("UserDashboardHome");
 
     const [stats, setStats] = useState<UserLicenseStats>(emptyStats);
     const [recentLicenses, setRecentLicenses] = useState<RecentLicense[]>([]);
     const [loading, setLoading] = useState(true);
 
     const firstName = useMemo(() => {
-        const displayName = user?.username || user?.email || "there";
+        const displayName = user?.username || user?.email || t("customerFallback");
 
         return displayName.split(" ")[0];
-    }, [user]);
+    }, [user, t]);
 
   const fetchDashboard = useCallback(async () => {
     if (!token) return;
@@ -59,12 +61,12 @@ export function UserDashboardPageContent() {
       setRecentLicenses(recentResponse.data.data);
     } catch (error: unknown) {
       showToast(
-        error instanceof Error ? error.message : "Could not load dashboard"
+        error instanceof Error ? error.message : t("loadingDashboard")
       );
     } finally {
       setLoading(false);
     }
-  }, [token, showToast]);
+  }, [token, showToast, t]);
 
   useEffect(() => {
     void fetchDashboard();
@@ -77,21 +79,20 @@ export function UserDashboardPageContent() {
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
               <Sparkles className="h-3.5 w-3.5" />
-              Customer Portal
+              {t("portalBadge")}
             </div>
 
             <h1 className="mt-5 font-heading text-3xl font-semibold text-foreground md:text-4xl">
-              Welcome back, {firstName} 👋
+              {t("welcomeBack", { name: firstName })}
             </h1>
 
             <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
-              Manage your purchased beats, license keys, usage rights, and
-              downloads from one premium dashboard.
+              {t("heroDescription")}
             </p>
           </div>
 
           <div className="rounded-3xl border border-primary/20 bg-primary/10 p-5 text-center">
-            <p className="text-sm text-muted-foreground">Licenses Owned</p>
+            <p className="text-sm text-muted-foreground">{t("licensesOwned")}</p>
             <p className="mt-2 font-heading text-4xl font-semibold text-primary">
               {stats.total_licenses}
             </p>
@@ -102,33 +103,33 @@ export function UserDashboardPageContent() {
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           icon={BadgeCheck}
-          label="Total Licenses"
+          label={t("totalLicenses")}
           value={stats.total_licenses}
-          description="Purchased licenses"
+          description={t("purchasedLicenses")}
           loading={loading}
         />
 
         <StatCard
           icon={ShieldCheck}
-          label="Active Licenses"
+          label={t("activeLicenses")}
           value={stats.active_licenses}
-          description="Ready to use"
+          description={t("readyToUse")}
           loading={loading}
         />
 
         <StatCard
           icon={Clock3}
-          label="Expired Licenses"
+          label={t("expiredLicenses")}
           value={stats.expired_licenses}
-          description="No longer active"
+          description={t("noLongerActive")}
           loading={loading}
         />
 
         <StatCard
           icon={Download}
-          label="Downloads"
+          label={t("downloads")}
           value={stats.total_downloads}
-          description="Total beat downloads"
+          description={t("totalBeatDownloads")}
           loading={loading}
         />
       </section>
@@ -137,11 +138,11 @@ export function UserDashboardPageContent() {
         <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
             <h2 className="font-heading text-2xl font-semibold text-foreground">
-              Recent Purchases
+              {t("recentPurchases")}
             </h2>
 
             <p className="mt-1 text-sm text-muted-foreground">
-              Your latest beat licenses and downloads.
+              {t("recentPurchasesDescription")}
             </p>
           </div>
         </div>
@@ -151,7 +152,7 @@ export function UserDashboardPageContent() {
             <div className="flex flex-col items-center gap-3 text-center">
               <Loader2 className="h-7 w-7 animate-spin text-primary" />
               <p className="text-sm text-muted-foreground">
-                Loading recent purchases...
+                {t("loadingRecentPurchases")}
               </p>
             </div>
           </div>
@@ -162,11 +163,11 @@ export function UserDashboardPageContent() {
             </div>
 
             <h3 className="font-heading text-xl font-semibold text-foreground">
-              No licenses yet
+              {t("noLicensesYet")}
             </h3>
 
             <p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
-              Once you purchase beats, your licenses will appear here.
+              {t("noLicensesDescription")}
             </p>
           </div>
         ) : (
@@ -216,6 +217,7 @@ function StatCard({
 }
 
 function RecentLicenseCard({ license }: { license: RecentLicense }) {
+  const t = useTranslations("UserDashboardHome");
   return (
     <article className="overflow-hidden rounded-3xl border border-border bg-background shadow-sm">
       <div className="relative aspect-[1.35/1] bg-muted">
@@ -243,7 +245,11 @@ function RecentLicenseCard({ license }: { license: RecentLicense }) {
 
         <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
           <span>{new Date(license.purchase_date).toLocaleDateString()}</span>
-          <span>{license.download_count} downloads</span>
+          <span>
+            {t("downloadsCount", {
+              count: license.download_count,
+            })}
+          </span>
         </div>
       </div>
     </article>

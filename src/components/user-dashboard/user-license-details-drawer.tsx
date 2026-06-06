@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BadgeCheck,
@@ -33,12 +34,13 @@ export function UserLicenseDetailsDrawer({
   onDownload,
 }: UserLicenseDetailsDrawerProps) {
   const showToast = useCartToastStore((state) => state.showToast);
+  const t = useTranslations("UserLicenseDetailsDrawer");
 
   const handleCopy = async () => {
     if (!license?.license.key) return;
 
     await navigator.clipboard.writeText(license.license.key);
-    showToast("License key copied");
+    showToast(t("licenseKeyCopied"));
   };
 
   return (
@@ -52,7 +54,7 @@ export function UserLicenseDetailsDrawer({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            aria-label="Close license details overlay"
+            aria-label={t("closeOverlay")}
           />
 
           <motion.aside
@@ -65,10 +67,11 @@ export function UserLicenseDetailsDrawer({
             <div className="flex items-center justify-between border-b border-border px-6 py-5">
               <div>
                 <h2 className="font-heading text-xl font-semibold text-foreground">
-                  License Details
+                  {t("title")}
                 </h2>
+
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {license?.purchase.order_number ?? "Loading license..."}
+                  {license?.purchase.order_number ?? t("loadingLicense")}
                 </p>
               </div>
 
@@ -77,6 +80,7 @@ export function UserLicenseDetailsDrawer({
                 onClick={onClose}
                 disabled={loading}
                 className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-border bg-card text-muted-foreground transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-50"
+                aria-label={t("closeDrawer")}
               >
                 <X className="h-5 w-5" />
               </button>
@@ -88,7 +92,7 @@ export function UserLicenseDetailsDrawer({
                   <div className="text-center">
                     <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
                     <p className="mt-3 text-sm text-muted-foreground">
-                      Loading license details...
+                      {t("loadingDetails")}
                     </p>
                   </div>
                 </div>
@@ -121,23 +125,18 @@ export function UserLicenseDetailsDrawer({
                   </section>
 
                   <section>
-                    <SectionTitle icon={BadgeCheck} title="License Information" />
+                    <SectionTitle icon={BadgeCheck} title={t("licenseInformation")} />
 
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <InfoPill label="License Key" value={license.license.key} />
+                      <InfoPill label={t("licenseKey")} value={license.license.key} />
+                      <InfoPill label={t("licenseType")} value={license.license_tier.display_name} />
                       <InfoPill
-                        label="License Type"
-                        value={license.license_tier.display_name}
+                        label={t("purchased")}
+                        value={new Date(license.license.purchase_date).toLocaleDateString()}
                       />
                       <InfoPill
-                        label="Purchased"
-                        value={new Date(
-                          license.license.purchase_date
-                        ).toLocaleDateString()}
-                      />
-                      <InfoPill
-                        label="Expires"
-                        value={license.license.expires_at ?? "Never"}
+                        label={t("expires")}
+                        value={license.license.expires_at ?? t("never")}
                       />
                     </div>
 
@@ -147,83 +146,66 @@ export function UserLicenseDetailsDrawer({
                       className="mt-3 inline-flex h-10 items-center gap-2 rounded-2xl border border-border bg-card px-4 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary"
                     >
                       <Copy className="h-4 w-4" />
-                      Copy License Key
+                      {t("copyLicenseKey")}
                     </button>
                   </section>
 
                   <section>
-                    <SectionTitle icon={Music2} title="Beat Details" />
+                    <SectionTitle icon={Music2} title={t("beatDetails")} />
 
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <InfoPill label="Genre" value={license.beat.genre} />
-                      <InfoPill label="Mood" value={license.beat.mood} />
-                      <InfoPill label="Key" value={license.beat.key_signature} />
-                      <InfoPill label="BPM" value={String(license.beat.bpm)} />
-                      <InfoPill label="Duration" value={license.beat.duration} />
-                      <InfoPill label="Category" value={license.beat.category} />
+                      <InfoPill label={t("genre")} value={license.beat.genre} />
+                      <InfoPill label={t("mood")} value={license.beat.mood} />
+                      <InfoPill label={t("key")} value={license.beat.key_signature} />
+                      <InfoPill label={t("bpm")} value={String(license.beat.bpm)} />
+                      <InfoPill label={t("duration")} value={license.beat.duration} />
+                      <InfoPill label={t("category")} value={license.beat.category} />
                     </div>
                   </section>
 
                   <section>
-                    <SectionTitle icon={ShieldCheck} title="Usage Rights" />
+                    <SectionTitle icon={ShieldCheck} title={t("usageRights")} />
 
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <RightPill label="Commercial Use" active={license.license.commercial_use} />
-                      <RightPill label="Exclusive Rights" active={license.license.exclusive_rights} />
-                      <RightPill label="Physical Copies" active={license.license.physical_copies} />
-                      <RightPill label="Film Sync" active={license.license.film_sync_allowed} />
-                      <RightPill label="TV Sync" active={license.license.tv_sync_allowed} />
+                      <RightPill label={t("commercialUse")} active={license.license.commercial_use} />
+                      <RightPill label={t("exclusiveRights")} active={license.license.exclusive_rights} />
+                      <RightPill label={t("physicalCopies")} active={license.license.physical_copies} />
+                      <RightPill label={t("filmSync")} active={license.license.film_sync_allowed} />
+                      <RightPill label={t("tvSync")} active={license.license.tv_sync_allowed} />
                     </div>
                   </section>
 
                   <section>
-                    <SectionTitle icon={Download} title="Limits & Downloads" />
+                    <SectionTitle icon={Download} title={t("limitsDownloads")} />
 
                     <div className="grid gap-3 sm:grid-cols-2">
+                      <InfoPill label={t("downloadsUsed")} value={String(license.license.download_count)} />
                       <InfoPill
-                        label="Downloads Used"
-                        value={String(license.license.download_count)}
+                        label={t("maxDownloads")}
+                        value={license.license.max_downloads?.toString() ?? t("unlimited")}
                       />
                       <InfoPill
-                        label="Max Downloads"
-                        value={license.license.max_downloads?.toString() ?? "Unlimited"}
-                      />
-                      <InfoPill
-                        label="Streams Used"
+                        label={t("streamsUsed")}
                         value={license.license.streams_used.toLocaleString()}
                       />
                       <InfoPill
-                        label="Max Streams"
-                        value={license.license.max_streams?.toLocaleString() ?? "Unlimited"}
+                        label={t("maxStreams")}
+                        value={license.license.max_streams?.toLocaleString() ?? t("unlimited")}
                       />
-                      <InfoPill
-                        label="Radio Stations"
-                        value={String(license.license.max_radio_stations)}
-                      />
+                      <InfoPill label={t("radioStations")} value={String(license.license.max_radio_stations)} />
                     </div>
                   </section>
 
                   <section>
-                    <SectionTitle icon={ReceiptText} title="Purchase Information" />
+                    <SectionTitle icon={ReceiptText} title={t("purchaseInformation")} />
 
                     <div className="grid gap-3 sm:grid-cols-2">
+                      <InfoPill label={t("order")} value={license.purchase.order_number} />
+                      <InfoPill label={t("amount")} value={`${license.purchase.currency} ${license.purchase.amount}`} />
+                      <InfoPill label={t("seller")} value={license.seller.name || "Trevor Beats"} />
                       <InfoPill
-                        label="Order"
-                        value={license.purchase.order_number}
-                      />
-                      <InfoPill
-                        label="Amount"
-                        value={`${license.purchase.currency} ${license.purchase.amount}`}
-                      />
-                      <InfoPill
-                        label="Seller"
-                        value={license.seller.name || "Trevor Beats"}
-                      />
-                      <InfoPill
-                        label="Order Date"
-                        value={new Date(
-                          license.purchase.order_date
-                        ).toLocaleDateString()}
+                        label={t("orderDate")}
+                        value={new Date(license.purchase.order_date).toLocaleDateString()}
                       />
                     </div>
                   </section>
@@ -244,12 +226,12 @@ export function UserLicenseDetailsDrawer({
                 {downloading ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Preparing download...
+                    {t("preparingDownload")}
                   </>
                 ) : (
                   <>
                     <Download className="h-4 w-4" />
-                    Download Beat
+                    {t("downloadBeat")}
                   </>
                 )}
               </button>

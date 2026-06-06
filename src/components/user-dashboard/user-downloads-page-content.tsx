@@ -11,12 +11,14 @@ import {
 } from "@/lib/api/user-dashboard-api";
 import { useAuthStore } from "@/store/auth-store";
 import { useCartToastStore } from "@/store/cart-toast-store";
+import { useTranslations } from "next-intl";
 
 const DEFAULT_LIMIT = 10;
 
 export function UserDownloadsPageContent() {
   const token = useAuthStore((state) => state.token);
   const showToast = useCartToastStore((state) => state.showToast);
+  const t = useTranslations("UserDownloads");
 
   const [licenses, setLicenses] = useState<UserLicenseRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -64,12 +66,12 @@ export function UserDownloadsPageContent() {
       setTotalPages(response.data.pagination.total_pages);
     } catch (error: unknown) {
       showToast(
-        error instanceof Error ? error.message : "Could not load downloads"
+        error instanceof Error ? error.message : t("couldNotLoadDownloads")
       );
     } finally {
       setLoading(false);
     }
-  }, [token, page, limit, showToast]);
+  }, [token, page, limit, showToast, t]);
 
   useEffect(() => {
     void fetchDownloads();
@@ -77,7 +79,7 @@ export function UserDownloadsPageContent() {
 
   const handleDownload = async (license: UserLicenseRecord) => {
     if (!token) {
-      showToast("Please login again");
+      showToast(t("loginAgain"));
       return;
     }
 
@@ -105,12 +107,12 @@ export function UserDownloadsPageContent() {
       link.remove();
       window.URL.revokeObjectURL(url);
 
-      showToast("Download started");
+      showToast(t("downloadStarted"));
 
       await fetchDownloads();
     } catch (error: unknown) {
       showToast(
-        error instanceof Error ? error.message : "Could not download beat"
+        error instanceof Error ? error.message : t("couldNotDownloadBeat")
       );
     } finally {
       setDownloadingLicenseUuid(null);
@@ -126,16 +128,15 @@ export function UserDownloadsPageContent() {
         <div className="flex items-center justify-between gap-5">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
-              Downloads
+              {t("downloadsBadge")}
             </p>
 
             <h1 className="mt-3 font-heading text-3xl font-semibold text-foreground md:text-4xl">
-              Download Center
+              {t("title")}
             </h1>
 
             <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
-              Access your purchased beats and download the files attached to your
-              active licenses.
+              {t("description")}
             </p>
           </div>
 
@@ -149,11 +150,11 @@ export function UserDownloadsPageContent() {
         <div className="flex flex-col gap-4 border-b border-border px-5 py-4 md:flex-row md:items-center md:justify-between">
           <div>
             <h2 className="font-heading text-xl font-semibold text-foreground">
-              Available Downloads
+              {t("availableDownloads")}
             </h2>
 
             <p className="mt-1 text-sm text-muted-foreground">
-              Showing {firstItem} to {lastItem} of {total}
+              {t("showingResults", { first: firstItem, last: lastItem, total })}
             </p>
           </div>
 
@@ -164,7 +165,7 @@ export function UserDownloadsPageContent() {
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search beat, license, or order..."
+              placeholder={t("searchPlaceholder")}
               className="h-11 w-full rounded-2xl border border-border bg-background pl-11 pr-4 text-sm outline-none placeholder:text-muted-foreground focus:border-primary sm:w-80"
             />
           </div>
@@ -175,7 +176,7 @@ export function UserDownloadsPageContent() {
             <div className="flex min-h-96 flex-col items-center justify-center text-center">
               <Loader2 className="mb-4 h-7 w-7 animate-spin text-primary" />
               <p className="text-sm text-muted-foreground">
-                Loading downloads...
+                {t("loadingDownloads")}
               </p>
             </div>
           ) : filteredLicenses.length === 0 ? (
@@ -185,12 +186,11 @@ export function UserDownloadsPageContent() {
               </div>
 
               <h3 className="font-heading text-xl font-semibold text-foreground">
-                No downloads found
+                {t("noDownloadsFound")}
               </h3>
 
               <p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
-                Your purchased beats will appear here when licenses are
-                available.
+                {t("noDownloadsDescription")}
               </p>
             </div>
           ) : (
@@ -224,26 +224,26 @@ export function UserDownloadsPageContent() {
                     </p>
 
                     <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
-                      <Info label="Downloads" value={String(item.license.download_count)} />
+                      <Info label={t("downloads")} value={String(item.license.download_count)} />
                       <Info
-                        label="Max"
+                        label={t("max")}
                         value={
-                          item.license.max_downloads?.toString() ?? "Unlimited"
+                          item.license.max_downloads?.toString() ?? t("unlimited")
                         }
                       />
                       <Info
-                        label="Last Download"
+                        label={t("lastDownload")}
                         value={
                           item.license.last_downloaded_at
                             ? new Date(
                                 item.license.last_downloaded_at
                               ).toLocaleDateString()
-                            : "Never"
+                            : t("never")
                         }
                       />
                       <Info
-                        label="Status"
-                        value={item.license.is_active ? "Active" : "Inactive"}
+                        label={t("status")}
+                        value={item.license.is_active ? t("active") : t("inactive")}
                       />
                     </div>
 
@@ -259,12 +259,12 @@ export function UserDownloadsPageContent() {
                       {downloadingLicenseUuid === item.license.uuid ? (
                         <>
                           <Loader2 className="h-4 w-4 animate-spin" />
-                          Preparing...
+                          {t("preparing")}
                         </>
                       ) : (
                         <>
                           <Download className="h-4 w-4" />
-                          Download Beat
+                          {t("downloadBeat")}
                         </>
                       )}
                     </button>
@@ -277,7 +277,7 @@ export function UserDownloadsPageContent() {
 
         <div className="flex flex-col gap-4 border-t border-border px-5 py-4 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <span>Rows per page</span>
+            <span>{t("rowsPerPage")}</span>
 
             <select
               value={limit}
@@ -295,7 +295,10 @@ export function UserDownloadsPageContent() {
 
           <div className="flex items-center gap-3">
             <span>
-              Page {page} of {totalPages}
+              {t("pageOf", {
+                page,
+                totalPages,
+              })}
             </span>
 
             <button
@@ -304,7 +307,7 @@ export function UserDownloadsPageContent() {
               onClick={() => setPage((prev) => Math.max(1, prev - 1))}
               className="rounded-xl border border-border bg-background px-3 py-2 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
             >
-              Prev
+              {t("prev")}
             </button>
 
             <button
@@ -313,7 +316,7 @@ export function UserDownloadsPageContent() {
               onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
               className="rounded-xl border border-border bg-background px-3 py-2 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
             >
-              Next
+              {t("next")}
             </button>
           </div>
         </div>
