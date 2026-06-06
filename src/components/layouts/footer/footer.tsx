@@ -32,11 +32,8 @@ const serviceLinks = [
 ] as const;
 
 const supportLinks = [
-  { labelKey: "licenseRules", href: "/license-rules" },
-  { labelKey: "terms", href: "/terms" },
-  { labelKey: "privacy", href: "/privacy" },
-  { labelKey: "faq", href: "/faq" },
-  { labelKey: "contact", href: "/contact" },
+  { labelKey: "licenseRules", href: "/licensing" },
+  
 ] as const;
 
 const socialLinks = [

@@ -5,6 +5,7 @@
     "studioBooking": "Studio Booking",
     "promotion": "Promotion",
     "signup": "Signup",
+    "licensing": "Licensing",
     "login": "Login",
     "openMenu": "Open menu",
     "mobileNavigation": "Mobile navigation",
@@ -1099,7 +1100,6 @@
 
     "active": "Active"
   },
-  
   "UserSettings": {
     "loggedOut": "You have been logged out",
 
@@ -1120,7 +1120,146 @@
     "account": "Account",
     "accountDescription": "End your current dashboard session.",
     "logout": "Logout"
+  },
+  
+  "LicensingPage": {
+    "badge": "Beat Licensing",
+    "title": "Choose The Right License For Your Release",
+    "description": "From early demos to major commercial releases, each license gives you a clear path to release your music confidently.",
+
+    "plansEyebrow": "Licensing Options",
+    "plansTitle": "Licenses Built For Every Stage",
+    "plansDescription": "Whether you're testing an idea or releasing your next hit record, there's a license designed for your goals.",
+
+    "mostPopular": "Most Popular",
+    "bestFor": "Best For",
+
+    "trust": {
+      "instantDelivery": "Instant Delivery",
+      "secureLicensing": "Secure Licensing",
+      "commercialUse": "Commercial Use",
+      "keepMasters": "Keep 100% Of Your Masters"
+    },
+
+    "licenses": {
+      "basic": {
+        "name": "Basic Lease",
+        "description": "Perfect for artists getting started.",
+        "bestFor": "Demos, independent releases, and testing new music.",
+        "features": [
+          "High-quality MP3 file",
+          "Release on Spotify, Apple Music & all major platforms",
+          "Up to 10,000 distributed copies",
+          "1 music video",
+          "Keep 100% of your song masters",
+          "Instant download after purchase"
+        ]
+      },
+
+      "standard": {
+        "name": "Standard Lease",
+        "description": "Professional quality for serious releases.",
+        "bestFor": "Artists ready for a professional release.",
+        "features": [
+          "Everything in Basic Lease",
+          "Uncompressed WAV file",
+          "Unlimited streams",
+          "Up to 2 music videos",
+          "Higher audio quality for distribution",
+          "Better mastering and playback quality"
+        ]
+      },
+
+      "unlimited": {
+        "name": "Unlimited Lease + Stems",
+        "description": "Maximum flexibility and creative control.",
+        "bestFor": "Serious artists, labels, and commercial releases.",
+        "features": [
+          "Everything in Standard Lease",
+          "WAV + MP3 files",
+          "Full stem files included",
+          "Unlimited distribution",
+          "Unlimited streams",
+          "Unlimited music videos",
+          "Professional mixing flexibility",
+          "Greater creative control over your final sound"
+        ]
+      },
+
+      "exclusive": {
+        "name": "Exclusive Rights",
+        "description": "Own the beat before anyone else can.",
+        "bestFor": "Artists building a major release around a specific record.",
+        "features": [
+          "Everything in Unlimited Lease + Stems",
+          "Exclusive ownership of the beat license",
+          "Beat removed from sale permanently",
+          "No future customers can license the beat",
+          "Priority support",
+          "Maximum commercial flexibility"
+        ]
+      }
+    },
+
+    "comparison": {
+      "title": "License Comparison",
+      "description": "Quickly compare what each license includes.",
+      "feature": "Feature",
+
+      "headers": {
+        "basic": "Basic",
+        "standard": "Standard",
+        "unlimited": "Unlimited",
+        "exclusive": "Exclusive"
+      },
+
+      "rows": {
+        "mp3File": "MP3 File",
+        "wavFile": "WAV File",
+        "stemFiles": "Stem Files",
+        "unlimitedStreams": "Unlimited Streams",
+        "unlimitedDistribution": "Unlimited Distribution",
+        "exclusiveOwnership": "Exclusive Ownership",
+        "removedFromSale": "Removed From Sale"
+      }
+    },
+
+    "producerRights": {
+      "title": "Producer Rights",
+      "description": "Exclusive Rights grants exclusive licensing of the beat, but Trevor Beats retains underlying producer rights unless otherwise specified in a written agreement."
+    },
+
+    "faq": {
+      "title": "Frequently Asked Questions",
+      "items": [
+        {
+          "question": "Can I release my song commercially?",
+          "answer": "Yes. All licenses allow commercial releases within their usage limits."
+        },
+        {
+          "question": "Do I own the beat after purchase?",
+          "answer": "Only Exclusive Rights removes the beat from future licensing. Other licenses are non-exclusive."
+        },
+        {
+          "question": "Will I receive files instantly?",
+          "answer": "Yes. Files become available immediately after successful payment."
+        },
+        {
+          "question": "Can I upgrade my license later?",
+          "answer": "Yes. Contact Trevor Beats to upgrade an existing license."
+        }
+      ]
+    },
+
+    "cta": {
+      "title": "Ready To Find Your Next Beat?",
+      "description": "Browse premium beats and choose the license that fits your vision.",
+      "button": "Browse Beats"
+    }
   }
 }
+
+
+
 
 

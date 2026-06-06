@@ -5,6 +5,7 @@
     "studioBooking": "Réservation studio",
     "promotion": "Promotion",
     "signup": "Inscription",
+    "licensing": "Licenciement",
     "login": "Connexion",
     "openMenu": "Ouvrir le menu",
     "mobileNavigation": "Navigation mobile",
@@ -1117,7 +1118,146 @@
     "account": "Compte",
     "accountDescription": "Terminez votre session actuelle du tableau de bord.",
     "logout": "Déconnexion"
+  },
+ 
+  "LicensingPage": {
+    "badge": "Licence de Beat",
+    "title": "Choisissez La Licence Adaptée À Votre Projet",
+    "description": "Des premières maquettes aux grandes sorties commerciales, chaque licence vous permet de publier votre musique en toute confiance.",
+
+    "plansEyebrow": "Options De Licence",
+    "plansTitle": "Des Licences Pour Chaque Étape",
+    "plansDescription": "Que vous testiez une idée ou prépariez votre prochain succès, il existe une licence adaptée à vos objectifs.",
+
+    "mostPopular": "La Plus Populaire",
+    "bestFor": "Idéal Pour",
+
+    "trust": {
+      "instantDelivery": "Livraison Instantanée",
+      "secureLicensing": "Licence Sécurisée",
+      "commercialUse": "Usage Commercial",
+      "keepMasters": "Conservez 100 % De Vos Masters"
+    },
+
+    "licenses": {
+      "basic": {
+        "name": "Licence Basic",
+        "description": "Parfaite pour les artistes qui débutent.",
+        "bestFor": "Maquettes, sorties indépendantes et tests de nouvelles musiques.",
+        "features": [
+          "Fichier MP3 haute qualité",
+          "Publication sur Spotify, Apple Music et toutes les grandes plateformes",
+          "Jusqu'à 10 000 copies distribuées",
+          "1 clip vidéo",
+          "Conservez 100 % de vos masters",
+          "Téléchargement instantané après achat"
+        ]
+      },
+
+      "standard": {
+        "name": "Licence Standard",
+        "description": "Qualité professionnelle pour des sorties sérieuses.",
+        "bestFor": "Artistes prêts pour une sortie professionnelle.",
+        "features": [
+          "Tout ce qui est inclus dans la Licence Basic",
+          "Fichier WAV non compressé",
+          "Streams illimités",
+          "Jusqu'à 2 clips vidéo",
+          "Qualité audio supérieure pour la distribution",
+          "Meilleure qualité de mastering et de lecture"
+        ]
+      },
+
+      "unlimited": {
+        "name": "Licence Illimitée + Stems",
+        "description": "Flexibilité maximale et contrôle créatif total.",
+        "bestFor": "Artistes sérieux, labels et projets commerciaux.",
+        "features": [
+          "Tout ce qui est inclus dans la Licence Standard",
+          "Fichiers WAV + MP3",
+          "Stems complets inclus",
+          "Distribution illimitée",
+          "Streams illimités",
+          "Clips vidéo illimités",
+          "Flexibilité professionnelle pour le mixage",
+          "Contrôle créatif renforcé sur votre son final"
+        ]
+      },
+
+      "exclusive": {
+        "name": "Droits Exclusifs",
+        "description": "Possédez la licence avant tout le monde.",
+        "bestFor": "Artistes construisant une sortie majeure autour d'un morceau spécifique.",
+        "features": [
+          "Tout ce qui est inclus dans la Licence Illimitée + Stems",
+          "Propriété exclusive de la licence du beat",
+          "Beat retiré définitivement de la vente",
+          "Aucun futur client ne pourra obtenir une licence",
+          "Support prioritaire",
+          "Flexibilité commerciale maximale"
+        ]
+      }
+    },
+
+    "comparison": {
+      "title": "Comparaison Des Licences",
+      "description": "Comparez rapidement les avantages de chaque licence.",
+      "feature": "Fonctionnalité",
+
+      "headers": {
+        "basic": "Basic",
+        "standard": "Standard",
+        "unlimited": "Illimitée",
+        "exclusive": "Exclusive"
+      },
+
+      "rows": {
+        "mp3File": "Fichier MP3",
+        "wavFile": "Fichier WAV",
+        "stemFiles": "Fichiers Stems",
+        "unlimitedStreams": "Streams Illimités",
+        "unlimitedDistribution": "Distribution Illimitée",
+        "exclusiveOwnership": "Propriété Exclusive",
+        "removedFromSale": "Retiré De La Vente"
+      }
+    },
+
+    "producerRights": {
+      "title": "Droits Du Producteur",
+      "description": "Les Droits Exclusifs accordent une licence exclusive du beat, mais Trevor Beats conserve les droits de producteur sous-jacents sauf indication contraire dans un accord écrit."
+    },
+
+    "faq": {
+      "title": "Questions Fréquemment Posées",
+      "items": [
+        {
+          "question": "Puis-je publier ma chanson commercialement ?",
+          "answer": "Oui. Toutes les licences permettent des sorties commerciales dans leurs limites d'utilisation respectives."
+        },
+        {
+          "question": "Suis-je propriétaire du beat après achat ?",
+          "answer": "Seuls les Droits Exclusifs retirent le beat des futures licences. Les autres licences sont non exclusives."
+        },
+        {
+          "question": "Les fichiers sont-ils disponibles immédiatement ?",
+          "answer": "Oui. Les fichiers sont disponibles dès la validation du paiement."
+        },
+        {
+          "question": "Puis-je améliorer ma licence plus tard ?",
+          "answer": "Oui. Contactez Trevor Beats pour passer à une licence supérieure."
+        }
+      ]
+    },
+
+    "cta": {
+      "title": "Prêt À Trouver Votre Prochain Beat ?",
+      "description": "Découvrez des beats premium et choisissez la licence adaptée à votre vision.",
+      "button": "Explorer Les Beats"
+    }
   }
 }
+
+
+
 
 
