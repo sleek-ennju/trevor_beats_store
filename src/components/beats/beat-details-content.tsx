@@ -22,8 +22,7 @@ import type { Beat, BeatLicense } from "@/types/beat";
 import { useTranslations } from "next-intl";
 
 
-import { recordBeatPlay, recordBeatLike } from "@/lib/api/beats-api";
-import { downloadAudioFile } from "@/lib/utils/download-audio";
+import { recordBeatPlay, recordBeatLike, downloadFreeMp3Beat } from "@/lib/api/beats-api";
 import { useBeatPurchaseStore } from "@/store/beat-purchase-store";
 import { useCartToastStore } from "@/store/cart-toast-store";
 import {
@@ -117,7 +116,7 @@ export function BeatDetailsContent({
   const [hasMore, setHasMore] = useState(false);
   
 
-  
+  const [downloadingBeat, setDownloadingBeat] = useState(false);
   const playTrackedRef = useRef(false);
   const [likeCount, setLikeCount] = useState(beat.likes);
   const [likeLoading, setLikeLoading] = useState(false);
@@ -273,16 +272,47 @@ export function BeatDetailsContent({
     }
   };
 
-  const handleDownloadBeat = () => {
+  const handleDownloadBeat = async () => {
+    if (!isAuthenticated || !token) {
+      showToast(t("download.loginRequired"));
+      return;
+    }
+
     try {
-      downloadAudioFile(
-        beat.audioUrl,
-        `${beat.title}-preview.mp3`
+      setDownloadingBeat(true);
+
+      const blob = await downloadFreeMp3Beat(
+        token,
+        beat.id
       );
 
+      const url = window.URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+
+      const safeBeatTitle = beat.title
+        .replace(/[^a-z0-9]/gi, "-")
+        .toLowerCase();
+
+      link.href = url;
+      link.download = `${safeBeatTitle || "trevor-beats"}-free.mp3`;
+
+      document.body.appendChild(link);
+      link.click();
+
+      link.remove();
+      window.URL.revokeObjectURL(url);
+
       showToast(t("download.started"));
-    } catch {
-      showToast(t("download.failed"));
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : t("download.failed");
+
+      showToast(message);
+    } finally {
+      setDownloadingBeat(false);
     }
   };
 
@@ -344,6 +374,7 @@ export function BeatDetailsContent({
       price: license.price,
     });
   };
+  
 
   return (
     <>
@@ -360,6 +391,7 @@ export function BeatDetailsContent({
             onPlay={handlePlay}
             onDownload={handleDownloadBeat}
             onShare={handleShareBeat}
+            downloading={downloadingBeat}
           />
 
           <div className="grid gap-4 lg:grid-cols-[1.6fr_0.8fr] lg:items-start">

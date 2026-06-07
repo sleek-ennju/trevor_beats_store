@@ -1,9 +1,8 @@
 "use client";
 
-import { useRef } from "react";
+
 import Image from "next/image";
-import { Link } from "@/i18n/navigation";
-import { Download, Pause, Play } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 
 import { cn } from "@/lib/utils/utils";
@@ -12,8 +11,13 @@ import {
   usePreviewPlayerStore,
 } from "@/store/preview-player-store";
 import { useCartToastStore } from "@/store/cart-toast-store";
-import { recordBeatPlay } from "@/lib/api/beats-api";
-import { downloadAudioFile } from "@/lib/utils/download-audio";
+
+import { useRef, useState } from "react";
+import { ArrowDownToLine, Loader2, Pause, Play } from "lucide-react";
+
+import { Link, useRouter } from "@/i18n/navigation";
+import { useAuthStore } from "@/store/auth-store";
+import { downloadFreeMp3Beat, recordBeatPlay } from "@/lib/api/beats-api";
 
 type BeatCardProps = {
   id: string;
@@ -29,6 +33,15 @@ type BeatCardProps = {
   className?: string;
 };
 
+function getSafeFileName(title: string) {
+  return title
+    .trim()
+    .replace(/[^a-z0-9]/gi, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "")
+    .toLowerCase();
+}
+
 export function BeatCard({
   id,
   slug,
@@ -42,6 +55,13 @@ export function BeatCard({
   producer = "Trevor Beats",
   className,
 }: BeatCardProps) {
+
+  const router = useRouter();
+
+  const token = useAuthStore((state) => state.token);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
+  const [downloading, setDownloading] = useState(false);
   const playTrackedRef = useRef(false);
 
   const activeTrack = usePreviewPlayerStore((state) => state.activeTrack);
@@ -72,13 +92,39 @@ export function BeatCard({
     }
   };
 
-  const handleDownload = () => {
-    try {
-      downloadAudioFile(previewSrc, `${title}-preview.mp3`);
+  const handleDownload = async () => {
+    if (!isAuthenticated || !token) {
+      showToast("Please login to download this free beat");
+      router.push("/login");
+      return;
+    }
 
-      showToast("Preview download started");
-    } catch {
-      showToast("Could not download preview");
+    try {
+      setDownloading(true);
+
+      const blob = await downloadFreeMp3Beat(token, id);
+
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = `${
+        getSafeFileName(title) || "trevor-beats"
+      }-free-tagged.mp3`;
+
+      document.body.appendChild(link);
+      link.click();
+
+      link.remove();
+      window.URL.revokeObjectURL(url);
+
+      showToast("Free beat download started");
+    } catch (error: unknown) {
+      showToast(
+        error instanceof Error ? error.message : "Could not download beat"
+      );
+    } finally {
+      setDownloading(false);
     }
   };
 
@@ -111,42 +157,49 @@ export function BeatCard({
           </div>
         </Link>
 
-        <div className="absolute inset-0 z-10 flex items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={handlePreviewClick}
-            aria-label={`${showPause ? "Pause" : "Play"} preview for ${title}`}
-            className={cn(
-              "inline-flex h-14 w-14 items-center justify-center rounded-full",
-              "border border-white/15 bg-black/45 text-white backdrop-blur-md",
-              "transition-all duration-300 hover:scale-[1.04] hover:bg-primary hover:text-white",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40",
-              "opacity-100 md:opacity-0 md:group-hover/card:opacity-100",
-              isActive && "bg-primary text-white opacity-100 md:opacity-100",
-            )}
-          >
-            {showPause ? (
-              <Pause className="h-5 w-5 fill-current" />
-            ) : (
-              <Play className="h-5 w-5 fill-current" />
-            )}
-          </button>
+        <button
+          type="button"
+          onClick={handleDownload}
+          disabled={downloading}
+          aria-label={`Download free tagged MP3 for ${title}`}
+          className={cn(
+            "absolute right-3 top-3 z-20 inline-flex h-10 w-10 items-center justify-center rounded-2xl",
+            "border border-white/15 bg-black/45 text-white shadow-lg backdrop-blur-md",
+            "transition-all duration-300 hover:scale-[1.04] hover:border-primary/30 hover:bg-primary hover:text-white",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40",
+            "opacity-100 md:opacity-0 md:group-hover/card:opacity-100",
+            downloading && "opacity-100 md:opacity-100",
+            "disabled:pointer-events-none disabled:opacity-70"
+          )}
+        >
+          {downloading ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <ArrowDownToLine className="h-4.5 w-4.5" />
+          )}
+        </button>
 
-          <button
-            type="button"
-            onClick={handleDownload}
-            aria-label={`Download preview for ${title}`}
-            className={cn(
-              "inline-flex h-12 w-12 items-center justify-center rounded-full",
-              "border border-white/15 bg-black/45 text-white backdrop-blur-md",
-              "transition-all duration-300 hover:scale-[1.04] hover:bg-primary hover:text-white",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40",
-              "opacity-100 md:opacity-0 md:group-hover/card:opacity-100",
-            )}
-          >
-            <Download className="h-4 w-4" />
-          </button>
-        </div>
+<div className="absolute inset-0 z-10 flex items-center justify-center">
+  <button
+    type="button"
+    onClick={handlePreviewClick}
+    aria-label={`${showPause ? "Pause" : "Play"} preview for ${title}`}
+    className={cn(
+      "inline-flex h-16 w-16 items-center justify-center rounded-full",
+      "border border-white/20 bg-black/50 text-white shadow-2xl backdrop-blur-md",
+      "transition-all duration-300 hover:scale-[1.05] hover:bg-primary hover:text-white",
+      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40",
+      "opacity-100 md:opacity-0 md:group-hover/card:opacity-100",
+      isActive && "bg-primary text-white opacity-100 md:opacity-100"
+    )}
+  >
+    {showPause ? (
+      <Pause className="h-6 w-6 fill-current" />
+    ) : (
+      <Play className="ml-1 h-6 w-6 fill-current" />
+    )}
+  </button>
+</div>
       </div>
 
       <div className="space-y-3 p-4">

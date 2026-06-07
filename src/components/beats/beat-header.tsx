@@ -1,7 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { Download, Heart, Pause, Play, Share2 } from "lucide-react";
+import {
+  ArrowDownToLine,
+  Heart,
+  Loader2,
+  Pause,
+  Play,
+  Share2,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils/utils";
@@ -18,6 +25,7 @@ type BeatHeaderProps = {
   onDownload?: () => void;
   onShare?: () => void;
   className?: string;
+  downloading?: boolean;
 };
 
 export function BeatHeader({
@@ -32,6 +40,7 @@ export function BeatHeader({
   onDownload,
   onShare,
   className,
+  downloading = false,
 }: BeatHeaderProps) {
   const t = useTranslations("BeatHeader");
 
@@ -106,10 +115,22 @@ export function BeatHeader({
               <button
                 type="button"
                 onClick={onDownload}
+                disabled={downloading}
                 aria-label={t("downloadPreview")}
-                className="inline-flex h-11 w-11 items-center justify-center bg-card text-foreground transition-all duration-200 hover:border-primary hover:text-primary active:scale-95"
+                className={cn(
+                  "inline-flex h-11 w-11 items-center justify-center rounded-full",
+                  "border border-border bg-card text-foreground",
+                  "transition-all duration-200",
+                  "hover:border-primary hover:text-primary",
+                  "active:scale-95",
+                  "disabled:pointer-events-none disabled:opacity-60"
+                )}
               >
-                <Download className="h-5 w-5" />
+                {downloading ? (
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                ) : (
+                  <ArrowDownToLine className="h-5 w-5" />
+                )}
               </button>
             </div>
           </div>

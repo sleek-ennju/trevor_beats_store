@@ -294,3 +294,40 @@ export async function recordBeatLike(uuid: string) {
     method: "POST",
   });
 }
+
+export async function downloadFreeMp3Beat(token: string, beatUuid: string) {
+  const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+
+  if (!baseUrl) {
+    throw new Error("API base URL is missing");
+  }
+
+  const response = await fetch(`${baseUrl}/user/${beatUuid}/download/mp3`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "audio/mpeg",
+    },
+  });
+
+  if (!response.ok) {
+    const contentType = response.headers.get("content-type");
+
+    if (contentType?.includes("application/json")) {
+      const errorData = await response.json();
+
+      const message =
+        errorData?.data?.message ||
+        errorData?.message ||
+        errorData?.data?.error ||
+        errorData?.error ||
+        "Could not download beat";
+
+      throw new Error(message);
+    }
+
+    throw new Error("Could not download beat");
+  }
+
+  return response.blob();
+}

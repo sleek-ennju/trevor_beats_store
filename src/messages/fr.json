@@ -1253,6 +1253,11 @@
       "title": "Prêt À Trouver Votre Prochain Beat ?",
       "description": "Découvrez des beats premium et choisissez la licence adaptée à votre vision.",
       "button": "Explorer Les Beats"
+    },
+    "download": {
+      "started": "Téléchargement du beat gratuit commencé",
+      "failed": "Impossible de télécharger le beat",
+      "loginRequired": "Veuillez vous connecter pour télécharger ce beat gratuit"
     }
   }
 }

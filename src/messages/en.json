@@ -1256,7 +1256,12 @@
       "description": "Browse premium beats and choose the license that fits your vision.",
       "button": "Browse Beats"
     }
-  }
+  },
+  "download": {
+  "started": "Free beat download started",
+  "failed": "Could not download beat",
+  "loginRequired": "Please login to download this free beat"
+}
 }
 
 
