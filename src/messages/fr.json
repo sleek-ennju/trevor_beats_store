@@ -626,6 +626,7 @@
     }
   },
     "MusicPromotionPage": {
+      "backToServices": "Retour aux services",
     "hero": {
       "imageAlt": "Campagne de promotion musicale",
       "eyebrow": "Promotion musicale",
@@ -702,6 +703,7 @@
     }
   },
     "MixingMasteringPage": {
+      "backToServices": "Retour aux services",
     "hero": {
       "imageAlt": "Mixage et mastering",
       "eyebrow": "Services Trevor",
@@ -766,6 +768,7 @@
     }
   },
     "SongwritingPage": {
+      "backToServices": "Retour aux services",
     "hero": {
       "imageAlt": "Service d’écriture de chansons",
       "eyebrow": "Services Trevor",

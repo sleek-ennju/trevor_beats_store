@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
-import { CheckCircle2, Coins, FileAudio, PenLine } from "lucide-react";
+import { Link, useRouter } from "@/i18n/navigation";
+import { ArrowLeft, CheckCircle2, Coins, FileAudio, PenLine } from "lucide-react";
 
 import {
   submitMixMastering,
@@ -190,6 +190,13 @@ export function MixingMasteringContent() {
   return (
     <main>
       <Container size="wide" className="py-10 pb-28">
+        <Link
+          href="/services"
+          className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          {t("backToServices")}
+        </Link>
         <section className="grid gap-8 rounded-3xl border border-border bg-card/70 p-5 md:p-7 lg:grid-cols-[320px_1fr] lg:items-center">
           <div className="relative aspect-[1.2/1] overflow-hidden rounded-2xl bg-muted">
             <Image
@@ -515,24 +522,6 @@ export function MixingMasteringContent() {
               </div>
             )}
           </aside>
-        </section>
-
-        <section className="mt-10 rounded-3xl border border-border bg-card/70 p-6">
-          <div className="flex items-start gap-4">
-            <div className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <FileAudio className="h-6 w-6" />
-            </div>
-
-            <div>
-              <h2 className="font-heading text-xl font-semibold text-foreground">
-                {t("afterBooking.title")}
-              </h2>
-
-              <p className="mt-2 text-sm leading-7 text-muted-foreground">
-                {t("afterBooking.description")}
-              </p>
-            </div>
-          </div>
         </section>
       </Container>
     </main>

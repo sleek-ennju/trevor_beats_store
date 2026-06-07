@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import {
+  ArrowLeft,
   BarChart3,
   CheckCircle2,
   Coins,
@@ -221,6 +222,13 @@ export function MusicPromotionContent() {
   return (
     <main>
       <Container size="wide" className="py-10 pb-28">
+        <Link
+          href="/services"
+          className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          {t("backToServices")}
+        </Link>
         <section className="relative overflow-hidden rounded-3xl p-6 md:p-8">
           <div className="absolute inset-0">
             <Image

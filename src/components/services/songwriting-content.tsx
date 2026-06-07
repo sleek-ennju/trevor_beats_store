@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
-import { CheckCircle2, Coins, FileText, PenLine } from "lucide-react";
+import { Link, useRouter } from "@/i18n/navigation";
+import { ArrowLeft, CheckCircle2, Coins, FileText, PenLine } from "lucide-react";
 
 import {
   submitSongwriting,
@@ -191,6 +191,13 @@ export function SongwritingContent() {
   return (
     <main>
       <Container size="wide" className="py-10 pb-28">
+        <Link
+          href="/services"
+          className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          {t("backToServices")}
+        </Link>
         <section className="grid gap-8 rounded-3xl border border-border bg-card/70 p-5 md:p-7 lg:grid-cols-[320px_1fr] lg:items-center">
           <div className="relative aspect-[1.2/1] overflow-hidden rounded-2xl bg-muted">
             <Image
