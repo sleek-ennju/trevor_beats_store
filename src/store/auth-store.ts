@@ -4,7 +4,7 @@ import { signInWithPopup, signOut } from "firebase/auth";
 import { apiClient } from "@/lib/api/api-client";
 import { auth, googleProvider } from "@/lib/firebase";
 
-type AuthUser = {
+export type AuthUser = {
   id: string;
   email: string;
   username: string;

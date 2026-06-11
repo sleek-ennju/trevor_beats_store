@@ -6,7 +6,6 @@ import { useTranslations } from "next-intl";
 import {
   BadgeCheck,
   CalendarDays,
-  Download,
   Home,
   LogOut,
   Music2,
@@ -33,11 +32,6 @@ export function UserDashboardSidebar() {
       label: t("licenses"),
       href: "/dashboard/licenses",
       icon: BadgeCheck,
-    },
-    {
-      label: t("downloads"),
-      href: "/dashboard/downloads",
-      icon: Download,
     },
     {
       label: t("profile"),

@@ -887,7 +887,7 @@
   },
   "UserDashboardSidebar": {
     "customerPortal": "Portail Client",
-    "portalDescription": "Gérez vos beats, licences et téléchargements.",
+    "portalDescription": "Gérez vos beats, licences.",
     "overview": "Vue d'ensemble",
     "licenses": "Licences",
     "downloads": "Téléchargements",
@@ -1047,40 +1047,46 @@
     "next": "Suiv."
   },
   "UserLicenses": {
-    "loginAgain": "Veuillez vous reconnecter",
-    "downloadStarted": "Téléchargement démarré",
-    "couldNotLoadLicenses": "Impossible de charger les licences",
-    "couldNotLoadLicenseDetails": "Impossible de charger les détails de la licence",
-    "couldNotDownloadBeat": "Impossible de télécharger le beat",
-
-    "eyebrow": "Bibliothèque de licences",
-    "title": "Mes licences",
-    "description": "Consultez vos beats achetés, clés de licence, droits d'utilisation et fichiers à télécharger.",
-
+    "eyebrow": "Beats sous licence",
+    "title": "Mes Licences",
+    "description": "Accédez à vos beats achetés, contrats de licence et fichiers téléchargeables.",
     "purchasedLicenses": "Licences achetées",
-    "showingResults": "Affichage de {first} à {last} sur {total}",
-    "searchPlaceholder": "Rechercher un beat, une licence ou une commande...",
-    "viewLicense": "Voir la licence",
-
+    "showingResults": "Affichage de {first}-{last} sur {total} licences",
+    "searchPlaceholder": "Rechercher des licences...",
     "beat": "Beat",
     "license": "Licence",
     "licenseKey": "Clé de licence",
-    "purchased": "Acheté le",
+    "purchased": "Acheté",
     "downloads": "Téléchargements",
     "status": "Statut",
     "action": "Action",
-
+    "active": "Active",
+    "inactive": "Inactive",
     "loadingLicenses": "Chargement des licences...",
     "noLicensesFound": "Aucune licence trouvée",
-    "noLicensesDescription": "Essayez de modifier votre recherche ou achetez votre premier beat.",
-
-    "active": "Actif",
-    "inactive": "Inactif",
-
+    "noLicensesDescription": "Vos licences achetées apparaîtront ici.",
     "rowsPerPage": "Lignes par page",
     "pageOf": "Page {page} sur {totalPages}",
-    "prev": "Préc.",
-    "next": "Suiv."
+    "prev": "Précédent",
+    "next": "Suivant",
+    "loginAgain": "Veuillez vous reconnecter.",
+    "couldNotLoadLicenseDetails": "Impossible de charger les détails de la licence.",
+    "couldNotDownloadBeat": "Impossible de télécharger le fichier.",
+    "downloadStarted": "Votre téléchargement a commencé.",
+    "downloadFailed": "Une erreur est survenue lors du téléchargement du fichier.",
+    "preparingDownload": "Préparation de vos fichiers sous licence...",
+    "licenseAgreementGenerated": "Contrat de licence généré avec succès.",
+    "licenseAgreementFailed": "Impossible de générer le contrat de licence.",
+    "downloadFiles": "Télécharger les fichiers",
+    "documents": "Documents",
+    "licenseAgreementPdf": "Contrat de licence PDF",
+    "downloadSignedLicense": "Télécharger votre contrat de licence signé",
+    "downloadMp3": "Télécharger MP3",
+    "downloadWav": "Télécharger WAV",
+    "downloadStems": "Télécharger STEMS",
+    "licensedMp3File": "Fichier MP3 sous licence",
+    "highQualityWavFile": "Fichier WAV haute qualité",
+    "stemsProjectFiles": "Fichiers STEMS du projet"
   },
   
   "UserProfile": {
