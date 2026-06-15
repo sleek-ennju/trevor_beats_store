@@ -178,17 +178,28 @@ export function AdminBeatDetailsDrawer({
 
                       <div>
                         <h2 className="font-heading text-lg font-semibold text-white">
-                          Audio Files
+                          Beat Files
                         </h2>
+
                         <p className="text-xs text-white/40">
-                          Preview and wave file links.
+                          Preview, delivery, WAV, stems, and artwork files.
                         </p>
                       </div>
                     </div>
 
                     <div className="grid gap-3">
-                      <FileLink label="Preview Audio" href={beat.audio_preview_url} />
-                      <FileLink label="Wave File" href={beat.wave_file_url} />
+                      <FileLink label="Preview MP3" href={beat.audio_preview_url} />
+                      <FileLink label="Licensed WAV File" href={beat.wave_file_url} />
+
+                      {"audio_file_url" in beat && typeof beat.audio_file_url === "string" && (
+                        <FileLink label="Licensed MP3 File" href={beat.audio_file_url} />
+                      )}
+
+                      {"stems_file_url" in beat && typeof beat.stems_file_url === "string" && (
+                        <FileLink label="Stem Files ZIP" href={beat.stems_file_url} />
+                      )}
+
+                      <FileLink label="Cover Image" href={beat.cover_image_url} />
                     </div>
                   </section>
 

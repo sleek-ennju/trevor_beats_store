@@ -13,7 +13,9 @@ export type AdminBeat = {
   key_signature: string;
   bpm: number;
   audio_preview_url: string;
+  audio_file_url?: string;
   wave_file_url: string;
+  stems_file_url?: string;
   cover_image_url: string;
   duration: string;
   view_count: number;
@@ -133,7 +135,7 @@ export type AdminBeatLicense = {
   max_streams: number | null;
   display_name: string;
   is_available: 0 | 1;
-  license_tier: "basic" | "standard" | "unlimited" | string;
+  license_tier: "basic" | "standard" | "unlimited" | "exclusive" | string;
   max_downloads: number | null;
   commercial_use: 0 | 1;
   exclusive_rights: 0 | 1;

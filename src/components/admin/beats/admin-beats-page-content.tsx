@@ -564,14 +564,7 @@ export function AdminBeatsPageContent() {
                 <option value="true">Featured</option>
                 <option value="false">Not Featured</option>
               </select>
-
-              {/* <button
-                type="button"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/4 px-4 text-sm font-medium text-white/70 transition-colors hover:text-primary"
-              >
-                <SlidersHorizontal className="h-4 w-4" />
-                Filter
-              </button> */}
+              
             </div>
           </div>
 
