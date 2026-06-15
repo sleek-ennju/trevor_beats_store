@@ -243,13 +243,18 @@ export type CreateBeatPayload = {
   bpm: string;
   duration: string;
   status: "active" | "inactive" | "deactivate";
+
   licenses: {
     basic: string;
     standard: string;
     unlimited: string;
+    exclusive: string;
   };
+
   audio_preview: File;
+  audio_file: File;
   wave_file: File;
+  stem_file: File;
   cover_image: File;
 };
 
@@ -280,18 +285,19 @@ export async function createAdminBeat(
   formData.append("licenses[basic]", payload.licenses.basic);
   formData.append("licenses[standard]", payload.licenses.standard);
   formData.append("licenses[unlimited]", payload.licenses.unlimited);
+  formData.append("licenses[exclusive]", payload.licenses.exclusive);
 
   formData.append("audio_preview", payload.audio_preview);
+  formData.append("audio_file", payload.audio_file);
   formData.append("wave_file", payload.wave_file);
+  formData.append("stem_file", payload.stem_file);
   formData.append("cover_image", payload.cover_image);
 
   return apiClient<CreateBeatResponse>("/admin/create/beats", {
     method: "POST",
     token,
     body: formData,
-    headers: {
-      // Let the browser set the correct Content-Type with boundary for multipart/form-data
-    },
+    headers: {},
   });
 }
 
@@ -344,25 +350,24 @@ export async function updateAdminBeat(
     formData.append("status", payload.status);
   }
 
-  if (payload.licenses?.basic) {
-    formData.append(
-      "licenses[basic]",
-      payload.licenses.basic
-    );
+ if (payload.licenses?.exclusive) {
+    formData.append("licenses[exclusive]", payload.licenses.exclusive);
   }
 
-  if (payload.licenses?.standard) {
-    formData.append(
-      "licenses[standard]",
-      payload.licenses.standard
-    );
+  if (payload.audio_preview) {
+    formData.append("audio_preview", payload.audio_preview);
   }
 
-  if (payload.licenses?.unlimited) {
-    formData.append(
-      "licenses[unlimited]",
-      payload.licenses.unlimited
-    );
+  if (payload.audio_file) {
+    formData.append("audio_file", payload.audio_file);
+  }
+
+  if (payload.wave_file) {
+    formData.append("wave_file", payload.wave_file);
+  }
+
+  if (payload.stem_file) {
+    formData.append("stem_file", payload.stem_file);
   }
 
   if (payload.cover_image) {

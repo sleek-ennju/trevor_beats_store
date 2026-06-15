@@ -88,13 +88,11 @@ export function UploadBeatReview({ form }: UploadBeatReviewProps) {
           </h4>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <InfoCard label="Basic" value={formatUSD(form.licenses.basic)} />
           <InfoCard label="Standard" value={formatUSD(form.licenses.standard)} />
-          <InfoCard
-            label="Unlimited"
-            value={formatUSD(form.licenses.unlimited)}
-          />
+          <InfoCard label="Unlimited" value={formatUSD(form.licenses.unlimited)} />
+          <InfoCard label="Exclusive" value={formatUSD(form.licenses.exclusive)} />
         </div>
       </section>
 
@@ -114,10 +112,22 @@ export function UploadBeatReview({ form }: UploadBeatReviewProps) {
             label="Preview Audio"
             value={form.audio_preview?.name ?? "Not selected"}
           />
+
           <FileRow
-            label="Wave File"
+            label="Licensed MP3 File"
+            value={form.audio_file?.name ?? "Not selected"}
+          />
+
+          <FileRow
+            label="Licensed WAV File"
             value={form.wave_file?.name ?? "Not selected"}
           />
+
+          <FileRow
+            label="Stem Files ZIP"
+            value={form.stem_file?.name ?? "Not selected"}
+          />
+
           <FileRow
             label="Cover Image"
             value={form.cover_image?.name ?? "Not selected"}
@@ -130,8 +140,8 @@ export function UploadBeatReview({ form }: UploadBeatReviewProps) {
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
 
           <p className="text-sm leading-6 text-white/65">
-            Once uploaded, this beat will be added to the store using the
-            selected status and license prices.
+            Once uploaded, this beat will be added to the store with the selected status,
+            fixed license prices, and all required customer delivery files.
           </p>
         </div>
       </div>

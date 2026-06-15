@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  FileArchive,
   FileAudio,
+  ImageIcon,
   Music2,
   UploadCloud,
 } from "lucide-react";
@@ -28,31 +30,56 @@ export function UploadBeatStepFiles({
         </h3>
 
         <p className="mt-1 text-sm text-white/45">
-          Upload the preview MP3 and master WAV file.
+          Upload all files required for previews, customer downloads, and license delivery.
         </p>
       </div>
 
-      <FileUploadCard
-        title="Preview Audio"
-        description="This MP3 is what customers will preview before purchase."
-        accepted="audio/mpeg,audio/mp3"
-        icon={<Music2 className="h-5 w-5" />}
-        fileName={form.audio_preview?.name}
-        onFileSelect={(file) =>
-          updateForm("audio_preview", file)
-        }
-      />
+      <div className="grid gap-4">
+        <FileUploadCard
+          title="Preview Audio"
+          description="Watermarked MP3 preview customers hear before purchase."
+          accepted="audio/mpeg,audio/mp3,.mp3"
+          icon={<Music2 className="h-5 w-5" />}
+          fileName={form.audio_preview?.name}
+          onFileSelect={(file) => updateForm("audio_preview", file)}
+        />
 
-      <FileUploadCard
-        title="Wave File"
-        description="The full WAV file delivered after purchase."
-        accepted=".wav,audio/wav"
-        icon={<FileAudio className="h-5 w-5" />}
-        fileName={form.wave_file?.name}
-        onFileSelect={(file) =>
-          updateForm("wave_file", file)
-        }
-      />
+        <FileUploadCard
+          title="Licensed MP3 File"
+          description="MP3 file delivered to Basic License customers."
+          accepted="audio/mpeg,audio/mp3,.mp3"
+          icon={<FileAudio className="h-5 w-5" />}
+          fileName={form.audio_file?.name}
+          onFileSelect={(file) => updateForm("audio_file", file)}
+        />
+
+        <FileUploadCard
+          title="Licensed WAV File"
+          description="High-quality WAV master delivered to Standard, Unlimited, and Exclusive customers."
+          accepted=".wav,audio/wav,audio/x-wav"
+          icon={<FileAudio className="h-5 w-5" />}
+          fileName={form.wave_file?.name}
+          onFileSelect={(file) => updateForm("wave_file", file)}
+        />
+
+        <FileUploadCard
+          title="Stem Files ZIP"
+          description="ZIP file containing stems for Unlimited and Exclusive customers."
+          accepted=".zip,application/zip,application/x-zip-compressed"
+          icon={<FileArchive className="h-5 w-5" />}
+          fileName={form.stem_file?.name}
+          onFileSelect={(file) => updateForm("stem_file", file)}
+        />
+
+        <FileUploadCard
+          title="Cover Artwork"
+          description="Beat cover image shown across the store."
+          accepted="image/*"
+          icon={<ImageIcon className="h-5 w-5" />}
+          fileName={form.cover_image?.name}
+          onFileSelect={(file) => updateForm("cover_image", file)}
+        />
+      </div>
     </div>
   );
 }
@@ -80,9 +107,7 @@ function FileUploadCard({
         type="file"
         accept={accepted}
         className="hidden"
-        onChange={(event) =>
-          onFileSelect(event.target.files?.[0] ?? null)
-        }
+        onChange={(event) => onFileSelect(event.target.files?.[0] ?? null)}
       />
 
       <div className="flex items-start gap-4">

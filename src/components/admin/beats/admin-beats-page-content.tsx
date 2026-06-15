@@ -33,6 +33,7 @@ import { AdminBeatRowActions } from "./admin-beat-row-actions";
 import { UploadBeatDrawer } from "./upload-beat-drawer";
 
 import {
+  FIXED_BEAT_LICENSE_PRICES,
   initialUploadBeatForm,
   type UploadBeatForm,
 } from "@/components/admin/beats/upload-beat-types";
@@ -233,18 +234,38 @@ export function AdminBeatsPageContent() {
     }
 
     if (currentStep === 2) {
-      if (!uploadForm.licenses.basic.trim()) return "Please enter the basic license price";
-      if (!uploadForm.licenses.standard.trim()) return "Please enter the standard license price";
-      if (!uploadForm.licenses.unlimited.trim()) return "Please enter the unlimited license price";
+      if (!uploadForm.licenses.basic.trim()) {
+        return "Basic license price is missing";
+      }
+
+      if (!uploadForm.licenses.standard.trim()) {
+        return "Standard license price is missing";
+      }
+
+      if (!uploadForm.licenses.unlimited.trim()) {
+        return "Unlimited license price is missing";
+      }
+
+      if (!uploadForm.licenses.exclusive.trim()) {
+        return "Exclusive license price is missing";
+      }
     }
 
-    if (currentStep === 3) {
+    if (currentStep === 3 && formMode === "create") {
       if (!uploadForm.audio_preview) {
-        return "Please upload the preview audio";
+        return "Please upload the preview MP3";
+      }
+
+      if (!uploadForm.audio_file) {
+        return "Please upload the licensed MP3 file";
       }
 
       if (!uploadForm.wave_file) {
         return "Please upload the WAV file";
+      }
+
+      if (!uploadForm.stem_file) {
+        return "Please upload the stem ZIP file";
       }
     }
 
@@ -281,9 +302,11 @@ export function AdminBeatsPageContent() {
         if (
           !uploadForm.cover_image ||
           !uploadForm.audio_preview ||
-          !uploadForm.wave_file
+          !uploadForm.audio_file ||
+          !uploadForm.wave_file ||
+          !uploadForm.stem_file
         ) {
-          showToast("Missing required files");
+          showToast("Please upload all required beat files");
           return;
         }
 
@@ -300,7 +323,9 @@ export function AdminBeatsPageContent() {
           licenses: uploadForm.licenses,
           cover_image: uploadForm.cover_image,
           audio_preview: uploadForm.audio_preview,
+          audio_file: uploadForm.audio_file,
           wave_file: uploadForm.wave_file,
+          stem_file: uploadForm.stem_file,
         });
 
         showToast(response.data.message || "Beat uploaded successfully");
@@ -326,10 +351,11 @@ export function AdminBeatsPageContent() {
           ...(uploadForm.cover_image
             ? { cover_image: uploadForm.cover_image }
             : {}),
-          ...(uploadForm.audio_preview
-            ? { audio_preview: uploadForm.audio_preview }
-            : {}),
+          ...(uploadForm.cover_image ? { cover_image: uploadForm.cover_image } : {}),
+          ...(uploadForm.audio_preview ? { audio_preview: uploadForm.audio_preview } : {}),
+          ...(uploadForm.audio_file ? { audio_file: uploadForm.audio_file } : {}),
           ...(uploadForm.wave_file ? { wave_file: uploadForm.wave_file } : {}),
+          ...(uploadForm.stem_file ? { stem_file: uploadForm.stem_file } : {}),
         });
 
         showToast(response.data.message || "Beat updated successfully");
@@ -376,6 +402,10 @@ export function AdminBeatsPageContent() {
         (license) => license.license_tier === "unlimited"
       );
 
+      const exclusiveLicense = beat.licenses.find(
+        (license) => license.license_tier === "exclusive"
+      );
+
       setFormMode("edit");
       setEditingBeatUuid(beat.uuid);
       setCurrentStep(1);
@@ -392,14 +422,17 @@ export function AdminBeatsPageContent() {
         status: beat.status as UploadBeatForm["status"],
 
         licenses: {
-          basic: String(basicLicense?.price ?? ""),
-          standard: String(standardLicense?.price ?? ""),
-          unlimited: String(unlimitedLicense?.price ?? ""),
+          basic: String(basicLicense?.price ?? FIXED_BEAT_LICENSE_PRICES.basic),
+          standard: String(standardLicense?.price ?? FIXED_BEAT_LICENSE_PRICES.standard),
+          unlimited: String(unlimitedLicense?.price ?? FIXED_BEAT_LICENSE_PRICES.unlimited),
+          exclusive: String(exclusiveLicense?.price ?? FIXED_BEAT_LICENSE_PRICES.exclusive),
         },
 
         cover_image: null,
         audio_preview: null,
+        audio_file: null,
         wave_file: null,
+        stem_file: null,
       });
 
       setUploadDrawerOpen(true);
