@@ -358,6 +358,27 @@ export function AdminBeatsPageContent() {
           ...(uploadForm.stem_file ? { stem_file: uploadForm.stem_file } : {}),
         });
 
+        // console.log("edit response: ", response);
+        // console.log("edit payload: ", {
+        //   title: uploadForm.title,
+        //   description: uploadForm.description,
+        //   category: uploadForm.genre,
+        //   genre: uploadForm.genre,
+        //   mood: uploadForm.mood,
+        //   key_signature: uploadForm.key_signature,
+        //   bpm: uploadForm.bpm,
+        //   duration: uploadForm.duration,
+        //   status: uploadForm.status,
+        //   licenses: uploadForm.licenses,
+        //   ...(uploadForm.cover_image
+        //     ? { cover_image: uploadForm.cover_image }
+        //     : {}),
+        //   ...(uploadForm.cover_image ? { cover_image: uploadForm.cover_image } : {}),
+        //   ...(uploadForm.audio_preview ? { audio_preview: uploadForm.audio_preview } : {}),
+        //   ...(uploadForm.audio_file ? { audio_file: uploadForm.audio_file } : {}),
+        //   ...(uploadForm.wave_file ? { wave_file: uploadForm.wave_file } : {}),
+        //   ...(uploadForm.stem_file ? { stem_file: uploadForm.stem_file } : {}),
+        // });
         showToast(response.data.message || "Beat updated successfully");
       }
 

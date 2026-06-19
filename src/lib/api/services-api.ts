@@ -25,30 +25,81 @@ export type MixMasteringPayload = {
   service_type: "mix_mastering";
   backup: boolean;
   payment_method: ServicePaymentMethod;
-  file: File;
+  fileKey: string;
 };
+
+// export async function submitMixMastering(
+//   payload: MixMasteringPayload,
+//   token: string
+// ) {
+//   const formData = new FormData();
+
+//   formData.append("fullname", payload.fullname);
+//   formData.append("email", payload.email);
+//   formData.append("currency", payload.currency);
+//   formData.append("amount", String(payload.amount));
+//   formData.append("description", payload.description);
+//   formData.append("service_type", payload.service_type);
+//   formData.append("backup", String(payload.backup));
+//   formData.append("payment_method", payload.payment_method);
+//   formData.append("file", payload.file);
+
+//   return apiClient<SubmitServicePaymentResponse>("/submit/mix_mastering", {
+//     method: "POST",
+//     token,
+//     body: formData,
+//   });
+// }
 
 export async function submitMixMastering(
   payload: MixMasteringPayload,
   token: string
 ) {
-  const formData = new FormData();
+  return apiClient<SubmitServicePaymentResponse>(
+    "/submit/mix_mastering",
+    {
+      method: "POST",
+      token,
+      body: JSON.stringify({
+        fullname: payload.fullname,
+        email: payload.email,
+        currency: payload.currency,
+        amount: payload.amount,
+        description: payload.description,
+        service_type: payload.service_type,
+        backup: payload.backup,
+        payment_method: payload.payment_method,
+        fileKey: payload.fileKey,
+      }),
+    }
+  );
+}
 
-  formData.append("fullname", payload.fullname);
-  formData.append("email", payload.email);
-  formData.append("currency", payload.currency);
-  formData.append("amount", String(payload.amount));
-  formData.append("description", payload.description);
-  formData.append("service_type", payload.service_type);
-  formData.append("backup", String(payload.backup));
-  formData.append("payment_method", payload.payment_method);
-  formData.append("file", payload.file);
+export type PresignUploadPayload = {
+  fileName: string;
+  fileType: string;
+  uploadPurpose: "mix_file";
+};
 
-  return apiClient<SubmitServicePaymentResponse>("/submit/mix_mastering", {
-    method: "POST",
-    token,
-    body: formData,
-  });
+export type PresignUploadResponse = {
+  success: boolean;
+  uploadUrl: string;
+  fileKey: string;
+  bucket: string;
+};
+
+export async function getWasabiUploadUrl(
+  token: string,
+  payload: PresignUploadPayload
+) {
+  return apiClient<PresignUploadResponse>(
+    "/uploads/presign",
+    {
+      method: "POST",
+      token,
+      body: JSON.stringify(payload),
+    }
+  );
 }
 
 export type SubmitSongwritingPayload = {

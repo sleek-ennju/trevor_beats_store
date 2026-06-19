@@ -392,7 +392,7 @@ export function SongwritingContent() {
                   className="group flex w-full items-center justify-center rounded-xl border border-[#635BFF]/25 bg-white px-4 py-4 shadow-sm transition-all duration-300 hover:border-[#635BFF]/45 hover:shadow-[0_0_25px_rgba(99,91,255,0.12)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70 dark:border-[#635BFF]/35 dark:bg-white dark:shadow-[0_0_20px_rgba(99,91,255,0.10)] dark:hover:border-[#635BFF]/60 dark:hover:shadow-[0_0_28px_rgba(99,91,255,0.18)]"
                 >
                   {processingMethod === "stripe" ? (
-                    <span className="font-semibold text-foreground">
+                    <span className="font-semibold text-muted-foreground">
                       {t("payments.preparingStripe")}
                     </span>
                   ) : (
@@ -413,7 +413,7 @@ export function SongwritingContent() {
                   className="group flex w-full items-center justify-center rounded-xl border border-[#00C3F7]/25 bg-white px-4 py-4 shadow-sm transition-all duration-300 hover:border-[#00C3F7]/45 hover:shadow-[0_0_25px_rgba(0,195,247,0.12)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70 dark:border-[#00C3F7]/35 dark:bg-white dark:shadow-[0_0_20px_rgba(0,195,247,0.10)] dark:hover:border-[#00C3F7]/60 dark:hover:shadow-[0_0_28px_rgba(0,195,247,0.18)]"
                 >
                   {processingMethod === "paystack" ? (
-                    <span className="font-semibold text-foreground">
+                    <span className="font-semibold text-muted-foreground">
                       {t("payments.connectingPaystack")}
                     </span>
                   ) : (

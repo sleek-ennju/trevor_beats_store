@@ -44,6 +44,8 @@ const licenseCards = [
   },
 ] as const;
 
+
+
 export function UploadBeatStepPricing({
   form,
 }: UploadBeatStepPricingProps) {

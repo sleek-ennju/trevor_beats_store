@@ -7,16 +7,19 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { ArrowLeft, CheckCircle2, Coins, FileAudio, PenLine } from "lucide-react";
 
 import {
+  getWasabiUploadUrl,
   submitMixMastering,
   type ServicePaymentMethod,
 } from "@/lib/api/services-api";
+
+
 import { Container } from "@/components/ui/container";
 import { cn } from "@/lib/utils/utils";
 import { useAuthStore } from "@/store/auth-store";
 import { useCartToastStore } from "@/store/cart-toast-store";
 
 const BASE_PRICE = 125;
-const BACKUP_PRICE = 25;
+const BACKUP_PRICE = 40;
 const MIXING_MASTERING_DRAFT_KEY = "trevorbeats-mixing-mastering-draft";
 
 type FormState = {
@@ -47,6 +50,8 @@ export function MixingMasteringContent() {
   const token = useAuthStore((state) => state.token);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const showToast = useCartToastStore((state) => state.showToast);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadingFileName, setUploadingFileName] = useState("");
 
   const [form, setForm] = useState<FormState>(initialForm);
   const [checkoutStarted, setCheckoutStarted] = useState(false);
@@ -130,6 +135,49 @@ export function MixingMasteringContent() {
     setCheckoutStarted(true);
   };
 
+  function uploadFileToWasabi({
+    uploadUrl,
+    file,
+    onProgress,
+  }: {
+    uploadUrl: string;
+    file: File;
+    onProgress: (progress: number) => void;
+  }) {
+    return new Promise<void>((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+
+      xhr.open("PUT", uploadUrl);
+
+      xhr.setRequestHeader(
+        "Content-Type",
+        file.type || "application/zip"
+      );
+
+      xhr.upload.onprogress = (event) => {
+        if (!event.lengthComputable) return;
+
+        const progress = Math.round((event.loaded / event.total) * 100);
+        onProgress(progress);
+      };
+
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          resolve();
+          return;
+        }
+
+        reject(new Error("Could not upload file to storage"));
+      };
+
+      xhr.onerror = () => {
+        reject(new Error("Could not upload file to storage"));
+      };
+
+      xhr.send(file);
+    });
+  }
+
   const handlePayment = async (paymentMethod: ServicePaymentMethod) => {
     const error = validateForm();
 
@@ -152,6 +200,22 @@ export function MixingMasteringContent() {
 
     try {
       setProcessingMethod(paymentMethod);
+      setUploadProgress(0);
+      setUploadingFileName(form.file.name);
+
+      const presignResponse = await getWasabiUploadUrl(token, {
+        fileName: form.file.name,
+        fileType: form.file.type || "application/zip",
+        uploadPurpose: "mix_file",
+      });
+
+      const { uploadUrl, fileKey } = presignResponse.data;
+
+      await uploadFileToWasabi({
+        uploadUrl,
+        file: form.file,
+        onProgress: setUploadProgress,
+      });
 
       const response = await submitMixMastering(
         {
@@ -163,7 +227,7 @@ export function MixingMasteringContent() {
           service_type: "mix_mastering",
           backup: form.backup,
           payment_method: paymentMethod,
-          file: form.file,
+          fileKey: fileKey,
         },
         token
       );
@@ -184,8 +248,67 @@ export function MixingMasteringContent() {
       showToast(message);
     } finally {
       setProcessingMethod(null);
+      setUploadProgress(0);
+      setUploadingFileName("");
     }
   };
+
+  // const handlePayment = async (paymentMethod: ServicePaymentMethod) => {
+  //   const error = validateForm();
+
+  //   if (error) {
+  //     showToast(error);
+  //     setCheckoutStarted(false);
+  //     return;
+  //   }
+
+  //   if (!token) {
+  //     showToast(t("toast.signInAgain"));
+  //     router.push("/login?redirect=/services/mixing-and-mastering");
+  //     return;
+  //   }
+
+  //   if (!form.file) {
+  //     showToast("Please upload your stems file");
+  //     return;
+  //   }
+
+  //   try {
+  //     setProcessingMethod(paymentMethod);
+
+  //     const response = await submitMixMastering(
+  //       {
+  //         fullname: form.fullname.trim(),
+  //         email: form.email.trim(),
+  //         currency: "USD",
+  //         amount,
+  //         description: form.description.trim(),
+  //         service_type: "mix_mastering",
+  //         backup: form.backup,
+  //         payment_method: paymentMethod,
+  //         file: form.file,
+  //       },
+  //       token
+  //     );
+
+  //     showToast(response.data.message || t("toast.paymentInitiated"));
+
+  //     if (response.data.payment_url) {
+  //       sessionStorage.removeItem(MIXING_MASTERING_DRAFT_KEY);
+  //       window.location.href = response.data.payment_url;
+  //       return;
+  //     }
+
+  //     showToast(t("toast.noPaymentLink"));
+  //   } catch (error: unknown) {
+  //     const message =
+  //       error instanceof Error ? error.message : t("toast.submitFailed");
+
+  //     showToast(message);
+  //   } finally {
+  //     setProcessingMethod(null);
+  //   }
+  // };
 
   return (
     <main>
@@ -433,6 +556,28 @@ export function MixingMasteringContent() {
               </p>
             ) : (
               <div className="mt-6 space-y-3">
+                {processingMethod && uploadingFileName && (
+                  <div className="rounded-2xl border border-primary/20 bg-primary/10 p-4">
+                    <div className="flex items-center justify-between gap-4 text-xs">
+                      <span className="truncate font-medium text-foreground">
+                        Uploading {uploadingFileName}
+                      </span>
+
+                      <span className="font-semibold text-primary">
+                        {uploadProgress}%
+                      </span>
+                    </div>
+
+                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-background">
+                      <div
+                        className="h-full rounded-full bg-primary transition-all duration-300"
+                        style={{ width: `${uploadProgress}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+
                 <button
                   type="button"
                   disabled={processingMethod !== null}
@@ -440,7 +585,7 @@ export function MixingMasteringContent() {
                   className="group flex w-full items-center justify-center rounded-xl border border-[#635BFF]/25 bg-white px-4 py-4 shadow-sm transition-all duration-300 hover:border-[#635BFF]/45 hover:shadow-[0_0_25px_rgba(99,91,255,0.12)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70 dark:border-[#635BFF]/35 dark:bg-white dark:shadow-[0_0_20px_rgba(99,91,255,0.10)] dark:hover:border-[#635BFF]/60 dark:hover:shadow-[0_0_28px_rgba(99,91,255,0.18)]"
                 >
                   {processingMethod === "stripe" ? (
-                    <span className="font-semibold text-foreground">
+                    <span className="font-semibold text-muted-foreground">
                       {t("payments.preparingStripe")}
                     </span>
                   ) : (
@@ -461,7 +606,7 @@ export function MixingMasteringContent() {
                   className="group flex w-full items-center justify-center rounded-xl border border-[#00C3F7]/25 bg-white px-4 py-4 shadow-sm transition-all duration-300 hover:border-[#00C3F7]/45 hover:shadow-[0_0_25px_rgba(0,195,247,0.12)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70 dark:border-[#00C3F7]/35 dark:bg-white dark:shadow-[0_0_20px_rgba(0,195,247,0.10)] dark:hover:border-[#00C3F7]/60 dark:hover:shadow-[0_0_28px_rgba(0,195,247,0.18)]"
                 >
                   {processingMethod === "paystack" ? (
-                    <span className="font-semibold text-foreground">
+                    <span className="font-semibold text-muted-foreground">
                       {t("payments.connectingPaystack")}
                     </span>
                   ) : (
