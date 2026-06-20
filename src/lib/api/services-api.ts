@@ -28,28 +28,7 @@ export type MixMasteringPayload = {
   fileKey: string;
 };
 
-// export async function submitMixMastering(
-//   payload: MixMasteringPayload,
-//   token: string
-// ) {
-//   const formData = new FormData();
 
-//   formData.append("fullname", payload.fullname);
-//   formData.append("email", payload.email);
-//   formData.append("currency", payload.currency);
-//   formData.append("amount", String(payload.amount));
-//   formData.append("description", payload.description);
-//   formData.append("service_type", payload.service_type);
-//   formData.append("backup", String(payload.backup));
-//   formData.append("payment_method", payload.payment_method);
-//   formData.append("file", payload.file);
-
-//   return apiClient<SubmitServicePaymentResponse>("/submit/mix_mastering", {
-//     method: "POST",
-//     token,
-//     body: formData,
-//   });
-// }
 
 export async function submitMixMastering(
   payload: MixMasteringPayload,

@@ -10,6 +10,12 @@ type UploadBeatDrawerProps = {
   step: number;
   mode: "create" | "edit";
   submitting?: boolean;
+  uploadProgress: {
+    audio_preview: number;
+    audio_file: number;
+    wave_file: number;
+    stem_file: number;
+  };
   onClose: () => void;
   onBack: () => void;
   onNext: () => void;
@@ -22,6 +28,7 @@ export function UploadBeatDrawer({
   step,
   mode,
   submitting = false,
+  uploadProgress,
   onClose,
   onBack,
   onNext,
@@ -84,37 +91,92 @@ export function UploadBeatDrawer({
             </div>
 
             <div className="border-t border-white/10 px-6 py-4">
-                <div className="flex items-center justify-between gap-3">
-                    <button
-                      type="button"
-                      disabled={step === 1 || submitting}
-                      onClick={onBack}
-                      className="rounded-2xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold text-white/60 transition-colors hover:text-white disabled:pointer-events-none disabled:opacity-40"
-                    >
-                      Back
-                    </button>
+              {submitting && step === 4 && (
+                UploadBeatFileProgress({ progress: uploadProgress })
+              )}
 
-                    <button
-                      type="button"
-                      disabled={submitting}
-                      onClick={step === 4 ? onSubmit : onNext}
-                      className="rounded-2xl bg-primary px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-60"
-                    >
-                      {step === 4
-                        ? submitting
-                          ? mode === "create"
-                            ? "Uploading..."
-                            : "Saving..."
-                          : mode === "create"
-                            ? "Upload Beat"
-                            : "Save Changes"
-                        : "Continue"}
-                    </button>
-                </div>
+              <div className="flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    disabled={step === 1 || submitting}
+                    onClick={onBack}
+                    className="rounded-2xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold text-white/60 transition-colors hover:text-white disabled:pointer-events-none disabled:opacity-40"
+                  >
+                    Back
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={step === 4 ? onSubmit : onNext}
+                    className="rounded-2xl bg-primary px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-60"
+                  >
+                    {step === 4
+                      ? submitting
+                        ? mode === "create"
+                          ? "Uploading..."
+                          : "Saving..."
+                        : mode === "create"
+                          ? "Upload Beat"
+                          : "Save Changes"
+                      : "Continue"}
+                  </button>
+              </div>
             </div>
           </motion.aside>
         </>
       )}
     </AnimatePresence>
+  );
+}
+
+
+
+
+function UploadBeatFileProgress({
+  progress,
+}: {
+  progress: {
+    audio_preview: number;
+    audio_file: number;
+    wave_file: number;
+    stem_file: number;
+  };
+}) {
+  return (
+    <div className="mb-4 space-y-3 rounded-3xl border border-primary/20 bg-primary/10 p-4">
+      <p className="text-sm font-semibold text-white">
+        Uploading beat files...
+      </p>
+
+      <UploadProgressRow label="Preview MP3" progress={progress.audio_preview} />
+      <UploadProgressRow label="Licensed MP3" progress={progress.audio_file} />
+      <UploadProgressRow label="WAV File" progress={progress.wave_file} />
+      <UploadProgressRow label="Stem ZIP" progress={progress.stem_file} />
+    </div>
+  );
+}
+
+function UploadProgressRow({
+  label,
+  progress,
+}: {
+  label: string;
+  progress: number;
+}) {
+  return (
+    <div>
+      <div className="mb-1 flex items-center justify-between gap-3 text-xs">
+        <span className="text-white/65">{label}</span>
+        <span className="font-semibold text-primary">{progress}%</span>
+      </div>
+
+      <div className="h-2 overflow-hidden rounded-full bg-black/30">
+        <div
+          className="h-full rounded-full bg-primary transition-all duration-300"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+    </div>
   );
 }

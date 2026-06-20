@@ -253,10 +253,10 @@ export type CreateBeatPayload = {
     exclusive: string;
   };
 
-  audio_preview: File;
-  audio_file: File;
-  wave_file: File;
-  stem_file: File;
+  audio_preview: string;
+  audio_file: string;
+  wave_file: string;
+  stem_file: string;
   cover_image: File;
 };
 
@@ -420,4 +420,37 @@ export async function searchAdminBeats(
   );
 }
 
+
+
+// wasabi
+export type WasabiUploadPurpose =
+  | "mix_file"
+  | "beats"
+  | "stem_zip"
+  | "waves"
+  | "watermark_audio";
+
+export type PresignUploadPayload = {
+  fileName: string;
+  fileType: string;
+  uploadPurpose: WasabiUploadPurpose;
+};
+
+export type PresignUploadResponse = {
+  success: boolean;
+  uploadUrl: string;
+  fileKey: string;
+  bucket: string;
+};
+
+export async function getWasabiUploadUrl(
+  token: string,
+  payload: PresignUploadPayload
+) {
+  return apiClient<PresignUploadResponse>("/uploads/presign", {
+    method: "POST",
+    token,
+    body: JSON.stringify(payload),
+  });
+}
 

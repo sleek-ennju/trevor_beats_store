@@ -210,6 +210,7 @@ export function MixingMasteringContent() {
       });
 
       const { uploadUrl, fileKey } = presignResponse.data;
+      console.log(uploadUrl, fileKey);
 
       await uploadFileToWasabi({
         uploadUrl,

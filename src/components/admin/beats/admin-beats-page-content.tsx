@@ -26,6 +26,14 @@ import {
   updateAdminBeat,
   createAdminBeat,
 } from "@/lib/api/admin-beats-api";
+
+// wasabi
+import {
+  getWasabiUploadUrl,
+  type WasabiUploadPurpose,
+} from "@/lib/api/admin-beats-api";
+
+import { uploadFileToWasabi } from "@/lib/utils/upload-file-to-wasabi";
 import { useAdminAuthStore } from "@/store/admin-auth-store";
 import { useCartToastStore } from "@/store/cart-toast-store";
 import { AdminBeatDetailsDrawer } from "@/components/admin/beats/admin-beat-details-drawer";
@@ -60,6 +68,28 @@ function formatStatus(status: AdminBeatStatus) {
   return status;
 }
 
+type BeatWasabiField =
+  | "audio_preview"
+  | "audio_file"
+  | "wave_file"
+  | "stem_file";
+
+type BeatUploadProgress = Record<BeatWasabiField, number>;
+
+const beatUploadPurposeMap: Record<BeatWasabiField, WasabiUploadPurpose> = {
+  audio_preview: "watermark_audio",
+  audio_file: "beats",
+  wave_file: "waves",
+  stem_file: "stem_zip",
+};
+
+const getInitialBeatUploadProgress = (): BeatUploadProgress => ({
+  audio_preview: 0,
+  audio_file: 0,
+  wave_file: 0,
+  stem_file: 0,
+});
+
 export function AdminBeatsPageContent() {
   const token = useAdminAuthStore((state) => state.token);
   const showToast = useCartToastStore((state) => state.showToast);
@@ -87,6 +117,8 @@ export function AdminBeatsPageContent() {
 
   const [formMode, setFormMode] = useState<"create" | "edit">("create");
   const [editingBeatUuid, setEditingBeatUuid] = useState<string | null>(null);
+
+  const [beatUploadWasabiProgress, setBeatUploadWasabiProgress] = useState<BeatUploadProgress>(getInitialBeatUploadProgress());
   
 
   const [uploadForm, setUploadForm] = useState<UploadBeatForm>(initialUploadBeatForm);
@@ -113,6 +145,37 @@ export function AdminBeatsPageContent() {
       },
     }));
   };
+
+  async function uploadBeatFileToWasabi({
+    token,
+    field,
+    file,
+    onProgress,
+  }: {
+    token: string;
+    field: BeatWasabiField;
+    file: File;
+    onProgress: (field: BeatWasabiField, progress: number) => void;
+  }) {
+    const presignResponse = await getWasabiUploadUrl(token, {
+      fileName: file.name,
+      fileType: file.type || "application/octet-stream",
+      uploadPurpose: beatUploadPurposeMap[field],
+    });
+
+    const { uploadUrl, fileKey } = presignResponse.data;
+
+    await uploadFileToWasabi({
+      uploadUrl,
+      file,
+      onProgress: (progress) => onProgress(field, progress),
+    });
+
+    return {
+      field,
+      fileKey,
+    };
+  }
 
 
   const fetchBeats = useCallback(async () => {
@@ -297,6 +360,7 @@ export function AdminBeatsPageContent() {
 
     try {
       setCreatingBeat(true);
+      setBeatUploadWasabiProgress(getInitialBeatUploadProgress());
 
       if (formMode === "create") {
         if (
@@ -310,6 +374,49 @@ export function AdminBeatsPageContent() {
           return;
         }
 
+        const uploadItems = [
+          {
+            field: "audio_preview" as const,
+            file: uploadForm.audio_preview,
+          },
+          {
+            field: "audio_file" as const,
+            file: uploadForm.audio_file,
+          },
+          {
+            field: "wave_file" as const,
+            file: uploadForm.wave_file,
+          },
+          {
+            field: "stem_file" as const,
+            file: uploadForm.stem_file,
+          },
+        ];
+
+        const uploadedFiles = await Promise.all(
+          uploadItems.map((item) =>
+            uploadBeatFileToWasabi({
+              token,
+              field: item.field,
+              file: item.file,
+              onProgress: (field, progress) => {
+                setBeatUploadWasabiProgress((prev) => ({
+                  ...prev,
+                  [field]: progress,
+                }));
+              },
+            })
+          )
+        );
+
+        const fileKeys = uploadedFiles.reduce(
+          (acc, item) => {
+            acc[item.field] = item.fileKey;
+            return acc;
+          },
+          {} as Record<BeatWasabiField, string>
+        );
+
         const response = await createAdminBeat(token, {
           title: uploadForm.title,
           description: uploadForm.description,
@@ -322,10 +429,10 @@ export function AdminBeatsPageContent() {
           status: uploadForm.status,
           licenses: uploadForm.licenses,
           cover_image: uploadForm.cover_image,
-          audio_preview: uploadForm.audio_preview,
-          audio_file: uploadForm.audio_file,
-          wave_file: uploadForm.wave_file,
-          stem_file: uploadForm.stem_file,
+          audio_preview: fileKeys.audio_preview,
+          audio_file: fileKeys.audio_file,
+          wave_file: fileKeys.wave_file,
+          stem_file: fileKeys.stem_file,
         });
 
         showToast(response.data.message || "Beat uploaded successfully");
@@ -336,6 +443,60 @@ export function AdminBeatsPageContent() {
           showToast("No beat selected for editing");
           return;
         }
+
+        const replacementUploadItems = [
+          uploadForm.audio_preview
+            ? {
+                field: "audio_preview" as const,
+                file: uploadForm.audio_preview,
+              }
+            : null,
+          uploadForm.audio_file
+            ? {
+                field: "audio_file" as const,
+                file: uploadForm.audio_file,
+              }
+            : null,
+          uploadForm.wave_file
+            ? {
+                field: "wave_file" as const,
+                file: uploadForm.wave_file,
+              }
+            : null,
+          uploadForm.stem_file
+            ? {
+                field: "stem_file" as const,
+                file: uploadForm.stem_file,
+              }
+            : null,
+        ].filter(
+          (item): item is { field: BeatWasabiField; file: File } =>
+            item !== null
+        );
+
+        const uploadedReplacementFiles = await Promise.all(
+          replacementUploadItems.map((item) =>
+            uploadBeatFileToWasabi({
+              token,
+              field: item.field,
+              file: item.file,
+              onProgress: (field, progress) => {
+                setBeatUploadWasabiProgress((prev) => ({
+                  ...prev,
+                  [field]: progress,
+                }));
+              },
+            })
+          )
+        );
+
+        const replacementFileKeys = uploadedReplacementFiles.reduce(
+          (acc, item) => {
+            acc[item.field] = item.fileKey;
+            return acc;
+          },
+          {} as Partial<Record<BeatWasabiField, string>>
+        );
 
         const response = await updateAdminBeat(token, editingBeatUuid, {
           title: uploadForm.title,
@@ -348,37 +509,28 @@ export function AdminBeatsPageContent() {
           duration: uploadForm.duration,
           status: uploadForm.status,
           licenses: uploadForm.licenses,
+
           ...(uploadForm.cover_image
             ? { cover_image: uploadForm.cover_image }
             : {}),
-          ...(uploadForm.cover_image ? { cover_image: uploadForm.cover_image } : {}),
-          ...(uploadForm.audio_preview ? { audio_preview: uploadForm.audio_preview } : {}),
-          ...(uploadForm.audio_file ? { audio_file: uploadForm.audio_file } : {}),
-          ...(uploadForm.wave_file ? { wave_file: uploadForm.wave_file } : {}),
-          ...(uploadForm.stem_file ? { stem_file: uploadForm.stem_file } : {}),
+
+          ...(replacementFileKeys.audio_preview
+            ? { audio_preview: replacementFileKeys.audio_preview }
+            : {}),
+
+          ...(replacementFileKeys.audio_file
+            ? { audio_file: replacementFileKeys.audio_file }
+            : {}),
+
+          ...(replacementFileKeys.wave_file
+            ? { wave_file: replacementFileKeys.wave_file }
+            : {}),
+
+          ...(replacementFileKeys.stem_file
+            ? { stem_file: replacementFileKeys.stem_file }
+            : {}),
         });
 
-        // console.log("edit response: ", response);
-        // console.log("edit payload: ", {
-        //   title: uploadForm.title,
-        //   description: uploadForm.description,
-        //   category: uploadForm.genre,
-        //   genre: uploadForm.genre,
-        //   mood: uploadForm.mood,
-        //   key_signature: uploadForm.key_signature,
-        //   bpm: uploadForm.bpm,
-        //   duration: uploadForm.duration,
-        //   status: uploadForm.status,
-        //   licenses: uploadForm.licenses,
-        //   ...(uploadForm.cover_image
-        //     ? { cover_image: uploadForm.cover_image }
-        //     : {}),
-        //   ...(uploadForm.cover_image ? { cover_image: uploadForm.cover_image } : {}),
-        //   ...(uploadForm.audio_preview ? { audio_preview: uploadForm.audio_preview } : {}),
-        //   ...(uploadForm.audio_file ? { audio_file: uploadForm.audio_file } : {}),
-        //   ...(uploadForm.wave_file ? { wave_file: uploadForm.wave_file } : {}),
-        //   ...(uploadForm.stem_file ? { stem_file: uploadForm.stem_file } : {}),
-        // });
         showToast(response.data.message || "Beat updated successfully");
       }
 
@@ -387,6 +539,7 @@ export function AdminBeatsPageContent() {
       setFormMode("create");
       setEditingBeatUuid(null);
       setUploadForm(initialUploadBeatForm);
+      setBeatUploadWasabiProgress(getInitialBeatUploadProgress());
 
       await fetchBeats();
       await fetchBeatStats();
@@ -761,6 +914,7 @@ export function AdminBeatsPageContent() {
         step={currentStep}
         mode={formMode}
         submitting={creatingBeat}
+        uploadProgress={beatUploadWasabiProgress}
         onClose={() => {
           if (creatingBeat) return;
 
