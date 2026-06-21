@@ -302,7 +302,7 @@ export async function downloadFreeMp3Beat(token: string, beatUuid: string) {
     throw new Error("API base URL is missing");
   }
 
-  const response = await fetch(`${baseUrl}/user/${beatUuid}/download/mp3`, {
+  const response = await fetch(`${baseUrl}/preview/${beatUuid}/download/mp3`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
