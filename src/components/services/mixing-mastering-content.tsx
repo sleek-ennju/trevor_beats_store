@@ -7,8 +7,12 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { ArrowLeft, CheckCircle2, Coins, FileAudio, PenLine } from "lucide-react";
 
 import {
-  getWasabiUploadUrl,
+  abortMultipartUpload,
+  completeMultipartUpload,
+  createMultipartUpload,
+  getPresignedMultipartPartUrl,
   submitMixMastering,
+  type UploadedMultipartPart,
   type ServicePaymentMethod,
 } from "@/lib/api/services-api";
 
@@ -20,6 +24,8 @@ import { useCartToastStore } from "@/store/cart-toast-store";
 
 const BASE_PRICE = 125;
 const BACKUP_PRICE = 40;
+const CHUNK_SIZE = 10 * 1024 * 1024; // 10MB
+const CONCURRENCY = 8;
 const MIXING_MASTERING_DRAFT_KEY = "trevorbeats-mixing-mastering-draft";
 
 type FormState = {
@@ -135,48 +141,168 @@ export function MixingMasteringContent() {
     setCheckoutStarted(true);
   };
 
-  function uploadFileToWasabi({
-    uploadUrl,
-    file,
+
+  function createFileChunks(file: File) {
+    const chunks: Blob[] = [];
+    let start = 0;
+
+    while (start < file.size) {
+      chunks.push(file.slice(start, start + CHUNK_SIZE));
+      start += CHUNK_SIZE;
+    }
+
+    return chunks;
+  }
+
+  function uploadChunkToWasabi({
+    url,
+    chunk,
     onProgress,
   }: {
-    uploadUrl: string;
-    file: File;
-    onProgress: (progress: number) => void;
+    url: string;
+    chunk: Blob;
+    onProgress: (loaded: number) => void;
   }) {
-    return new Promise<void>((resolve, reject) => {
+    return new Promise<string>((resolve, reject) => {
       const xhr = new XMLHttpRequest();
 
-      xhr.open("PUT", uploadUrl);
-
-      xhr.setRequestHeader(
-        "Content-Type",
-        file.type || "application/zip"
-      );
+      xhr.open("PUT", url);
 
       xhr.upload.onprogress = (event) => {
         if (!event.lengthComputable) return;
-
-        const progress = Math.round((event.loaded / event.total) * 100);
-        onProgress(progress);
+        onProgress(event.loaded);
       };
 
       xhr.onload = () => {
-        if (xhr.status >= 200 && xhr.status < 300) {
-          resolve();
+        if (xhr.status < 200 || xhr.status >= 300) {
+          reject(new Error("Could not upload file part"));
           return;
         }
 
-        reject(new Error("Could not upload file to storage"));
+        const etag = xhr.getResponseHeader("ETag") || xhr.getResponseHeader("etag");
+
+        if (!etag) {
+          reject(new Error("Upload completed but ETag was not returned"));
+          return;
+        }
+
+        resolve(etag.replaceAll('"', ""));
       };
 
       xhr.onerror = () => {
-        reject(new Error("Could not upload file to storage"));
+        reject(new Error("Could not upload file part"));
       };
 
-      xhr.send(file);
+      xhr.send(chunk);
     });
   }
+
+  async function uploadFileWithMultipart({
+    token,
+    file,
+    onProgress,
+  }: {
+    token: string;
+    file: File;
+    onProgress: (progress: number) => void;
+  }) {
+    let uploadId = "";
+    let fileKey = "";
+    let bucket = "";
+
+    try {
+      const createResponse = await createMultipartUpload(token, {
+        fileName: file.name,
+        fileType: file.type || "application/zip",
+        uploadPurpose: "mix_file",
+      });
+
+      uploadId = createResponse.data.uploadId;
+      fileKey = createResponse.data.fileKey;
+      bucket = createResponse.data.bucket;
+
+      const chunks = createFileChunks(file);
+      const uploadedParts: UploadedMultipartPart[] = [];
+      const loadedByPart = new Map<number, number>();
+
+      const updateTotalProgress = () => {
+        const loaded = Array.from(loadedByPart.values()).reduce(
+          (sum, value) => sum + value,
+          0
+        );
+
+        onProgress(Math.round((loaded / file.size) * 100));
+      };
+
+      let nextIndex = 0;
+
+      async function worker() {
+        while (nextIndex < chunks.length) {
+          const chunkIndex = nextIndex;
+          nextIndex += 1;
+
+          const partNumber = chunkIndex + 1;
+          const chunk = chunks[chunkIndex];
+
+          const partResponse = await getPresignedMultipartPartUrl(token, {
+            uploadId,
+            fileKey,
+            bucket,
+            partNumber,
+          });
+
+          const etag = await uploadChunkToWasabi({
+            url: partResponse.data.url,
+            chunk,
+            onProgress: (loaded) => {
+              loadedByPart.set(partNumber, loaded);
+              updateTotalProgress();
+            },
+          });
+
+          loadedByPart.set(partNumber, chunk.size);
+          updateTotalProgress();
+
+          uploadedParts.push({
+            PartNumber: partNumber,
+            ETag: etag,
+          });
+        }
+      }
+
+      await Promise.all(
+        Array.from({ length: Math.min(CONCURRENCY, chunks.length) }, () =>
+          worker()
+        )
+      );
+
+      const sortedParts = uploadedParts.sort(
+        (a, b) => a.PartNumber - b.PartNumber
+      );
+
+      await completeMultipartUpload(token, {
+        uploadId,
+        fileKey,
+        bucket,
+        parts: sortedParts,
+      });
+
+      onProgress(100);
+
+      return fileKey;
+    } catch (error) {
+      if (uploadId && fileKey && bucket) {
+        await abortMultipartUpload(token, {
+          uploadId,
+          fileKey,
+          bucket,
+        }).catch(() => undefined);
+      }
+
+      throw error;
+    }
+  }
+  
 
   const handlePayment = async (paymentMethod: ServicePaymentMethod) => {
     const error = validateForm();
@@ -203,17 +329,8 @@ export function MixingMasteringContent() {
       setUploadProgress(0);
       setUploadingFileName(form.file.name);
 
-      const presignResponse = await getWasabiUploadUrl(token, {
-        fileName: form.file.name,
-        fileType: form.file.type || "application/zip",
-        uploadPurpose: "mix_file",
-      });
-
-      const { uploadUrl, fileKey } = presignResponse.data;
-      console.log(uploadUrl, fileKey);
-
-      await uploadFileToWasabi({
-        uploadUrl,
+      const fileKey = await uploadFileWithMultipart({
+        token,
         file: form.file,
         onProgress: setUploadProgress,
       });
@@ -253,63 +370,6 @@ export function MixingMasteringContent() {
       setUploadingFileName("");
     }
   };
-
-  // const handlePayment = async (paymentMethod: ServicePaymentMethod) => {
-  //   const error = validateForm();
-
-  //   if (error) {
-  //     showToast(error);
-  //     setCheckoutStarted(false);
-  //     return;
-  //   }
-
-  //   if (!token) {
-  //     showToast(t("toast.signInAgain"));
-  //     router.push("/login?redirect=/services/mixing-and-mastering");
-  //     return;
-  //   }
-
-  //   if (!form.file) {
-  //     showToast("Please upload your stems file");
-  //     return;
-  //   }
-
-  //   try {
-  //     setProcessingMethod(paymentMethod);
-
-  //     const response = await submitMixMastering(
-  //       {
-  //         fullname: form.fullname.trim(),
-  //         email: form.email.trim(),
-  //         currency: "USD",
-  //         amount,
-  //         description: form.description.trim(),
-  //         service_type: "mix_mastering",
-  //         backup: form.backup,
-  //         payment_method: paymentMethod,
-  //         file: form.file,
-  //       },
-  //       token
-  //     );
-
-  //     showToast(response.data.message || t("toast.paymentInitiated"));
-
-  //     if (response.data.payment_url) {
-  //       sessionStorage.removeItem(MIXING_MASTERING_DRAFT_KEY);
-  //       window.location.href = response.data.payment_url;
-  //       return;
-  //     }
-
-  //     showToast(t("toast.noPaymentLink"));
-  //   } catch (error: unknown) {
-  //     const message =
-  //       error instanceof Error ? error.message : t("toast.submitFailed");
-
-  //     showToast(message);
-  //   } finally {
-  //     setProcessingMethod(null);
-  //   }
-  // };
 
   return (
     <main>

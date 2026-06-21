@@ -423,34 +423,104 @@ export async function searchAdminBeats(
 
 
 // wasabi
-export type WasabiUploadPurpose =
-  | "mix_file"
+export type MultipartUploadPurpose =
+  | "watermark_audio"
   | "beats"
-  | "stem_zip"
   | "waves"
-  | "watermark_audio";
+  | "stem_zip";
 
-export type PresignUploadPayload = {
+export type CreateMultipartUploadPayload = {
   fileName: string;
   fileType: string;
-  uploadPurpose: WasabiUploadPurpose;
+  uploadPurpose: MultipartUploadPurpose;
 };
 
-export type PresignUploadResponse = {
+export type CreateMultipartUploadResponse = {
   success: boolean;
-  uploadUrl: string;
+  uploadId: string;
   fileKey: string;
   bucket: string;
 };
 
-export async function getWasabiUploadUrl(
+export async function createMultipartUpload(
   token: string,
-  payload: PresignUploadPayload
+  payload: CreateMultipartUploadPayload
 ) {
-  return apiClient<PresignUploadResponse>("/uploads/presign", {
-    method: "POST",
-    token,
-    body: JSON.stringify(payload),
-  });
+  return apiClient<CreateMultipartUploadResponse>(
+    "/uploads/create-multipart",
+    {
+      method: "POST",
+      token,
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export type PresignedMultipartPartPayload = {
+  uploadId: string;
+  fileKey: string;
+  bucket: string;
+  partNumber: number;
+};
+
+export type PresignedMultipartPartResponse = {
+  success: boolean;
+  url: string;
+};
+
+export async function getPresignedMultipartPartUrl(
+  token: string,
+  payload: PresignedMultipartPartPayload
+) {
+  return apiClient<PresignedMultipartPartResponse>(
+    "/uploads/presigned-part",
+    {
+      method: "POST",
+      token,
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export type UploadedMultipartPart = {
+  PartNumber: number;
+  ETag: string;
+};
+
+export async function completeMultipartUpload(
+  token: string,
+  payload: {
+    uploadId: string;
+    fileKey: string;
+    bucket: string;
+    parts: UploadedMultipartPart[];
+  }
+) {
+  return apiClient(
+    "/uploads/complete-multipart",
+    {
+      method: "POST",
+      token,
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export async function abortMultipartUpload(
+  token: string,
+  payload: {
+    uploadId: string;
+    fileKey: string;
+    bucket: string;
+  }
+) {
+  return apiClient(
+    "/abort/multipart",
+    {
+      method: "POST",
+      token,
+      body: JSON.stringify(payload),
+    }
+  );
 }
 

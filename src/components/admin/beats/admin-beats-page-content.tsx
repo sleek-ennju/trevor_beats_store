@@ -29,11 +29,13 @@ import {
 
 // wasabi
 import {
-  getWasabiUploadUrl,
-  type WasabiUploadPurpose,
+  abortMultipartUpload,
+  completeMultipartUpload,
+  createMultipartUpload,
+  getPresignedMultipartPartUrl,
+  type UploadedMultipartPart,
 } from "@/lib/api/admin-beats-api";
 
-import { uploadFileToWasabi } from "@/lib/utils/upload-file-to-wasabi";
 import { useAdminAuthStore } from "@/store/admin-auth-store";
 import { useCartToastStore } from "@/store/cart-toast-store";
 import { AdminBeatDetailsDrawer } from "@/components/admin/beats/admin-beat-details-drawer";
@@ -52,6 +54,8 @@ import { UploadBeatReview } from "@/components/admin/beats/upload-beat-review";
 
 
 const DEFAULT_LIMIT = 5;
+const CHUNK_SIZE = 10 * 1024 * 1024;
+const CONCURRENCY = 8;
 
 function formatUSD(value: string | number) {
   return `$${Number(value).toLocaleString("en-US", {
@@ -76,7 +80,10 @@ type BeatWasabiField =
 
 type BeatUploadProgress = Record<BeatWasabiField, number>;
 
-const beatUploadPurposeMap: Record<BeatWasabiField, WasabiUploadPurpose> = {
+const beatUploadPurposeMap: Record<
+  BeatWasabiField,
+  "watermark_audio" | "beats" | "waves" | "stem_zip"
+> = {
   audio_preview: "watermark_audio",
   audio_file: "beats",
   wave_file: "waves",
@@ -146,6 +153,68 @@ export function AdminBeatsPageContent() {
     }));
   };
 
+  function createFileChunks(file: File) {
+    const chunks: Blob[] = [];
+
+    let start = 0;
+
+    while (start < file.size) {
+      chunks.push(
+        file.slice(start, start + CHUNK_SIZE)
+      );
+
+      start += CHUNK_SIZE;
+    }
+
+    return chunks;
+  }
+
+  function uploadChunkToWasabi({
+    url,
+    chunk,
+    onProgress,
+  }: {
+    url: string;
+    chunk: Blob;
+    onProgress: (loaded: number) => void;
+  }) {
+    return new Promise<string>((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+
+      xhr.open("PUT", url);
+
+      xhr.upload.onprogress = (event) => {
+        if (!event.lengthComputable) return;
+
+        onProgress(event.loaded);
+      };
+
+      xhr.onload = () => {
+        if (xhr.status < 200 || xhr.status >= 300) {
+          reject(new Error("Could not upload chunk"));
+          return;
+        }
+
+        const etag =
+          xhr.getResponseHeader("ETag") ??
+          xhr.getResponseHeader("etag");
+
+        if (!etag) {
+          reject(new Error("Missing ETag"));
+          return;
+        }
+
+        resolve(etag.replaceAll('"', ""));
+      };
+
+      xhr.onerror = () => {
+        reject(new Error("Chunk upload failed"));
+      };
+
+      xhr.send(chunk);
+    });
+  }
+
   async function uploadBeatFileToWasabi({
     token,
     field,
@@ -155,28 +224,143 @@ export function AdminBeatsPageContent() {
     token: string;
     field: BeatWasabiField;
     file: File;
-    onProgress: (field: BeatWasabiField, progress: number) => void;
+    onProgress: (
+      field: BeatWasabiField,
+      progress: number
+    ) => void;
   }) {
-    const presignResponse = await getWasabiUploadUrl(token, {
-      fileName: file.name,
-      fileType: file.type || "application/octet-stream",
-      uploadPurpose: beatUploadPurposeMap[field],
-    });
+    let uploadId = "";
+    let fileKey = "";
+    let bucket = "";
 
-    const { uploadUrl, fileKey } = presignResponse.data;
+    try {
+      const createResponse =
+        await createMultipartUpload(token, {
+          fileName: file.name,
+          fileType:
+            file.type || "application/octet-stream",
+          uploadPurpose:
+            beatUploadPurposeMap[field],
+        });
 
-    await uploadFileToWasabi({
-      uploadUrl,
-      file,
-      onProgress: (progress) => onProgress(field, progress),
-    });
+      uploadId = createResponse.data.uploadId;
+      fileKey = createResponse.data.fileKey;
+      bucket = createResponse.data.bucket;
 
-    return {
-      field,
-      fileKey,
-    };
+      const chunks = createFileChunks(file);
+
+      const uploadedParts: UploadedMultipartPart[] = [];
+
+      const loadedByPart = new Map<number, number>();
+
+      const updateProgress = () => {
+        const loaded = Array.from(
+          loadedByPart.values()
+        ).reduce((sum, value) => sum + value, 0);
+
+        const progress = Math.round(
+          (loaded / file.size) * 100
+        );
+
+        onProgress(field, progress);
+      };
+
+      let nextIndex = 0;
+
+      async function worker() {
+        while (nextIndex < chunks.length) {
+          const chunkIndex = nextIndex++;
+
+          const partNumber = chunkIndex + 1;
+
+          const chunk = chunks[chunkIndex];
+
+          const partResponse =
+            await getPresignedMultipartPartUrl(
+              token,
+              {
+                uploadId,
+                fileKey,
+                bucket,
+                partNumber,
+              }
+            );
+
+          const etag =
+            await uploadChunkToWasabi({
+              url: partResponse.data.url,
+              chunk,
+              onProgress: (loaded) => {
+                loadedByPart.set(
+                  partNumber,
+                  loaded
+                );
+
+                updateProgress();
+              },
+            });
+
+          uploadedParts.push({
+            PartNumber: partNumber,
+            ETag: etag,
+          });
+
+          loadedByPart.set(
+            partNumber,
+            chunk.size
+          );
+
+          updateProgress();
+        }
+      }
+
+      await Promise.all(
+        Array.from(
+          {
+            length: Math.min(
+              CONCURRENCY,
+              chunks.length
+            ),
+          },
+          () => worker()
+        )
+      );
+
+      await completeMultipartUpload(token, {
+        uploadId,
+        fileKey,
+        bucket,
+        parts: uploadedParts.sort(
+          (a, b) =>
+            a.PartNumber - b.PartNumber
+        ),
+      });
+
+      onProgress(field, 100);
+
+      return {
+        field,
+        fileKey,
+      };
+    } catch (error) {
+      if (
+        uploadId &&
+        fileKey &&
+        bucket
+      ) {
+        await abortMultipartUpload(
+          token,
+          {
+            uploadId,
+            fileKey,
+            bucket,
+          }
+        ).catch(() => undefined);
+      }
+
+      throw error;
+    }
   }
-
 
   const fetchBeats = useCallback(async () => {
     if (!token) return;

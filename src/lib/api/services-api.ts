@@ -14,8 +14,6 @@ export type SubmitServicePaymentResponse = {
   order_uuid: string;
 };
 
-
-
 export type MixMasteringPayload = {
   fullname: string;
   email: string;
@@ -28,51 +26,105 @@ export type MixMasteringPayload = {
   fileKey: string;
 };
 
-
-
 export async function submitMixMastering(
   payload: MixMasteringPayload,
   token: string
 ) {
-  return apiClient<SubmitServicePaymentResponse>(
-    "/submit/mix_mastering",
-    {
-      method: "POST",
-      token,
-      body: JSON.stringify({
-        fullname: payload.fullname,
-        email: payload.email,
-        currency: payload.currency,
-        amount: payload.amount,
-        description: payload.description,
-        service_type: payload.service_type,
-        backup: payload.backup,
-        payment_method: payload.payment_method,
-        fileKey: payload.fileKey,
-      }),
-    }
-  );
+  return apiClient<SubmitServicePaymentResponse>("/submit/mix_mastering", {
+    method: "POST",
+    token,
+    body: JSON.stringify({
+      fullname: payload.fullname,
+      email: payload.email,
+      currency: payload.currency,
+      amount: payload.amount,
+      description: payload.description,
+      service_type: payload.service_type,
+      backup: payload.backup,
+      payment_method: payload.payment_method,
+      fileKey: payload.fileKey,
+    }),
+  });
 }
 
-export type PresignUploadPayload = {
+/* =========================
+   MULTIPART WASABI UPLOAD
+========================= */
+
+export type MultipartUploadPurpose = "mix_file";
+
+export type CreateMultipartUploadPayload = {
   fileName: string;
   fileType: string;
-  uploadPurpose: "mix_file";
+  uploadPurpose: MultipartUploadPurpose;
 };
 
-export type PresignUploadResponse = {
+export type CreateMultipartUploadResponse = {
   success: boolean;
-  uploadUrl: string;
+  uploadId: string;
   fileKey: string;
   bucket: string;
 };
 
-export async function getWasabiUploadUrl(
+export async function createMultipartUpload(
   token: string,
-  payload: PresignUploadPayload
+  payload: CreateMultipartUploadPayload
 ) {
-  return apiClient<PresignUploadResponse>(
-    "/uploads/presign",
+  return apiClient<CreateMultipartUploadResponse>("/uploads/create-multipart", {
+    method: "POST",
+    token,
+    body: JSON.stringify(payload),
+  });
+}
+
+export type PresignedMultipartPartPayload = {
+  uploadId: string;
+  fileKey: string;
+  bucket: string;
+  partNumber: number;
+};
+
+export type PresignedMultipartPartResponse = {
+  success: boolean;
+  url: string;
+};
+
+export async function getPresignedMultipartPartUrl(
+  token: string,
+  payload: PresignedMultipartPartPayload
+) {
+  return apiClient<PresignedMultipartPartResponse>("/uploads/presigned-part", {
+    method: "POST",
+    token,
+    body: JSON.stringify(payload),
+  });
+}
+
+export type UploadedMultipartPart = {
+  PartNumber: number;
+  ETag: string;
+};
+
+export type CompleteMultipartUploadPayload = {
+  uploadId: string;
+  fileKey: string;
+  bucket: string;
+  parts: UploadedMultipartPart[];
+};
+
+export type CompleteMultipartUploadResponse = {
+  success: boolean;
+  fileKey?: string;
+  fileUrl?: string;
+  message?: string;
+};
+
+export async function completeMultipartUpload(
+  token: string,
+  payload: CompleteMultipartUploadPayload
+) {
+  return apiClient<CompleteMultipartUploadResponse>(
+    "/uploads/complete-multipart",
     {
       method: "POST",
       token,
@@ -80,6 +132,27 @@ export async function getWasabiUploadUrl(
     }
   );
 }
+
+export type AbortMultipartUploadPayload = {
+  uploadId: string;
+  fileKey: string;
+  bucket: string;
+};
+
+export async function abortMultipartUpload(
+  token: string,
+  payload: AbortMultipartUploadPayload
+) {
+  return apiClient<{ success: boolean; message?: string }>("/abort/multipart", {
+    method: "POST",
+    token,
+    body: JSON.stringify(payload),
+  });
+}
+
+/* =========================
+   OTHER SERVICES
+========================= */
 
 export type SubmitSongwritingPayload = {
   fullname: string;
