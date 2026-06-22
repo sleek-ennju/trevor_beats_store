@@ -157,12 +157,12 @@ export function UploadBeatStepDetails({
           onChange={(value) => updateForm("bpm", value)}
         />
 
-        <Field
+        {/* <Field
           label="Duration"
           value={form.duration}
           placeholder="e.g. 03:45"
           onChange={(value) => updateForm("duration", value)}
-        />
+        /> */}
 
         <div>
           <label className="text-sm font-medium text-white/65">Status</label>

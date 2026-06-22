@@ -72,6 +72,36 @@ function formatStatus(status: AdminBeatStatus) {
   return status;
 }
 
+function formatAudioDuration(seconds: number) {
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = Math.floor(seconds % 60);
+
+  return `${String(minutes).padStart(2, "0")}:${String(
+    remainingSeconds
+  ).padStart(2, "0")}`;
+}
+
+function getAudioDuration(file: File) {
+  return new Promise<string>((resolve, reject) => {
+    const audio = document.createElement("audio");
+    const objectUrl = URL.createObjectURL(file);
+
+    audio.preload = "metadata";
+
+    audio.onloadedmetadata = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(formatAudioDuration(audio.duration));
+    };
+
+    audio.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("Could not read audio duration"));
+    };
+
+    audio.src = objectUrl;
+  });
+}
+
 type BeatWasabiField =
   | "audio_preview"
   | "audio_file"
@@ -138,6 +168,22 @@ export function AdminBeatsPageContent() {
       ...prev,
       [key]: value,
     }));
+
+    if (
+      (key === "audio_preview" || key === "audio_file") &&
+      value instanceof File
+    ) {
+      getAudioDuration(value)
+        .then((duration) => {
+          setUploadForm((prev) => ({
+            ...prev,
+            duration,
+          }));
+        })
+        .catch(() => {
+          showToast("Could not read audio duration automatically");
+        });
+    }
   };
 
   const updateUploadLicenses = (
@@ -469,7 +515,9 @@ export function AdminBeatsPageContent() {
 
   const validateCurrentStep = () => {
     if (currentStep === 1) {
-      if (!uploadForm.cover_image) return "Please upload a cover image";
+      if (formMode === "create" && !uploadForm.cover_image) {
+        return "Please upload a cover image";
+      }
       if (!uploadForm.title.trim()) return "Please enter the beat title";
       if (!uploadForm.description.trim()) return "Please enter the description";
       if (!uploadForm.category.trim()) return "Please enter the category";
@@ -477,7 +525,6 @@ export function AdminBeatsPageContent() {
       if (!uploadForm.mood.trim()) return "Please enter the mood";
       if (!uploadForm.key_signature.trim()) return "Please enter the key signature";
       if (!uploadForm.bpm.trim()) return "Please enter the BPM";
-      if (!uploadForm.duration.trim()) return "Please enter the duration";
     }
 
     if (currentStep === 2) {
