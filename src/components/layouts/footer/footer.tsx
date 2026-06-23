@@ -105,9 +105,9 @@ export function Footer() {
   const { resolvedTheme } = useTheme();
 
   const logoSrc =
-    resolvedTheme === "dark"
-      ? "/essentials/trevor_word_white.png"
-      : "/essentials/trevor_word_black.png";
+    resolvedTheme === "light"
+      ? "/essentials/trevor_word_black.png"
+      : "/essentials/trevor_word_white.png";
 
   return (
     <footer className="border-t border-border bg-background">
