@@ -437,6 +437,7 @@ export type CreateMultipartUploadPayload = {
 
 export type CreateMultipartUploadResponse = {
   success: boolean;
+  message?: string;
   uploadId: string;
   fileKey: string;
   bucket: string;
@@ -446,7 +447,7 @@ export async function createMultipartUpload(
   token: string,
   payload: CreateMultipartUploadPayload
 ) {
-  return apiClient<CreateMultipartUploadResponse>(
+  const response = await apiClient<CreateMultipartUploadResponse>(
     "/uploads/create-multipart",
     {
       method: "POST",
@@ -454,6 +455,16 @@ export async function createMultipartUpload(
       body: JSON.stringify(payload),
     }
   );
+
+  if (response.data?.success === false) {
+    throw new Error(response.data.message || "Could not start multipart upload");
+  }
+
+  if (!response.data?.uploadId || !response.data.fileKey || !response.data.bucket) {
+    throw new Error("Multipart upload response is missing required upload details");
+  }
+
+  return response;
 }
 
 export type PresignedMultipartPartPayload = {
