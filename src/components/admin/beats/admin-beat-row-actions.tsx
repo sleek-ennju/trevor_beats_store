@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Edit3,
   Eye,
@@ -28,6 +29,7 @@ type AdminBeatRowActionsProps = {
   onView: (beatUuid: string) => void;
   onEdit: (beatUuid: string) => void;
   onRefresh: () => Promise<void>;
+  showPrimaryActions?: boolean;
 };
 
 export function AdminBeatRowActions({
@@ -35,9 +37,16 @@ export function AdminBeatRowActions({
   onView,
   onEdit,
   onRefresh,
+  showPrimaryActions = true,
 }: AdminBeatRowActionsProps) {
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const [menuPosition, setMenuPosition] = useState<{
+    top: number;
+    left: number;
+  } | null>(null);
 
   const token = useAdminAuthStore((state) => state.token);
   const showToast = useCartToastStore((state) => state.showToast);
@@ -49,9 +58,12 @@ export function AdminBeatRowActions({
 
   useEffect(() => {
     const handlePointerDown = (event: MouseEvent) => {
-      if (!wrapperRef.current) return;
+      const target = event.target as Node;
 
-      if (!wrapperRef.current.contains(event.target as Node)) {
+      if (
+        !wrapperRef.current?.contains(target) &&
+        !menuRef.current?.contains(target)
+      ) {
         setOpen(false);
       }
     };
@@ -62,6 +74,54 @@ export function AdminBeatRowActions({
       document.removeEventListener("mousedown", handlePointerDown);
     };
   }, []);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+
+    const updateMenuPosition = () => {
+      const button = buttonRef.current;
+      if (!button) return;
+
+      const rect = button.getBoundingClientRect();
+      const menuWidth = menuRef.current?.offsetWidth ?? 208;
+      const menuHeight = menuRef.current?.offsetHeight ?? 190;
+      const viewportPadding = 12;
+      const gap = 8;
+
+      const fitsBelow =
+        rect.bottom + gap + menuHeight <= window.innerHeight - viewportPadding;
+
+      const top = fitsBelow
+        ? rect.bottom + gap
+        : Math.max(viewportPadding, rect.top - gap - menuHeight);
+
+      const left = Math.min(
+        window.innerWidth - menuWidth - viewportPadding,
+        Math.max(viewportPadding, rect.right - menuWidth)
+      );
+
+      setMenuPosition((current) =>
+        current?.top === top && current.left === left
+          ? current
+          : { top, left }
+      );
+    };
+
+    updateMenuPosition();
+    const frame = window.requestAnimationFrame(updateMenuPosition);
+
+    window.addEventListener("resize", updateMenuPosition);
+    window.addEventListener("scroll", updateMenuPosition, {
+      capture: true,
+      passive: true,
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("resize", updateMenuPosition);
+      window.removeEventListener("scroll", updateMenuPosition, true);
+    };
+  }, [open]);
 
   const handleToggleFeatured = async () => {
     if (!token || togglingFeatured) return;
@@ -149,33 +209,45 @@ export function AdminBeatRowActions({
     <>
       <div ref={wrapperRef} className="relative inline-flex justify-end">
         <button
+          ref={buttonRef}
           type="button"
           onClick={() => setOpen((prev) => !prev)}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/4 text-white/60 transition-colors hover:text-primary"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/4 text-white/60 transition-colors hover:text-primary"
           aria-label={`Open actions for ${beat.title}`}
+          aria-expanded={open}
+          aria-haspopup="menu"
         >
           <MoreVertical className="h-4 w-4" />
         </button>
 
-        {open && (
-          <div className="absolute right-0 top-11 z-50 w-52 overflow-hidden rounded-2xl border border-white/10 bg-[#07100b]/95 p-2 text-left shadow-2xl backdrop-blur-xl">
-            <ActionButton
-              icon={Eye}
-              label="View beat"
-              onClick={() => {
-                setOpen(false);
-                onView(beat.uuid);
-              }}
-            />
+        {open && menuPosition && createPortal(
+          <div
+            ref={menuRef}
+            role="menu"
+            style={{ top: menuPosition.top, left: menuPosition.left }}
+            className="fixed z-110 w-52 overflow-hidden rounded-2xl border border-white/10 bg-[#07100b]/95 p-2 text-left shadow-2xl backdrop-blur-xl"
+          >
+            {showPrimaryActions && (
+              <>
+                <ActionButton
+                  icon={Eye}
+                  label="View beat"
+                  onClick={() => {
+                    setOpen(false);
+                    onView(beat.uuid);
+                  }}
+                />
 
-            <ActionButton
-              icon={Edit3}
-              label="Edit beat"
-              onClick={() => {
-                setOpen(false);
-                onEdit(beat.uuid);
-              }}
-            />
+                <ActionButton
+                  icon={Edit3}
+                  label="Edit beat"
+                  onClick={() => {
+                    setOpen(false);
+                    onEdit(beat.uuid);
+                  }}
+                />
+              </>
+            )}
 
             <ActionButton
               icon={togglingFeatured ? Loader2 : Star}
@@ -214,7 +286,8 @@ export function AdminBeatRowActions({
                 setDeleteModalOpen(true);
               }}
             />
-          </div>
+          </div>,
+          document.body
         )}
       </div>
 
@@ -252,6 +325,7 @@ function ActionButton({
   return (
     <button
       type="button"
+      role="menuitem"
       onClick={onClick}
       disabled={muted}
       className={cn(

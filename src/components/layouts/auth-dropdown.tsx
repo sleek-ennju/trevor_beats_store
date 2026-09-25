@@ -60,8 +60,10 @@ export function AuthDropdown({ className }: AuthDropdownProps) {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
+        aria-label={`Open account menu for ${username}`}
+        aria-expanded={open}
         className={cn(
-          "inline-flex h-12 items-center gap-3 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground",
+          "inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-border bg-card text-sm font-medium text-foreground xl:w-auto xl:gap-3 xl:px-4",
           "transition-colors hover:bg-muted"
         )}
       >
@@ -69,11 +71,11 @@ export function AuthDropdown({ className }: AuthDropdownProps) {
           <User className="h-4 w-4" />
         </span>
 
-        <span className="max-w-28 truncate">@{username}</span>
+        <span className="hidden max-w-28 truncate xl:inline">@{username}</span>
 
         <ChevronDown
           className={cn(
-            "h-4 w-4 text-muted-foreground transition-transform",
+            "hidden h-4 w-4 text-muted-foreground transition-transform xl:block",
             open && "rotate-180"
           )}
         />
