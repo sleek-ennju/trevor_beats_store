@@ -16,6 +16,7 @@ import {
   type AdminNotification,
 } from "@/lib/api/admin-notifications-api";
 import { Link } from "@/i18n/navigation";
+import { ThemeToggleCompact } from "@/components/ui/theme-toggle-compact";
 
 function getSafeAdminNotificationDestination(link: string | null | undefined) {
   if (!link || link === "null") return "/admin";
@@ -205,25 +206,26 @@ export function AdminTopbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#050706]/75 px-4 py-4 backdrop-blur-2xl sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 px-4 py-4 backdrop-blur-2xl dark:border-white/10 dark:bg-[#050706]/75 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-xs uppercase tracking-[0.18em] text-primary">
               Dashboard
             </p>
 
-            <h1 className="mt-1 font-heading text-xl font-semibold text-white">
+            <h1 className="mt-1 font-heading text-xl font-semibold text-slate-950 dark:text-white">
               Welcome back{admin?.name ? `, ${admin.name}` : ""}
             </h1>
           </div>
           
 
           <div className="flex items-center gap-3">
+            <ThemeToggleCompact className="h-11 w-11 rounded-2xl bg-white shadow-sm dark:bg-white/4 dark:shadow-none" />
             <div ref={dropdownRef} className="relative">
               <button
                 type="button"
                 onClick={() => setNotificationsOpen((prev) => !prev)}
-                className="relative inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/4 text-white/70 transition-colors hover:text-primary"
+                className="relative inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 text-slate-700 dark:text-white/70 transition-colors hover:text-primary"
                 aria-label="Open notifications"
               >
                 <Bell className="h-5 w-5" />
@@ -236,14 +238,14 @@ export function AdminTopbar() {
               </button>
 
               {notificationsOpen && (
-                <div className="absolute right-0 mt-3 w-[min(92vw,24rem)] overflow-hidden rounded-3xl border border-white/10 bg-[#07100b]/95 shadow-2xl backdrop-blur-2xl">
-                  <div className="flex items-start justify-between gap-4 border-b border-white/10 px-5 py-4">
+                <div className="absolute right-0 mt-3 w-[min(92vw,24rem)] overflow-hidden rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white/95 dark:bg-[#07100b]/95 shadow-2xl backdrop-blur-2xl">
+                  <div className="flex items-start justify-between gap-4 border-b border-slate-200/90 dark:border-white/10 px-5 py-4">
                     <div>
-                      <h2 className="font-heading text-base font-semibold text-white">
+                      <h2 className="font-heading text-base font-semibold text-slate-950 dark:text-white">
                         Notifications
                       </h2>
 
-                      <p className="mt-1 text-xs text-white/40">
+                      <p className="mt-1 text-xs text-slate-500 dark:text-white/40">
                         {unreadCount} unread notification
                         {unreadCount === 1 ? "" : "s"}
                       </p>
@@ -253,7 +255,7 @@ export function AdminTopbar() {
                       <Link
                         href="/admin/notifications"
                         onClick={() => setNotificationsOpen(false)}
-                        className="rounded-lg border border-white/10 bg-white/4 px-3 py-2 text-xs font-semibold text-white/55 transition-colors hover:border-primary/25 hover:text-primary"
+                        className="rounded-lg border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 px-3 py-2 text-xs font-semibold text-slate-600 dark:text-white/55 transition-colors hover:border-primary/25 hover:text-primary"
                       >
                         View all
                       </Link>
@@ -262,7 +264,7 @@ export function AdminTopbar() {
                         type="button"
                         onClick={handleMarkAllAsRead}
                         disabled={unreadCount === 0 || markingAllAsRead}
-                        className="rounded-lg border border-primary/15 bg-primary/10 px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/15 disabled:pointer-events-none disabled:border-white/10 disabled:bg-white/3 disabled:text-white/30"
+                        className="rounded-lg border border-primary/15 bg-primary/10 px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/15 disabled:pointer-events-none disabled:border-slate-200/90 dark:disabled:border-white/10 disabled:bg-slate-100/70 dark:disabled:bg-white/3 disabled:text-slate-400 dark:disabled:text-white/30"
                       >
                         {markingAllAsRead ? "Marking..." : "Mark all read"}
                       </button>
@@ -271,7 +273,7 @@ export function AdminTopbar() {
 
                   <div className="max-h-96 overflow-y-auto p-2">
                     {loadingNotifications ? (
-                      <div className="px-5 py-10 text-center text-sm text-white/45">
+                      <div className="px-5 py-10 text-center text-sm text-slate-500 dark:text-white/45">
                         Loading notifications...
                       </div>
                     ) : notifications.length > 0 ? (
@@ -284,12 +286,12 @@ export function AdminTopbar() {
                             className={cn(
                               "block w-full rounded-2xl border px-4 py-3 text-left transition-colors",
                               notification.isRead
-                                ? "border-white/5 bg-white/2.5 hover:bg-white/4.5"
+                                ? "border-slate-200/70 dark:border-white/5 bg-slate-50/70 dark:bg-white/2.5 hover:bg-slate-100 dark:hover:bg-white/4.5"
                                 : "border-primary/15 bg-primary/10 hover:bg-primary/15"
                             )}
                           >
                             <div className="flex items-start justify-between gap-3">
-                              <h3 className="line-clamp-1 text-sm font-semibold text-white">
+                              <h3 className="line-clamp-1 text-sm font-semibold text-slate-950 dark:text-white">
                                 {notification.title}
                               </h3>
 
@@ -298,7 +300,7 @@ export function AdminTopbar() {
                               )}
                             </div>
 
-                            <p className="mt-1 line-clamp-2 text-xs leading-5 text-white/50">
+                            <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-500 dark:text-white/50">
                               {notification.message}
                             </p>
 
@@ -306,22 +308,22 @@ export function AdminTopbar() {
                               <span
                                 className={cn(
                                   "rounded-full px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.08em]",
-                                  notification.priority === "urgent" && "bg-red-500/15 text-red-300",
-                                  notification.priority === "high" && "bg-yellow-500/15 text-yellow-300",
-                                  notification.priority === "medium" && "bg-blue-500/15 text-blue-300",
-                                  notification.priority === "low" && "bg-white/10 text-white/45"
+                                  notification.priority === "urgent" && "bg-red-500/15 text-red-600 dark:text-red-300",
+                                  notification.priority === "high" && "bg-yellow-500/15 text-amber-700 dark:text-yellow-300",
+                                  notification.priority === "medium" && "bg-blue-500/15 text-blue-700 dark:text-blue-300",
+                                  notification.priority === "low" && "bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-white/45"
                                 )}
                               >
                                 {notification.priority}
                               </span>
 
-                              <span className="text-xs text-white/35">{notification.time}</span>
+                              <span className="text-xs text-slate-400 dark:text-white/35">{notification.time}</span>
                             </div>
                           </button>
                         ))}
                       </div>
                     ) : (
-                      <div className="px-5 py-10 text-center text-sm text-white/45">
+                      <div className="px-5 py-10 text-center text-sm text-slate-500 dark:text-white/45">
                         No notifications yet.
                       </div>
                     )}
@@ -330,7 +332,7 @@ export function AdminTopbar() {
               )}
             </div>
 
-            <div className="hidden items-center gap-3 rounded-2xl border border-white/10 bg-white/4 px-3 py-2 sm:flex">
+            <div className="hidden items-center gap-3 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 px-3 py-2 sm:flex">
               <div className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-primary text-sm font-bold text-white">
                 {admin?.photo ? (
                   <Image
@@ -345,15 +347,15 @@ export function AdminTopbar() {
                 )}
 
                 {photoLoading && (
-                  <span className="absolute inset-0 bg-black/25" />
+                  <span className="absolute inset-0 bg-slate-100/80 dark:bg-black/25" />
                 )}
               </div>
 
               <div className="leading-tight">
-                <p className="text-sm font-semibold text-white">
+                <p className="text-sm font-semibold text-slate-950 dark:text-white">
                   {admin?.name ?? "Admin"}
                 </p>
-                <p className="text-xs text-white/40">
+                <p className="text-xs text-slate-500 dark:text-white/40">
                   {admin?.roles ?? "Administrator"}
                 </p>
               </div>
@@ -362,7 +364,7 @@ export function AdminTopbar() {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/4 text-white/70 transition-colors hover:text-primary lg:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 text-slate-700 dark:text-white/70 transition-colors hover:text-primary lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />

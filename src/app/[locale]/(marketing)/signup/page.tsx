@@ -8,6 +8,7 @@ import { FcGoogle } from "react-icons/fc";
 
 import { useAuthStore } from "@/store/auth-store";
 import { useCartToastStore } from "@/store/cart-toast-store";
+import { AuthPageShell } from "@/components/auth/auth-page-shell";
 
 export default function SignupPage() {
   const t = useTranslations("SignupPage");
@@ -81,8 +82,8 @@ export default function SignupPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl">
+    <AuthPageShell>
+      <div className="w-full rounded-2xl border border-border bg-card/95 p-6 shadow-2xl shadow-black/10 backdrop-blur-sm dark:shadow-black/35">
         <h1 className="text-xl font-semibold text-foreground">
           {t("title")}
         </h1>
@@ -200,6 +201,6 @@ export default function SignupPage() {
           {t("googleSignup")}
         </button>
       </div>
-    </main>
+    </AuthPageShell>
   );
 }

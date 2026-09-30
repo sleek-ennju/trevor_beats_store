@@ -178,17 +178,17 @@ useEffect(() => {
   return (
     <>
       <div className="space-y-6 pb-10">
-        <section className="flex flex-col justify-between gap-5 rounded-4xl border border-white/10 bg-white/4 p-6 backdrop-blur-xl lg:flex-row lg:items-end">
+        <section className="flex flex-col justify-between gap-5 rounded-4xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 p-6 backdrop-blur-xl lg:flex-row lg:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
               Orders
             </p>
 
-            <h1 className="mt-3 font-heading text-3xl font-semibold text-white md:text-4xl">
+            <h1 className="mt-3 font-heading text-3xl font-semibold text-slate-950 dark:text-white md:text-4xl">
               Orders Management
             </h1>
 
-            <p className="mt-3 max-w-xl text-sm leading-7 text-white/55">
+            <p className="mt-3 max-w-xl text-sm leading-7 text-slate-600 dark:text-white/55">
               Track purchases, licenses, customer payments, and complete order
               activities across the platform.
             </p>
@@ -199,10 +199,10 @@ useEffect(() => {
           </div>
         </section>
 
-        <section className="overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/4.5 backdrop-blur-xl">
-          <div className="flex flex-col gap-4 border-b border-white/10 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+        <section className="overflow-visible rounded-[1.75rem] border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4.5 backdrop-blur-xl">
+          <div className="flex flex-col gap-4 border-b border-slate-200/90 dark:border-white/10 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-white/35" />
 
               <input
                 type="search"
@@ -212,7 +212,7 @@ useEffect(() => {
                   setPage(1);
                 }}
                 placeholder="Search order, customer, or email..."
-                className="h-11 w-full rounded-2xl border border-white/10 bg-black/20 pl-11 pr-4 text-sm text-white outline-none placeholder:text-white/30 focus:border-primary/50 focus:ring-2 focus:ring-primary/15 sm:w-80"
+                className="h-11 w-full rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 pl-11 pr-4 text-sm text-slate-950 dark:text-white outline-none placeholder:text-slate-400 dark:placeholder:text-white/30 focus:border-primary/50 focus:ring-2 focus:ring-primary/15 sm:w-80"
               />
             </div>
 
@@ -224,7 +224,7 @@ useEffect(() => {
                   setStatus(event.target.value);
                   setPage(1);
                 }}
-                className="h-11 rounded-2xl border border-white/10 bg-black/20 px-4 text-sm text-white outline-none focus:border-primary/50 disabled:cursor-not-allowed disabled:opacity-45"
+                className="h-11 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 px-4 text-sm text-slate-950 dark:text-white outline-none focus:border-primary/50 disabled:cursor-not-allowed disabled:opacity-45"
               >
                 <option value="">Status: All</option>
                 <option value="pending">Pending</option>
@@ -241,7 +241,7 @@ useEffect(() => {
                   setPaymentMethod(event.target.value);
                   setPage(1);
                 }}
-                className="h-11 rounded-2xl border border-white/10 bg-black/20 px-4 text-sm text-white outline-none focus:border-primary/50 disabled:cursor-not-allowed disabled:opacity-45"
+                className="h-11 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 px-4 text-sm text-slate-950 dark:text-white outline-none focus:border-primary/50 disabled:cursor-not-allowed disabled:opacity-45"
               >
                 <option value="">Payment: All</option>
                 <option value="stripe">Stripe</option>
@@ -252,7 +252,7 @@ useEffect(() => {
 
               {/* <button
                 type="button"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/4 px-4 text-sm font-medium text-white/70 transition-colors hover:text-primary"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 px-4 text-sm font-medium text-slate-700 dark:text-white/70 transition-colors hover:text-primary"
               >
                 <SlidersHorizontal className="h-4 w-4" />
                 Filters
@@ -260,165 +260,45 @@ useEffect(() => {
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-295 table-fixed text-left">
-              <thead>
-                <tr className="border-b border-white/10 text-xs uppercase tracking-[0.14em] text-white/35">
-                  <th className="w-44 px-6 py-4 font-medium">Order ID</th>
-                  <th className="w-72 px-6 py-4 font-medium">Customer</th>
-                  <th className="w-44 px-6 py-4 font-medium">Order Type</th>
-                  <th className="w-40 px-6 py-4 font-medium">Items</th>
-                  <th className="w-40 px-6 py-4 font-medium">Amount</th>
-                  <th className="w-40 px-6 py-4 font-medium">Payment</th>
-                  <th className="w-36 px-6 py-4 font-medium">Status</th>
-                  <th className="w-44 px-6 py-4 font-medium">Date</th>
-                  <th className="w-28 px-6 py-4 text-right font-medium">
-                    Action
-                  </th>
-                </tr>
-              </thead>
-
-              <tbody className="divide-y divide-white/10">
-                {loading ? (
-                  <tr>
-                    <td colSpan={9} className="px-6 py-16">
-                      <div className="flex flex-col items-center justify-center gap-3 text-center">
-                        <Loader2 className="h-7 w-7 animate-spin text-primary" />
-                        <p className="text-sm text-white/45">
-                          Loading orders...
-                        </p>
-                      </div>
-                    </td>
-                  </tr>
-                ) : orders.length === 0 ? (
-                  <tr>
-                    <td colSpan={9} className="px-6 py-16">
-                      <div className="text-center">
-                        <p className="font-heading text-xl font-semibold text-white">
-                          No orders found
-                        </p>
-
-                        <p className="mt-2 text-sm text-white/45">
-                          Try changing your search or filters.
-                        </p>
-                      </div>
-                    </td>
-                  </tr>
-                ) : (
-                  orders.map((order) => {
-                    const orderNumber = getOrderNumber(order);
-                    const itemCount = getItemCount(order);
-                    const payment = getPaymentMethod(order);
-
-                    return (
-                      <tr key={order.uuid} className="text-sm text-white/65">
-                        <td className="px-6 py-5">
-                          <p title={orderNumber} className="font-semibold text-white truncate">
-                            {orderNumber}
-                          </p>
-
-                          <p className="mt-1 truncate text-xs text-white/35">
-                            {order.reference}
-                          </p>
-                        </td>
-
-                        <td className="px-6 py-5">
-                          <p className="whitespace-nowrap font-medium text-white/85">
-                            {order.customer_name}
-                          </p>
-
-                          <p className="mt-1 whitespace-nowrap text-xs text-white/35">
-                            {order.customer_email}
-                          </p>
-                        </td>
-
-                        <td className="px-6 py-5 capitalize">
-                          {getOrderType(order)}
-                        </td>
-
-                        <td className="px-6 py-5 whitespace-nowrap">
-                          {itemCount} item{itemCount === 1 ? "" : "s"}
-                        </td>
-
-                        <td className="px-6 py-5 whitespace-nowrap font-semibold text-white/85">
-                          {formatUSD(order.total_amount)}
-                        </td>
-
-                        <td className="px-6 py-5 capitalize">{payment}</td>
-
-                        <td className="px-6 py-5">
-                          <span
-                            className={cn(
-                              "inline-flex rounded-full px-3 py-1 text-xs font-semibold",
-                              order.status === "paid" &&
-                                "bg-primary/15 text-primary",
-                              order.status === "pending" &&
-                                "bg-yellow-500/15 text-yellow-300",
-                              order.status === "processing" &&
-                                "bg-blue-500/15 text-blue-300",
-                              order.status === "refund" &&
-                                "bg-purple-500/15 text-purple-300",
-                              order.status === "failed" &&
-                                "bg-red-500/15 text-red-300"
-                            )}
-                          >
-                            {formatStatus(order.status)}
-                          </span>
-                        </td>
-
-                        <td className="px-6 py-5 whitespace-nowrap text-white/45">
-                          {formatDate(order.created_at)}
-                        </td>
-
-                        <td className="px-6 py-5 text-right">
-                          <AdminOrderRowActions
-                            order={{
-                              uuid: order.uuid,
-                              reference: order.reference,
-                              order_number: orderNumber,
-                              total_amount: order.total_amount,
-                              currency: order.currency,
-                              order_type: getOrderType(order),
-                              status: order.status,
-                              payment_method: payment,
-                              created_at: order.created_at,
-                              updated_at:
-                                "updated_at" in order
-                                  ? order.updated_at
-                                  : order.created_at,
-                              customer_uuid:
-                                "customer_uuid" in order
-                                  ? order.customer_uuid
-                                  : order.user_uuid,
-                              customer_name: order.customer_name,
-                              customer_email: order.customer_email,
-                              total_items: itemCount,
-                              transaction_reference:
-                                "transaction_reference" in order
-                                  ? order.transaction_reference
-                                  : null,
-                              transaction_method:
-                                "transaction_method" in order
-                                  ? order.transaction_method
-                                  : null,
-                              transaction_status:
-                                "transaction_status" in order
-                                  ? order.transaction_status
-                                  : null,
-                            }}
-                            onView={handleViewOrder}
-                            onRefresh={fetchOrders}
-                          />
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
+          <div className="divide-y divide-white/10">
+            {loading ? (
+              <div className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
+                <Loader2 className="h-7 w-7 animate-spin text-primary" />
+                <p className="text-sm text-slate-500 dark:text-white/45">Loading orders...</p>
+              </div>
+            ) : orders.length === 0 ? (
+              <div className="px-6 py-16 text-center">
+                <p className="font-heading text-xl font-semibold text-slate-950 dark:text-white">No orders found</p>
+                <p className="mt-2 text-sm text-slate-500 dark:text-white/45">Try changing your search or filters.</p>
+              </div>
+            ) : orders.map((order) => {
+              const orderNumber = getOrderNumber(order);
+              const itemCount = getItemCount(order);
+              const payment = getPaymentMethod(order);
+              return (
+                <article key={order.uuid} className="grid gap-4 px-5 py-5 text-sm text-slate-600 dark:text-white/65 lg:grid-cols-[minmax(0,1.5fr)_minmax(11rem,.8fr)_auto] lg:items-center">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p title={orderNumber} className="truncate font-semibold text-slate-950 dark:text-white">{orderNumber}</p>
+                      <span className={cn("inline-flex rounded-full px-3 py-1 text-xs font-semibold", order.status === "paid" && "bg-primary/15 text-primary", order.status === "pending" && "bg-yellow-500/15 text-amber-700 dark:text-yellow-300", order.status === "processing" && "bg-blue-500/15 text-blue-700 dark:text-blue-300", order.status === "refund" && "bg-purple-500/15 text-purple-700 dark:text-purple-300", order.status === "failed" && "bg-red-500/15 text-red-600 dark:text-red-300")}>{formatStatus(order.status)}</span>
+                    </div>
+                    <p className="mt-1 truncate font-medium text-slate-900 dark:text-white/85">{order.customer_name}</p>
+                    <p className="truncate text-xs text-slate-500 dark:text-white/40">{order.customer_email} · {order.reference}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs sm:text-sm lg:block">
+                    <p><span className="text-slate-500 dark:text-white/40">Total </span><strong className="text-slate-900 dark:text-white/85">{formatUSD(order.total_amount)}</strong></p>
+                    <p className="capitalize"><span className="text-slate-500 dark:text-white/40">{itemCount} item{itemCount === 1 ? "" : "s"} · </span>{getOrderType(order)} · {payment}</p>
+                    <p className="text-slate-500 dark:text-white/40">{formatDate(order.created_at)}</p>
+                  </div>
+                  <div className="justify-self-start lg:justify-self-end">
+                    <AdminOrderRowActions order={{ uuid: order.uuid, reference: order.reference, order_number: orderNumber, total_amount: order.total_amount, currency: order.currency, order_type: getOrderType(order), status: order.status, payment_method: payment, created_at: order.created_at, updated_at: "updated_at" in order ? order.updated_at : order.created_at, customer_uuid: "customer_uuid" in order ? order.customer_uuid : order.user_uuid, customer_name: order.customer_name, customer_email: order.customer_email, total_items: itemCount, transaction_reference: "transaction_reference" in order ? order.transaction_reference : null, transaction_method: "transaction_method" in order ? order.transaction_method : null, transaction_status: "transaction_status" in order ? order.transaction_status : null }} onView={handleViewOrder} onRefresh={fetchOrders} />
+                  </div>
+                </article>
+              );
+            })}
           </div>
 
-          <div className="flex flex-col gap-4 border-t border-white/10 px-5 py-4 text-sm text-white/45 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 border-t border-slate-200/90 dark:border-white/10 px-5 py-4 text-sm text-slate-500 dark:text-white/45 sm:flex-row sm:items-center sm:justify-between">
             <p>
               Showing {firstItem} to {lastItem} of {total} Orders
             </p>
@@ -432,7 +312,7 @@ useEffect(() => {
                   setLimit(Number(event.target.value));
                   setPage(1);
                 }}
-                className="rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-white outline-none"
+                className="rounded-xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 px-3 py-2 text-slate-950 dark:text-white outline-none"
               >
                 <option value={5}>5</option>
                 <option value={10}>10</option>
@@ -447,7 +327,7 @@ useEffect(() => {
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-                className="rounded-xl border border-white/10 bg-white/4 px-3 py-2 text-white/60 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
+                className="rounded-xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 px-3 py-2 text-slate-600 dark:text-white/60 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
               >
                 Prev
               </button>
@@ -458,7 +338,7 @@ useEffect(() => {
                 onClick={() =>
                   setPage((prev) => Math.min(totalPages, prev + 1))
                 }
-                className="rounded-xl border border-white/10 bg-white/4 px-3 py-2 text-white/60 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
+                className="rounded-xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 px-3 py-2 text-slate-600 dark:text-white/60 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
               >
                 Next
               </button>

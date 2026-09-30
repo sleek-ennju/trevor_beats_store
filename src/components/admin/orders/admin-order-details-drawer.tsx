@@ -78,20 +78,20 @@ export function AdminOrderDetailsDrawer({
               duration: 0.28,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="fixed right-0 top-0 z-90 flex h-dvh w-full max-w-2xl flex-col border-l border-white/10 bg-[#050706]/95 shadow-2xl backdrop-blur-2xl"
+            className="fixed right-0 top-0 z-90 flex h-dvh w-full max-w-2xl flex-col border-l border-slate-200/90 dark:border-white/10 bg-white/95 shadow-2xl backdrop-blur-2xl dark:bg-[#07100b]/95"
           >
-            <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
+            <div className="flex items-center justify-between border-b border-slate-200/90 dark:border-white/10 px-6 py-5">
               <div className="flex items-center gap-3">
                 <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15">
                   <ReceiptText className="h-5 w-5" />
                 </div>
 
                 <div>
-                  <h2 className="font-heading text-xl font-semibold text-white">
+                  <h2 className="font-heading text-xl font-semibold text-slate-950 dark:text-white">
                     Order Details
                   </h2>
 
-                  <p className="mt-1 text-xs text-white/40">
+                  <p className="mt-1 text-xs text-slate-500 dark:text-white/40">
                     {order?.reference ?? "Loading order..."}
                   </p>
                 </div>
@@ -101,7 +101,7 @@ export function AdminOrderDetailsDrawer({
                 type="button"
                 onClick={onClose}
                 disabled={loading}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/4 text-white/60 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-50"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 text-slate-600 dark:text-white/60 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-50"
                 aria-label="Close order details"
               >
                 <X className="h-5 w-5" />
@@ -113,7 +113,7 @@ export function AdminOrderDetailsDrawer({
                 <div className="flex min-h-112 items-center justify-center">
                   <div className="flex flex-col items-center gap-4 text-center">
                     <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                    <p className="text-sm text-white/45">
+                    <p className="text-sm text-slate-500 dark:text-white/45">
                       Loading order details...
                     </p>
                   </div>
@@ -124,27 +124,27 @@ export function AdminOrderDetailsDrawer({
                     <div className="mb-4 flex items-center gap-2">
                       <User className="h-4 w-4 text-primary" />
 
-                      <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-white/55">
+                      <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-600 dark:text-white/55">
                         Customer Information
                       </h3>
                     </div>
 
-                    <div className="flex items-center gap-4 rounded-3xl border border-white/10 bg-white/4 p-4">
+                    <div className="flex items-center gap-4 rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 p-4">
                       <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-sm font-bold text-primary">
                         {getInitials(order.customer_name)}
                       </div>
 
                       <div className="min-w-0">
-                        <h4 className="truncate text-base font-semibold text-white">
+                        <h4 className="truncate text-base font-semibold text-slate-950 dark:text-white">
                           {order.customer_name}
                         </h4>
 
-                        <p className="mt-1 truncate text-sm text-white/45">
+                        <p className="mt-1 truncate text-sm text-slate-500 dark:text-white/45">
                           {order.customer_email}
                         </p>
 
                         {order.customer_phone && (
-                          <p className="mt-1 truncate text-xs text-white/35">
+                          <p className="mt-1 truncate text-xs text-slate-400 dark:text-white/35">
                             {order.customer_phone}
                           </p>
                         )}
@@ -156,12 +156,12 @@ export function AdminOrderDetailsDrawer({
                     <div className="mb-4 flex items-center gap-2">
                       <Info className="h-4 w-4 text-primary" />
 
-                      <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-white/55">
+                      <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-600 dark:text-white/55">
                         Order Summary
                       </h3>
                     </div>
 
-                    <div className="overflow-hidden rounded-3xl border border-white/10 bg-white/4">
+                    <div className="overflow-hidden rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4">
                       {[
                         ["Reference", order.reference],
                         ["Status", formatStatus(order.status)],
@@ -173,11 +173,11 @@ export function AdminOrderDetailsDrawer({
                       ].map(([label, value]) => (
                         <div
                           key={label}
-                          className="flex items-center justify-between gap-4 border-b border-white/10 px-4 py-4 last:border-b-0"
+                          className="flex items-center justify-between gap-4 border-b border-slate-200/90 dark:border-white/10 px-4 py-4 last:border-b-0"
                         >
-                          <span className="text-sm text-white/45">{label}</span>
+                          <span className="text-sm text-slate-500 dark:text-white/45">{label}</span>
 
-                          <span className="max-w-[58%] truncate text-right text-sm font-semibold capitalize text-white">
+                          <span className="max-w-[58%] truncate text-right text-sm font-semibold capitalize text-slate-950 dark:text-white">
                             {value}
                           </span>
                         </div>
@@ -189,7 +189,7 @@ export function AdminOrderDetailsDrawer({
                     <div className="mb-4 flex items-center gap-2">
                       <FileAudio className="h-4 w-4 text-primary" />
 
-                      <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-white/55">
+                      <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-600 dark:text-white/55">
                         Order Items
                       </h3>
                     </div>
@@ -198,10 +198,10 @@ export function AdminOrderDetailsDrawer({
                       {order.items.map((item) => (
                         <article
                           key={item.uuid}
-                          className="rounded-3xl border border-white/10 bg-white/4 p-4"
+                          className="rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 p-4"
                         >
                           <div className="flex gap-4">
-                            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-white/10">
+                            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-slate-100 dark:bg-white/10">
                               <Image
                                 src={item.beat_image}
                                 alt={item.beat_title}
@@ -212,11 +212,11 @@ export function AdminOrderDetailsDrawer({
                             </div>
 
                             <div className="min-w-0 flex-1">
-                              <h4 className="truncate font-heading text-lg font-semibold text-white">
+                              <h4 className="truncate font-heading text-lg font-semibold text-slate-950 dark:text-white">
                                 {item.beat_title}
                               </h4>
 
-                              <p className="mt-1 truncate text-sm text-white/45">
+                              <p className="mt-1 truncate text-sm text-slate-500 dark:text-white/45">
                                 {item.license_tier_display}
                               </p>
 
@@ -244,14 +244,14 @@ export function AdminOrderDetailsDrawer({
                       <div className="mb-4 flex items-center gap-2">
                         <CreditCard className="h-4 w-4 text-primary" />
 
-                        <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-white/55">
+                        <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-600 dark:text-white/55">
                           Transaction Details
                         </h3>
                       </div>
 
                       <div className="rounded-3xl border border-primary/20 bg-primary/10 p-4">
                         <div className="flex items-start justify-between gap-4">
-                          <span className="text-sm text-white/55">Amount</span>
+                          <span className="text-sm text-slate-600 dark:text-white/55">Amount</span>
 
                           <span className="font-heading text-3xl font-semibold text-primary">
                             {Number(order.transaction.amount).toLocaleString(
@@ -266,17 +266,17 @@ export function AdminOrderDetailsDrawer({
                         </div>
 
                         <div className="mt-5 flex items-center justify-between gap-4">
-                          <span className="text-sm text-white/55">
+                          <span className="text-sm text-slate-600 dark:text-white/55">
                             Gateway
                           </span>
 
-                          <span className="text-right text-sm font-semibold capitalize text-white">
+                          <span className="text-right text-sm font-semibold capitalize text-slate-950 dark:text-white">
                             {order.transaction.payment_gateway}
                           </span>
                         </div>
 
                         <div className="mt-5 flex items-center justify-between gap-4">
-                          <span className="text-sm text-white/55">
+                          <span className="text-sm text-slate-600 dark:text-white/55">
                             Status
                           </span>
 
@@ -288,7 +288,7 @@ export function AdminOrderDetailsDrawer({
                               order.transaction.status === "pending" &&
                                 "bg-yellow-500 text-black",
                               order.transaction.status === "failed" &&
-                                "bg-red-500 text-white"
+                                "bg-red-500 text-slate-950 dark:text-white"
                             )}
                           >
                             {formatStatus(order.transaction.status)}
@@ -296,11 +296,11 @@ export function AdminOrderDetailsDrawer({
                         </div>
 
                         <div className="mt-5 flex items-center justify-between gap-4">
-                          <span className="text-sm text-white/55">
+                          <span className="text-sm text-slate-600 dark:text-white/55">
                             Reference
                           </span>
 
-                          <span className="max-w-[58%] truncate text-right text-sm font-semibold text-white">
+                          <span className="max-w-[58%] truncate text-right text-sm font-semibold text-slate-950 dark:text-white">
                             {order.transaction.reference}
                           </span>
                         </div>
@@ -311,7 +311,7 @@ export function AdminOrderDetailsDrawer({
               ) : null}
             </div>
 
-            <div className="border-t border-white/10 px-6 py-5">
+            <div className="border-t border-slate-200/90 dark:border-white/10 px-6 py-5">
               <button
                 type="button"
                 disabled={!order || loading}
@@ -335,12 +335,12 @@ export function AdminOrderDetailsDrawer({
 
 function InfoPill({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-black/20 p-3">
-      <p className="text-[0.65rem] uppercase tracking-[0.16em] text-white/35">
+    <div className="rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 p-3">
+      <p className="text-[0.65rem] uppercase tracking-[0.16em] text-slate-400 dark:text-white/35">
         {label}
       </p>
 
-      <p className="mt-1 truncate text-sm font-semibold text-white">{value}</p>
+      <p className="mt-1 truncate text-sm font-semibold text-slate-950 dark:text-white">{value}</p>
     </div>
   );
 }

@@ -485,7 +485,7 @@ export function AdminBeatsPageContent() {
         icon: PlayCircle,
       },
       {
-        label: "Licenses Sold",
+        label: "License Options",
         value: String(beatStats?.licenses.total ?? 0),
         icon: Disc3,
       },
@@ -859,17 +859,17 @@ export function AdminBeatsPageContent() {
   return (
     <>
       <div className="space-y-6 pb-10">
-        <section className="flex flex-col justify-between gap-5 rounded-4xl border border-white/10 bg-white/4 p-6 backdrop-blur-xl lg:flex-row lg:items-end">
+        <section className="flex flex-col justify-between gap-5 rounded-4xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 p-6 backdrop-blur-xl lg:flex-row lg:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
               Beats Inventory
             </p>
 
-            <h1 className="mt-3 font-heading text-3xl font-semibold text-white md:text-4xl">
+            <h1 className="mt-3 font-heading text-3xl font-semibold text-slate-950 dark:text-white md:text-4xl">
               Beat Management
             </h1>
 
-            <p className="mt-3 max-w-xl text-sm leading-7 text-white/55">
+            <p className="mt-3 max-w-xl text-sm leading-7 text-slate-600 dark:text-white/55">
               Manage your catalog, pricing, publishing status, and beat activity.
             </p>
           </div>
@@ -897,13 +897,13 @@ export function AdminBeatsPageContent() {
             return (
               <article
                 key={stat.label}
-                className="rounded-3xl border border-white/10 bg-white/4.5 p-5 backdrop-blur-xl"
+                className="rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4.5 p-5 backdrop-blur-xl"
               >
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-sm text-white/45">{stat.label}</p>
+                    <p className="text-sm text-slate-500 dark:text-white/45">{stat.label}</p>
 
-                    <h2 className="mt-2 font-heading text-3xl font-semibold text-white">
+                    <h2 className="mt-2 font-heading text-3xl font-semibold text-slate-950 dark:text-white">
                       {stat.value}
                     </h2>
                   </div>
@@ -917,21 +917,21 @@ export function AdminBeatsPageContent() {
           })}
         </section>
 
-        <section className="rounded-[1.75rem] border border-white/10 bg-white/4.5 backdrop-blur-xl">
-          <div className="flex flex-col gap-4 border-b border-white/10 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+        <section className="rounded-[1.75rem] border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4.5 backdrop-blur-xl">
+          <div className="flex flex-col gap-4 border-b border-slate-200/90 dark:border-white/10 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <h2 className="font-heading text-lg font-semibold text-white">
+              <h2 className="font-heading text-lg font-semibold text-slate-950 dark:text-white">
                 Catalog
               </h2>
 
-              <p className="mt-1 text-xs text-white/40">
+              <p className="mt-1 text-xs text-slate-500 dark:text-white/40">
                 Showing {firstItem} to {lastItem} of {total} beats
               </p>
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />
+                <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-white/35" />
 
                 <input
                   type="search"
@@ -941,7 +941,7 @@ export function AdminBeatsPageContent() {
                     setPage(1);
                   }}
                   placeholder="Search beats..."
-                  className="h-11 w-full rounded-2xl border border-white/10 bg-black/20 pl-11 pr-4 text-sm text-white outline-none placeholder:text-white/30 focus:border-primary/50 focus:ring-2 focus:ring-primary/15 sm:w-72"
+                  className="h-11 w-full rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 pl-11 pr-4 text-sm text-slate-950 dark:text-white outline-none placeholder:text-slate-400 dark:placeholder:text-white/30 focus:border-primary/50 focus:ring-2 focus:ring-primary/15 sm:w-72"
                 />
               </div>
 
@@ -951,7 +951,7 @@ export function AdminBeatsPageContent() {
                   setStatus(event.target.value);
                   setPage(1);
                 }}
-                className="h-11 rounded-2xl border border-white/10 bg-black/20 px-4 text-sm text-white outline-none focus:border-primary/50"
+                className="h-11 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 px-4 text-sm text-slate-950 dark:text-white outline-none focus:border-primary/50"
               >
                 <option value="">Status: All</option>
                 <option value="active">Active</option>
@@ -966,7 +966,7 @@ export function AdminBeatsPageContent() {
                   setFeaturedFilter(event.target.value);
                   setPage(1);
                 }}
-                className="h-11 rounded-2xl border border-white/10 bg-black/20 px-4 text-sm text-white outline-none focus:border-primary/50 disabled:cursor-not-allowed disabled:opacity-45"
+                className="h-11 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 px-4 text-sm text-slate-950 dark:text-white outline-none focus:border-primary/50 disabled:cursor-not-allowed disabled:opacity-45"
               >
                 <option value="">Featured: All</option>
                 <option value="true">Featured</option>
@@ -980,15 +980,15 @@ export function AdminBeatsPageContent() {
             {loading ? (
               <div className="flex flex-col items-center justify-center gap-3 px-5 py-16 text-center">
                 <Loader2 className="h-7 w-7 animate-spin text-primary" />
-                <p className="text-sm text-white/45">Loading beats...</p>
+                <p className="text-sm text-slate-500 dark:text-white/45">Loading beats...</p>
               </div>
             ) : beats.length === 0 ? (
               <div className="px-5 py-16 text-center">
-                <p className="font-heading text-xl font-semibold text-white">
+                <p className="font-heading text-xl font-semibold text-slate-950 dark:text-white">
                   No beats found
                 </p>
 
-                <p className="mt-2 text-sm text-white/45">
+                <p className="mt-2 text-sm text-slate-500 dark:text-white/45">
                   Try changing your search or filters.
                 </p>
               </div>
@@ -996,7 +996,7 @@ export function AdminBeatsPageContent() {
               beats.map((beat) => (
                 <article
                   key={beat.uuid}
-                  className="group px-4 py-5 transition-colors hover:bg-white/3 sm:px-5"
+                  className="group px-4 py-5 transition-colors hover:bg-slate-100/70 dark:hover:bg-white/3 sm:px-5"
                 >
                   <div className="grid gap-4 xl:grid-cols-[minmax(260px,1.5fr)_minmax(160px,0.7fr)_minmax(150px,0.55fr)_auto] xl:items-center">
                     <button
@@ -1005,7 +1005,7 @@ export function AdminBeatsPageContent() {
                       className="flex min-w-0 items-center gap-3 rounded-2xl text-left outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
                       aria-label={`View details for ${beat.title}`}
                     >
-                      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-white/10 ring-1 ring-white/10">
+                      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-slate-100 dark:bg-white/10 ring-1 ring-white/10">
                         <Image
                           src={beat.cover_image_url}
                           alt=""
@@ -1017,19 +1017,19 @@ export function AdminBeatsPageContent() {
 
                       <div className="min-w-0">
                         <div className="flex min-w-0 items-center gap-2">
-                          <h3 className="truncate font-heading text-base font-semibold text-white transition-colors group-hover:text-primary">
+                          <h3 className="truncate font-heading text-base font-semibold text-slate-950 dark:text-white transition-colors group-hover:text-primary">
                             {beat.title}
                           </h3>
 
                           {beat.is_featured === 1 && (
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-yellow-400/10 px-2 py-1 text-[0.68rem] font-semibold text-yellow-300">
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-yellow-400/10 px-2 py-1 text-[0.68rem] font-semibold text-amber-700 dark:text-yellow-300">
                               <Star className="h-3 w-3 fill-current" />
                               Featured
                             </span>
                           )}
                         </div>
 
-                        <p className="mt-1.5 flex items-center gap-1.5 text-xs text-white/40">
+                        <p className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500 dark:text-white/40">
                           <Music2 className="h-3.5 w-3.5" />
                           {beat.duration} • {beat.key_signature}
                         </p>
@@ -1037,20 +1037,20 @@ export function AdminBeatsPageContent() {
                     </button>
 
                     <div className="flex flex-wrap items-center gap-2 pl-19 xl:pl-0">
-                      <span className="rounded-full bg-white/6 px-3 py-1.5 text-xs font-medium text-white/65">
+                      <span className="rounded-full bg-white/6 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-white/65">
                         {beat.genre}
                       </span>
-                      <span className="rounded-full bg-white/6 px-3 py-1.5 text-xs font-medium text-white/65">
+                      <span className="rounded-full bg-white/6 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-white/65">
                         {beat.bpm} BPM
                       </span>
                     </div>
 
                     <div className="flex items-center justify-between gap-3 pl-19 xl:block xl:pl-0">
                       <div>
-                        <p className="text-[0.68rem] uppercase tracking-[0.12em] text-white/30">
+                        <p className="text-[0.68rem] uppercase tracking-[0.12em] text-slate-400 dark:text-white/30">
                           From
                         </p>
-                        <p className="mt-1 font-semibold text-white">
+                        <p className="mt-1 font-semibold text-slate-950 dark:text-white">
                           {formatUSD(beat.min_price)}
                         </p>
                       </div>
@@ -1061,8 +1061,8 @@ export function AdminBeatsPageContent() {
                           beat.status === "active"
                             ? "bg-primary/10 text-primary"
                             : beat.status === "draft"
-                              ? "bg-yellow-500/10 text-yellow-300"
-                              : "bg-white/10 text-white/55"
+                              ? "bg-yellow-500/10 text-amber-700 dark:text-yellow-300"
+                              : "bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-white/55"
                         )}
                       >
                         {formatStatus(beat.status)}
@@ -1073,7 +1073,7 @@ export function AdminBeatsPageContent() {
                       <button
                         type="button"
                         onClick={() => void handleViewBeat(beat.uuid)}
-                        className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/4 px-3 text-xs font-semibold text-white/65 transition-colors hover:border-primary/30 hover:text-primary"
+                        className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 px-3 text-xs font-semibold text-slate-600 dark:text-white/65 transition-colors hover:border-primary/30 hover:text-primary"
                       >
                         <Eye className="h-4 w-4" />
                         View
@@ -1082,7 +1082,7 @@ export function AdminBeatsPageContent() {
                       <button
                         type="button"
                         onClick={() => void handleEditBeat(beat.uuid)}
-                        className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/4 px-3 text-xs font-semibold text-white/65 transition-colors hover:border-primary/30 hover:text-primary"
+                        className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 px-3 text-xs font-semibold text-slate-600 dark:text-white/65 transition-colors hover:border-primary/30 hover:text-primary"
                       >
                         <Edit3 className="h-4 w-4" />
                         Edit
@@ -1102,7 +1102,7 @@ export function AdminBeatsPageContent() {
             )}
           </div>
 
-          <div className="flex flex-col gap-4 border-t border-white/10 px-5 py-4 text-sm text-white/45 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 border-t border-slate-200/90 dark:border-white/10 px-5 py-4 text-sm text-slate-500 dark:text-white/45 sm:flex-row sm:items-center sm:justify-between">
             <p>
               Showing {firstItem} to {lastItem} of {total} beats
             </p>
@@ -1116,7 +1116,7 @@ export function AdminBeatsPageContent() {
                   setLimit(Number(event.target.value));
                   setPage(1);
                 }}
-                className="rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-white outline-none"
+                className="rounded-xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 px-3 py-2 text-slate-950 dark:text-white outline-none"
               >
                 <option value={5}>5</option>
                 <option value={10}>10</option>
@@ -1131,7 +1131,7 @@ export function AdminBeatsPageContent() {
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-                className="rounded-xl border border-white/10 bg-white/4 px-3 py-2 text-white/60 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
+                className="rounded-xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 px-3 py-2 text-slate-600 dark:text-white/60 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
               >
                 Prev
               </button>
@@ -1140,7 +1140,7 @@ export function AdminBeatsPageContent() {
                 type="button"
                 disabled={page >= totalPages}
                 onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-                className="rounded-xl border border-white/10 bg-white/4 px-3 py-2 text-white/60 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
+                className="rounded-xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 px-3 py-2 text-slate-600 dark:text-white/60 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
               >
                 Next
               </button>

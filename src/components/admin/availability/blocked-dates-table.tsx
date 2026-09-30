@@ -20,74 +20,47 @@ export function BlockedDatesTable({
   onRefresh,
 }: Props) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-190 table-fixed text-left">
-        <thead>
-          <tr className="border-b border-white/10 text-xs uppercase tracking-[0.14em] text-white/35">
-            <th className="w-48 px-6 py-4 font-medium">Blocked Date</th>
-            <th className="w-80 px-6 py-4 font-medium">Reason</th>
-            <th className="w-44 px-6 py-4 font-medium">Created</th>
-            <th className="w-44 px-6 py-4 font-medium">Updated</th>
-            <th className="w-28 px-6 py-4 text-right font-medium">Action</th>
-          </tr>
-        </thead>
-
-        <tbody className="divide-y divide-white/10">
+    <div className="divide-y divide-white/10">
           {loading ? (
-            <tr>
-              <td colSpan={5} className="px-6 py-16">
-                <div className="flex flex-col items-center gap-3 text-center">
+                <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
                   <Loader2 className="h-7 w-7 animate-spin text-primary" />
-                  <p className="text-sm text-white/45">
+                  <p className="text-sm text-slate-500 dark:text-white/45">
                     Loading blocked dates...
                   </p>
                 </div>
-              </td>
-            </tr>
           ) : dates.length === 0 ? (
-            <tr>
-              <td colSpan={5} className="px-6 py-16 text-center">
-                <p className="font-heading text-xl font-semibold text-white">
+              <div className="px-6 py-16 text-center">
+                <p className="font-heading text-xl font-semibold text-slate-950 dark:text-white">
                   No blocked dates found
                 </p>
 
-                <p className="mt-2 text-sm text-white/45">
+                <p className="mt-2 text-sm text-slate-500 dark:text-white/45">
                   Create a blocked date to stop bookings for a full day.
                 </p>
-              </td>
-            </tr>
+              </div>
           ) : (
             dates.map((date) => (
-              <tr
+              <article
                 key={date.uuid ?? date.blocked_date}
-                className="text-sm text-white/65"
+                className="grid gap-4 px-5 py-5 text-sm text-slate-600 dark:text-white/65 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
               >
-                <td className="px-6 py-5 font-semibold text-white">
-                  {date.formatted_blocked_date}
-                </td>
-
-                <td className="px-6 py-5">
-                  <p title={date.reason} className="truncate">
+                <div className="min-w-0">
+                  <p className="font-semibold text-slate-950 dark:text-white">{date.formatted_blocked_date}</p>
+                  <p title={date.reason} className="mt-1 break-words text-slate-600 dark:text-white/60">
                     {date.reason}
                   </p>
-                </td>
-
-                <td className="px-6 py-5 text-white/45">{date.created_at}</td>
-
-                <td className="px-6 py-5 text-white/45">{date.updated_at}</td>
-
-                <td className="px-6 py-5 text-right">
+                  <p className="mt-3 text-xs text-slate-500 dark:text-white/40">Created {date.created_at} · Updated {date.updated_at}</p>
+                </div>
+                <div className="justify-self-start sm:justify-self-end">
                   <BlockedDateRowActions
                     blockedDate={date}
                     onEdit={onEdit}
                     onRefresh={onRefresh}
                   />
-                </td>
-              </tr>
+                </div>
+              </article>
             ))
           )}
-        </tbody>
-      </table>
     </div>
   );
 }

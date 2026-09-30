@@ -248,18 +248,18 @@ export function AdminNotificationsPageContent() {
 
   return (
     <div className="space-y-6 pb-10">
-        <section className="rounded-4xl border border-white/10 bg-white/4 p-6 backdrop-blur-xl">
+        <section className="rounded-4xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 p-6 backdrop-blur-xl">
             <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
                 <div className="max-w-3xl">
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
                     Notification Center
                 </p>
 
-                <h1 className="mt-3 font-heading text-3xl font-semibold text-white md:text-4xl">
+                <h1 className="mt-3 font-heading text-3xl font-semibold text-slate-950 dark:text-white md:text-4xl">
                     Admin Notifications
                 </h1>
 
-                <p className="mt-3 max-w-2xl text-sm leading-7 text-white/55">
+                <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 dark:text-white/55">
                     Monitor platform events, order alerts, payment issues, user activity,
                     and important system updates.
                 </p>
@@ -270,7 +270,7 @@ export function AdminNotificationsPageContent() {
                         type="button"
                         onClick={handleClearRead}
                         disabled={clearingRead}
-                        className="inline-flex min-h-12 flex-1 items-center justify-center rounded-2xl border border-white/10 bg-white/4 px-5 py-3 text-sm font-semibold text-white/65 transition-colors hover:text-red-300 disabled:pointer-events-none disabled:opacity-50 xl:flex-none"
+                        className="inline-flex min-h-12 flex-1 items-center justify-center rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 px-5 py-3 text-sm font-semibold text-slate-600 dark:text-white/65 transition-colors hover:text-red-600 dark:text-red-300 disabled:pointer-events-none disabled:opacity-50 xl:flex-none"
                     >
                         {clearingRead ? "Clearing..." : "Clear read"}
                     </button>
@@ -293,11 +293,11 @@ export function AdminNotificationsPageContent() {
         </section>
 
       <section className="grid gap-4 md:grid-cols-3">
-        <article className="rounded-3xl border border-white/10 bg-white/4.5 p-5 backdrop-blur-xl">
+        <article className="rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4.5 p-5 backdrop-blur-xl">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm text-white/45">Unread Notifications</p>
-              <h2 className="mt-2 font-heading text-3xl font-semibold text-white">
+              <p className="text-sm text-slate-500 dark:text-white/45">Unread Notifications</p>
+              <h2 className="mt-2 font-heading text-3xl font-semibold text-slate-950 dark:text-white">
                 {unreadCount}
               </h2>
             </div>
@@ -308,26 +308,26 @@ export function AdminNotificationsPageContent() {
           </div>
         </article>
 
-        <article className="rounded-3xl border border-white/10 bg-white/4.5 p-5 backdrop-blur-xl">
+        <article className="rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4.5 p-5 backdrop-blur-xl">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm text-white/45">Notification Types</p>
-              <h2 className="mt-2 font-heading text-3xl font-semibold text-white">
+              <p className="text-sm text-slate-500 dark:text-white/45">Notification Types</p>
+              <h2 className="mt-2 font-heading text-3xl font-semibold text-slate-950 dark:text-white">
                 {stats.length}
               </h2>
             </div>
 
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-yellow-500/10 text-yellow-300 ring-1 ring-yellow-500/15">
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-yellow-500/10 text-amber-700 dark:text-yellow-300 ring-1 ring-yellow-500/15">
               <Inbox className="h-5 w-5" />
             </div>
           </div>
         </article>
 
-        <article className="rounded-3xl border border-white/10 bg-white/4.5 p-5 backdrop-blur-xl">
+        <article className="rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4.5 p-5 backdrop-blur-xl">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm text-white/45">Urgent Alerts</p>
-              <h2 className="mt-2 font-heading text-3xl font-semibold text-white">
+              <p className="text-sm text-slate-500 dark:text-white/45">Urgent Alerts</p>
+              <h2 className="mt-2 font-heading text-3xl font-semibold text-slate-950 dark:text-white">
                 {
                   stats.filter(
                     (item) => item.priority === "urgent" && Number(item.unread) > 0
@@ -336,7 +336,7 @@ export function AdminNotificationsPageContent() {
               </h2>
             </div>
 
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-red-500/10 text-red-300 ring-1 ring-red-500/15">
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-red-500/10 text-red-600 dark:text-red-300 ring-1 ring-red-500/15">
               <CircleAlert className="h-5 w-5" />
             </div>
           </div>
@@ -344,12 +344,12 @@ export function AdminNotificationsPageContent() {
       </section>
 
       <section className="grid gap-6 xl:grid-cols-[0.85fr_1.4fr]">
-        <aside className="h-fit rounded-3xl border border-white/10 bg-white/4.5 p-5 backdrop-blur-xl">
-          <h2 className="font-heading text-lg font-semibold text-white">
+        <aside className="h-fit rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4.5 p-5 backdrop-blur-xl">
+          <h2 className="font-heading text-lg font-semibold text-slate-950 dark:text-white">
             Notification Stats
           </h2>
 
-          <p className="mt-1 text-xs text-white/40">
+          <p className="mt-1 text-xs text-slate-500 dark:text-white/40">
             Summary grouped by type and priority.
           </p>
 
@@ -357,29 +357,29 @@ export function AdminNotificationsPageContent() {
             {stats.map((item) => (
               <div
                 key={`${item.type}-${item.priority}`}
-                className="rounded-2xl border border-white/10 bg-black/20 p-4"
+                className="rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 p-4"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm font-semibold text-white">
+                  <p className="text-sm font-semibold text-slate-950 dark:text-white">
                     {formatTypeLabel(item.type)}
                   </p>
 
                   <span
                     className={cn(
                       "rounded-full px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.08em]",
-                      item.priority === "urgent" && "bg-red-500/15 text-red-300",
+                      item.priority === "urgent" && "bg-red-500/15 text-red-600 dark:text-red-300",
                       item.priority === "high" &&
-                        "bg-yellow-500/15 text-yellow-300",
+                        "bg-yellow-500/15 text-amber-700 dark:text-yellow-300",
                       item.priority === "medium" &&
-                        "bg-blue-500/15 text-blue-300",
-                      item.priority === "low" && "bg-white/10 text-white/45"
+                        "bg-blue-500/15 text-blue-700 dark:text-blue-300",
+                      item.priority === "low" && "bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-white/45"
                     )}
                   >
                     {item.priority}
                   </span>
                 </div>
 
-                <div className="mt-3 flex items-center justify-between text-xs text-white/45">
+                <div className="mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-white/45">
                   <span>Total: {item.total}</span>
                   <span>Unread: {item.unread}</span>
                 </div>
@@ -388,28 +388,28 @@ export function AdminNotificationsPageContent() {
           </div>
         </aside>
 
-        <section className="overflow-hidden rounded-3xl border border-white/10 bg-white/4.5 backdrop-blur-xl">
-          <div className="space-y-4 border-b border-white/10 px-5 py-4">
+        <section className="overflow-hidden rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4.5 backdrop-blur-xl">
+          <div className="space-y-4 border-b border-slate-200/90 dark:border-white/10 px-5 py-4">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <div>
-                <h2 className="font-heading text-lg font-semibold text-white">
+                <h2 className="font-heading text-lg font-semibold text-slate-950 dark:text-white">
                   All Notifications
                 </h2>
 
-                <p className="mt-1 text-xs text-white/40">
+                <p className="mt-1 text-xs text-slate-500 dark:text-white/40">
                   Page {page} of {totalPages}
                 </p>
               </div>
 
               <div className="relative">
-                <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />
+                <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-white/35" />
 
                 <input
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search loaded notifications..."
-                  className="h-11 w-full rounded-2xl border border-white/10 bg-black/20 pl-11 pr-4 text-sm text-white outline-none placeholder:text-white/30 focus:border-primary/50 focus:ring-2 focus:ring-primary/15 sm:w-80"
+                  className="h-11 w-full rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 pl-11 pr-4 text-sm text-slate-950 dark:text-white outline-none placeholder:text-slate-400 dark:placeholder:text-white/30 focus:border-primary/50 focus:ring-2 focus:ring-primary/15 sm:w-80"
                 />
               </div>
             </div>
@@ -420,7 +420,7 @@ export function AdminNotificationsPageContent() {
                 onChange={(event) =>
                   handleFilterChange(() => setType(event.target.value))
                 }
-                className="h-11 rounded-2xl border border-white/10 bg-black/20 px-4 text-sm text-white outline-none focus:border-primary/50"
+                className="h-11 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 px-4 text-sm text-slate-950 dark:text-white outline-none focus:border-primary/50"
               >
                 <option value="">All Types</option>
                 {uniqueTypes.map((item) => (
@@ -437,7 +437,7 @@ export function AdminNotificationsPageContent() {
                     setPriority(event.target.value as AdminNotificationPriority | "")
                   )
                 }
-                className="h-11 rounded-2xl border border-white/10 bg-black/20 px-4 text-sm text-white outline-none focus:border-primary/50"
+                className="h-11 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 px-4 text-sm text-slate-950 dark:text-white outline-none focus:border-primary/50"
               >
                 {priorityOptions.map((option) => (
                   <option key={option.label} value={option.value}>
@@ -453,7 +453,7 @@ export function AdminNotificationsPageContent() {
                     setReadStatus(event.target.value as AdminNotificationsReadFilter | "")
                   )
                 }
-                className="h-11 rounded-2xl border border-white/10 bg-black/20 px-4 text-sm text-white outline-none focus:border-primary/50"
+                className="h-11 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 px-4 text-sm text-slate-950 dark:text-white outline-none focus:border-primary/50"
               >
                 {readOptions.map((option) => (
                   <option key={option.label} value={option.value}>
@@ -468,7 +468,7 @@ export function AdminNotificationsPageContent() {
             {loading ? (
               <div className="flex min-h-96 flex-col items-center justify-center text-center">
                 <Loader2 className="mb-4 h-7 w-7 animate-spin text-primary" />
-                <p className="text-sm text-white/45">Loading notifications...</p>
+                <p className="text-sm text-slate-500 dark:text-white/45">Loading notifications...</p>
               </div>
             ) : filteredNotifications.length > 0 ? (
               <div className="space-y-3">
@@ -480,7 +480,7 @@ export function AdminNotificationsPageContent() {
                     className={cn(
                       "w-full rounded-2xl border p-4 text-left transition-colors",
                       notification.isRead
-                        ? "border-white/10 bg-black/20 hover:bg-white/4"
+                        ? "border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 hover:bg-white/90 dark:hover:bg-white/4"
                         : "border-primary/20 bg-primary/10 hover:bg-primary/15"
                     )}
                   >
@@ -491,12 +491,12 @@ export function AdminNotificationsPageContent() {
                             <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />
                           )}
 
-                          <h3 className="line-clamp-1 text-sm font-semibold text-white">
+                          <h3 className="line-clamp-1 text-sm font-semibold text-slate-950 dark:text-white">
                             {notification.title}
                           </h3>
                         </div>
 
-                        <p className="mt-2 line-clamp-2 text-sm leading-6 text-white/50">
+                        <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-500 dark:text-white/50">
                           {notification.message}
                         </p>
                       </div>
@@ -505,20 +505,20 @@ export function AdminNotificationsPageContent() {
                         className={cn(
                           "shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.08em]",
                           notification.priority === "urgent" &&
-                            "bg-red-500/15 text-red-300",
+                            "bg-red-500/15 text-red-600 dark:text-red-300",
                           notification.priority === "high" &&
-                            "bg-yellow-500/15 text-yellow-300",
+                            "bg-yellow-500/15 text-amber-700 dark:text-yellow-300",
                           notification.priority === "medium" &&
-                            "bg-blue-500/15 text-blue-300",
+                            "bg-blue-500/15 text-blue-700 dark:text-blue-300",
                           notification.priority === "low" &&
-                            "bg-white/10 text-white/45"
+                            "bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-white/45"
                         )}
                       >
                         {notification.priority}
                       </span>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between gap-3 text-xs text-white/35">
+                    <div className="mt-4 flex items-center justify-between gap-3 text-xs text-slate-400 dark:text-white/35">
                       <span>{formatTypeLabel(notification.type)}</span>
 
                       <span className="inline-flex items-center gap-1">
@@ -531,15 +531,15 @@ export function AdminNotificationsPageContent() {
               </div>
             ) : (
               <div className="flex min-h-96 flex-col items-center justify-center text-center">
-                <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/4.5 text-white/45">
+                <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4.5 text-slate-500 dark:text-white/45">
                   <Inbox className="h-6 w-6" />
                 </div>
 
-                <h3 className="font-heading text-xl font-semibold text-white">
+                <h3 className="font-heading text-xl font-semibold text-slate-950 dark:text-white">
                   No notifications found
                 </h3>
 
-                <p className="mt-2 max-w-sm text-sm leading-6 text-white/45">
+                <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500 dark:text-white/45">
                   Try changing the filters or check again later for new platform
                   activity.
                 </p>
@@ -547,12 +547,12 @@ export function AdminNotificationsPageContent() {
             )}
           </div>
 
-          <div className="flex items-center justify-between border-t border-white/10 px-5 py-4 text-sm text-white/45">
+          <div className="flex items-center justify-between border-t border-slate-200/90 dark:border-white/10 px-5 py-4 text-sm text-slate-500 dark:text-white/45">
             <button
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-              className="rounded-xl border border-white/10 bg-white/4 px-4 py-2 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
+              className="rounded-xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 px-4 py-2 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
             >
               Previous
             </button>
@@ -565,7 +565,7 @@ export function AdminNotificationsPageContent() {
               type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-              className="rounded-xl border border-white/10 bg-white/4 px-4 py-2 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
+              className="rounded-xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 px-4 py-2 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
             >
               Next
             </button>

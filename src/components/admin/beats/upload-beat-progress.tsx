@@ -38,7 +38,7 @@ export function UploadBeatProgress({
                   "border-primary text-primary",
                 !completed &&
                   !active &&
-                  "border-white/10 text-white/40",
+                  "border-slate-200/90 dark:border-white/10 text-slate-500 dark:text-white/40",
               ]
                 .filter(Boolean)
                 .join(" ")}
@@ -56,7 +56,7 @@ export function UploadBeatProgress({
                   "truncate text-xs font-medium",
                   active
                     ? "text-primary"
-                    : "text-white/50",
+                    : "text-slate-500 dark:text-white/50",
                 ].join(" ")}
               >
                 {step}
@@ -64,7 +64,7 @@ export function UploadBeatProgress({
             </div>
 
             {index !== steps.length - 1 && (
-              <div className="hidden h-px flex-1 bg-white/10 md:block" />
+              <div className="hidden h-px flex-1 bg-slate-100 dark:bg-white/10 md:block" />
             )}
           </div>
         );

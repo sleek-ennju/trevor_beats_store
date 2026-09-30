@@ -24,18 +24,18 @@ export function UploadBeatReview({ form }: UploadBeatReviewProps) {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="font-heading text-xl font-semibold text-white">
+        <h3 className="font-heading text-xl font-semibold text-slate-950 dark:text-white">
           Review Beat
         </h3>
 
-        <p className="mt-1 text-sm text-white/45">
+        <p className="mt-1 text-sm text-slate-500 dark:text-white/45">
           Confirm everything before uploading this beat to the store.
         </p>
       </div>
 
-      <section className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.035]">
+      <section className="overflow-hidden rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-white/[0.035]">
         {coverPreview && (
-          <div className="relative h-56 w-full bg-white/10">
+          <div className="relative h-56 w-full bg-slate-100 dark:bg-white/10">
             <Image
               src={coverPreview}
               alt={form.title}
@@ -52,20 +52,20 @@ export function UploadBeatReview({ form }: UploadBeatReviewProps) {
               {form.status}
             </span>
 
-            <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/55">
+            <span className="rounded-full bg-slate-100 dark:bg-white/10 px-3 py-1 text-xs font-semibold text-slate-600 dark:text-white/55">
               {form.genre}
             </span>
 
-            <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/55">
+            <span className="rounded-full bg-slate-100 dark:bg-white/10 px-3 py-1 text-xs font-semibold text-slate-600 dark:text-white/55">
               {form.mood}
             </span>
           </div>
 
-          <h4 className="mt-4 font-heading text-2xl font-semibold text-white">
+          <h4 className="mt-4 font-heading text-2xl font-semibold text-slate-950 dark:text-white">
             {form.title}
           </h4>
 
-          <p className="mt-3 text-sm leading-7 text-white/55">
+          <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-white/55">
             {form.description}
           </p>
 
@@ -77,13 +77,13 @@ export function UploadBeatReview({ form }: UploadBeatReviewProps) {
         </div>
       </section>
 
-      <section className="rounded-3xl border border-white/10 bg-white/[0.035] p-5">
+      <section className="rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-white/[0.035] p-5">
         <div className="mb-4 flex items-center gap-3">
           <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <Tag className="h-5 w-5" />
           </div>
 
-          <h4 className="font-heading text-lg font-semibold text-white">
+          <h4 className="font-heading text-lg font-semibold text-slate-950 dark:text-white">
             License Pricing
           </h4>
         </div>
@@ -96,13 +96,13 @@ export function UploadBeatReview({ form }: UploadBeatReviewProps) {
         </div>
       </section>
 
-      <section className="rounded-3xl border border-white/10 bg-white/[0.035] p-5">
+      <section className="rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-white/[0.035] p-5">
         <div className="mb-4 flex items-center gap-3">
           <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <FileAudio className="h-5 w-5" />
           </div>
 
-          <h4 className="font-heading text-lg font-semibold text-white">
+          <h4 className="font-heading text-lg font-semibold text-slate-950 dark:text-white">
             Uploaded Files
           </h4>
         </div>
@@ -139,7 +139,7 @@ export function UploadBeatReview({ form }: UploadBeatReviewProps) {
         <div className="flex items-start gap-3">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
 
-          <p className="text-sm leading-6 text-white/65">
+          <p className="text-sm leading-6 text-slate-600 dark:text-white/65">
             Once uploaded, this beat will be added to the store with the selected status,
             fixed license prices, and all required customer delivery files.
           </p>
@@ -151,23 +151,23 @@ export function UploadBeatReview({ form }: UploadBeatReviewProps) {
 
 function InfoCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-      <p className="text-xs text-white/35">{label}</p>
-      <p className="mt-1 truncate text-sm font-semibold text-white">{value}</p>
+    <div className="rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 p-4">
+      <p className="text-xs text-slate-400 dark:text-white/35">{label}</p>
+      <p className="mt-1 truncate text-sm font-semibold text-slate-950 dark:text-white">{value}</p>
     </div>
   );
 }
 
 function FileRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/20 p-4">
+    <div className="flex items-center gap-3 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 p-4">
       <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
         <Music2 className="h-4 w-4" />
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className="text-xs text-white/35">{label}</p>
-        <p className="mt-1 truncate text-sm font-semibold text-white">
+        <p className="text-xs text-slate-400 dark:text-white/35">{label}</p>
+        <p className="mt-1 truncate text-sm font-semibold text-slate-950 dark:text-white">
           {value}
         </p>
       </div>

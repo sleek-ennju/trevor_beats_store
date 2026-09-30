@@ -36,7 +36,7 @@ export function MobilePlayerOptionsSheet({
           <motion.button
             type="button"
             aria-label="Close player options overlay"
-            className="fixed inset-0 z-89 bg-black/60 md:hidden"
+            className="fixed inset-0 z-89 bg-black/60 md:bg-transparent"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -53,10 +53,10 @@ export function MobilePlayerOptionsSheet({
                 onClose();
               }
             }}
-            className="fixed inset-x-0 bottom-0 z-[90] max-h-[88vh] overflow-y-auto rounded-t-3xl border-t border-border bg-background px-5 pb-8 pt-5 shadow-2xl md:hidden"
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "100%" }}
+            className="fixed inset-x-0 bottom-0 z-[90] max-h-[88vh] overflow-y-auto rounded-t-3xl border-t border-border bg-background px-5 pb-8 pt-5 shadow-2xl md:inset-x-auto md:bottom-22 md:right-5 md:w-80 md:rounded-2xl md:border md:p-4"
+            initial={{ y: "100%", opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: "100%", opacity: 0 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="mx-auto mb-5 h-1.5 w-12 cursor-grab rounded-full bg-muted-foreground/25 active:cursor-grabbing" />

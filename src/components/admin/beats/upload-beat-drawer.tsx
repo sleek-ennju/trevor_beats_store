@@ -56,16 +56,16 @@ export function UploadBeatDrawer({
               duration: 0.28,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="fixed right-0 top-0 z-100 flex h-screen w-full max-w-2xl flex-col border-l border-white/10 bg-[#07100b] shadow-2xl"
+            className="fixed right-0 top-0 z-100 flex h-screen w-full max-w-2xl flex-col border-l border-slate-200/90 bg-[#f8faf8] shadow-2xl dark:border-white/10 dark:bg-[#07100b]"
           >
-            <div className="border-b border-white/10 px-6 py-5">
+            <div className="border-b border-slate-200/90 dark:border-white/10 px-6 py-5">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h2 className="font-heading text-2xl font-semibold text-white">
+                  <h2 className="font-heading text-2xl font-semibold text-slate-950 dark:text-white">
                     {mode === "create" ? "Upload Beat" : "Edit Beat"}
                   </h2>
 
-                  <p className="mt-1 text-sm text-white/45">
+                  <p className="mt-1 text-sm text-slate-500 dark:text-white/45">
                     {mode === "create"
                       ? "Create a new beat for your store."
                       : "Update this beat’s details, pricing, and files."}
@@ -75,7 +75,7 @@ export function UploadBeatDrawer({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white/60 transition-colors hover:text-white"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/90 dark:border-white/10 bg-slate-100/80 dark:bg-white/5 text-slate-600 dark:text-white/60 transition-colors hover:text-slate-950 dark:hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -90,7 +90,7 @@ export function UploadBeatDrawer({
               {children}
             </div>
 
-            <div className="border-t border-white/10 px-6 py-4">
+            <div className="border-t border-slate-200/90 dark:border-white/10 px-6 py-4">
               {submitting && step === 4 && (
                 UploadBeatFileProgress({ progress: uploadProgress })
               )}
@@ -100,7 +100,7 @@ export function UploadBeatDrawer({
                     type="button"
                     disabled={step === 1 || submitting}
                     onClick={onBack}
-                    className="rounded-2xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold text-white/60 transition-colors hover:text-white disabled:pointer-events-none disabled:opacity-40"
+                    className="rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-100/80 dark:bg-white/5 px-5 py-3 text-sm font-semibold text-slate-600 dark:text-white/60 transition-colors hover:text-slate-950 dark:hover:text-white disabled:pointer-events-none disabled:opacity-40"
                   >
                     Back
                   </button>
@@ -145,7 +145,7 @@ function UploadBeatFileProgress({
 }) {
   return (
     <div className="mb-4 space-y-3 rounded-3xl border border-primary/20 bg-primary/10 p-4">
-      <p className="text-sm font-semibold text-white">
+      <p className="text-sm font-semibold text-slate-950 dark:text-white">
         Uploading beat files...
       </p>
 
@@ -167,11 +167,11 @@ function UploadProgressRow({
   return (
     <div>
       <div className="mb-1 flex items-center justify-between gap-3 text-xs">
-        <span className="text-white/65">{label}</span>
+        <span className="text-slate-600 dark:text-white/65">{label}</span>
         <span className="font-semibold text-primary">{progress}%</span>
       </div>
 
-      <div className="h-2 overflow-hidden rounded-full bg-black/30">
+      <div className="h-2 overflow-hidden rounded-full bg-white/90 dark:bg-black/30">
         <div
           className="h-full rounded-full bg-primary transition-all duration-300"
           style={{ width: `${progress}%` }}

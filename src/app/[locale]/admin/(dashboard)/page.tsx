@@ -110,7 +110,7 @@ export default function AdminDashboardPage() {
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <Loader2 className="h-7 w-7 animate-spin text-primary" />
-          <p className="text-sm text-white/45">
+          <p className="text-sm text-slate-500 dark:text-white/45">
             Loading dashboard overview...
           </p>
         </div>
@@ -119,45 +119,45 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="space-y-6 pb-10">
-      <section className="overflow-hidden rounded-4xl border border-white/10 bg-white/4 p-6 backdrop-blur-xl">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+    <div className="min-w-0 space-y-6 pb-10">
+      <section className="overflow-hidden rounded-4xl border border-slate-200/90 bg-white p-6 shadow-[0_18px_60px_rgba(15,23,42,0.06)] dark:border-white/10 dark:bg-white/4 dark:shadow-none sm:p-8">
+        <div className="flex flex-col justify-between gap-8 xl:flex-row xl:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
               Overview
             </p>
 
-            <h2 className="mt-3 font-heading text-3xl font-semibold text-white md:text-4xl">
+            <h2 className="mt-3 font-heading text-3xl font-semibold text-slate-950 dark:text-white md:text-4xl">
               Dashboard Overview
             </h2>
 
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-white/55">
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 dark:text-white/55">
               Monitor sales, bookings, promotion requests, and recent activity
               across Trevor Beats.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:flex">
-            <div className="rounded-2xl border border-white/10 bg-black/20 px-4 py-3">
+          <div className="grid w-full gap-3 sm:grid-cols-2 xl:w-auto">
+            <div className="min-w-0 rounded-2xl border border-slate-200/90 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-black/20 xl:min-w-42">
               <div className="flex items-center gap-2 text-primary">
                 <TrendingUp className="h-4 w-4" />
                 <span className="text-xs font-semibold uppercase tracking-[0.16em]">
                   Revenue
                 </span>
               </div>
-              <p className="mt-2 text-sm text-white/60">
+              <p className="mt-2 text-sm text-slate-600 dark:text-white/60">
                 {formatUSD(overview?.total_sales ?? 0)}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-black/20 px-4 py-3">
+            <div className="min-w-0 rounded-2xl border border-slate-200/90 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-black/20 xl:min-w-42">
               <div className="flex items-center gap-2 text-primary">
                 <Headphones className="h-4 w-4" />
                 <span className="text-xs font-semibold uppercase tracking-[0.16em]">
                   Orders
                 </span>
               </div>
-              <p className="mt-2 text-sm text-white/60">
+              <p className="mt-2 text-sm text-slate-600 dark:text-white/60">
                 {overview?.total_orders ?? 0} total orders
               </p>
             </div>
@@ -165,7 +165,7 @@ export default function AdminDashboardPage() {
         </div>
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid min-w-0 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
         {stats.map((stat) => (
           <AdminStatCard
             key={stat.title}
@@ -177,10 +177,10 @@ export default function AdminDashboardPage() {
         ))}
       </section>
 
-      <section className="grid items-start gap-6 xl:grid-cols-[1.35fr_0.9fr]">
-        <RecentOrdersCard orders={dashboard?.stats.recent_orders ?? []} />
+      <section className="grid min-w-0 items-start gap-6 2xl:grid-cols-[minmax(0,1.65fr)_minmax(19rem,0.75fr)]">
+        <div className="min-w-0"><RecentOrdersCard orders={dashboard?.stats.recent_orders ?? []} /></div>
 
-        <div className="space-y-6">
+        <div className="grid min-w-0 gap-6 md:grid-cols-2 2xl:grid-cols-1">
           <RecentBookingsCard
             bookings={dashboard?.stats.recent_bookings ?? []}
           />

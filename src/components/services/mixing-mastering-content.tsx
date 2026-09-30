@@ -643,7 +643,7 @@ export function MixingMasteringContent() {
                   type="button"
                   disabled={processingMethod !== null}
                   onClick={() => handlePayment("stripe")}
-                  className="group flex w-full items-center justify-center rounded-xl border border-[#635BFF]/25 bg-white px-4 py-4 shadow-sm transition-all duration-300 hover:border-[#635BFF]/45 hover:shadow-[0_0_25px_rgba(99,91,255,0.12)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70 dark:border-[#635BFF]/35 dark:bg-white dark:shadow-[0_0_20px_rgba(99,91,255,0.10)] dark:hover:border-[#635BFF]/60 dark:hover:shadow-[0_0_28px_rgba(99,91,255,0.18)]"
+                  className="hidden group flex w-full items-center justify-center rounded-xl border border-[#635BFF]/25 bg-white px-4 py-4 shadow-sm transition-all duration-300 hover:border-[#635BFF]/45 hover:shadow-[0_0_25px_rgba(99,91,255,0.12)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70 dark:border-[#635BFF]/35 dark:bg-white dark:shadow-[0_0_20px_rgba(99,91,255,0.10)] dark:hover:border-[#635BFF]/60 dark:hover:shadow-[0_0_28px_rgba(99,91,255,0.18)]"
                 >
                   {processingMethod === "stripe" ? (
                     <span className="font-semibold text-muted-foreground">
@@ -710,7 +710,7 @@ export function MixingMasteringContent() {
                   type="button"
                   disabled={processingMethod !== null}
                   onClick={() => handlePayment("crypto")}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-4 font-semibold text-white transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-70"
+                  className="hidden flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-4 font-semibold text-white transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-70"
                 >
                   <Coins className="h-5 w-5" />
                   {processingMethod === "crypto"

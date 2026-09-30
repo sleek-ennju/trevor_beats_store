@@ -11,8 +11,9 @@ import {
   SkipBack,
   SkipForward,
   Volume2,
+  X,
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 import { cn } from "@/lib/utils/utils";
 import { useAuthStore } from "@/store/auth-store";
@@ -41,6 +42,8 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
   const pathname = usePathname();
 
   const [optionsOpen, setOptionsOpen] = useState(false);
+  const [isDismissing, setIsDismissing] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   const selectedBeat = useBeatPurchaseStore((state) => state.selectedBeat);
@@ -62,6 +65,7 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
   const setCurrentTime = usePreviewPlayerStore((state) => state.setCurrentTime);
   const playNext = usePreviewPlayerStore((state) => state.playNext);
   const playPrevious = usePreviewPlayerStore((state) => state.playPrevious);
+  const resetPlayer = usePreviewPlayerStore((state) => state.reset);
   const hasNextTrack = usePreviewPlayerStore((state) => state.hasNextTrack);
   const hasPreviousTrack = usePreviewPlayerStore(
     (state) => state.hasPreviousTrack,
@@ -224,6 +228,27 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
     showToast("Favorites will be available when accounts are enabled");
   };
 
+  const handleDismissPlayer = () => {
+    setOptionsOpen(false);
+    pause();
+
+    if (shouldReduceMotion) {
+      resetPlayer();
+      clearSelection();
+      return;
+    }
+
+    setIsDismissing(true);
+  };
+
+  const finishDismissPlayer = () => {
+    if (!isDismissing) return;
+
+    resetPlayer();
+    clearSelection();
+    setIsDismissing(false);
+  };
+
   return (
     <>
       <motion.div
@@ -234,8 +259,12 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
         )}
         initial={false}
         animate={
-          soulTriggerKey > 0
+          isDismissing
+            ? { y: "110%", opacity: 0 }
+            : soulTriggerKey > 0
             ? {
+                y: 0,
+                opacity: 1,
                 boxShadow: [
                   "0 0 0 rgba(34,197,94,0)",
                   "0 -6px 18px rgba(34,197,94,0.10)",
@@ -244,12 +273,13 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
                 ],
                 scale: [1, 1.0025, 1],
               }
-            : undefined
+            : { y: 0, opacity: 1 }
         }
         transition={{
-          duration: 0.52,
+          duration: isDismissing ? 0.24 : 0.52,
           ease: [0.25, 1, 0.5, 1],
         }}
+        onAnimationComplete={finishDismissPlayer}
       >
         {soulTriggerKey > 0 && (
           <motion.div
@@ -399,6 +429,15 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
             >
               <MoreVertical className="h-5 w-5" />
             </button>
+
+            <button
+              type="button"
+              onClick={handleDismissPlayer}
+              aria-label="Close player"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-foreground/75 transition-colors hover:bg-muted hover:text-primary"
+            >
+              <X className="h-5 w-5" />
+            </button>
           </div>
         </div>
 
@@ -543,6 +582,17 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
               className="text-foreground/70 transition-colors hover:text-primary"
             >
               <MoreVertical className="h-5 w-5" />
+            </button>
+
+
+            <button
+              type="button"
+              onClick={handleDismissPlayer}
+              aria-label="Close player"
+              title="Close player"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground/70 transition-colors hover:bg-muted hover:text-primary"
+            >
+              <X className="h-5 w-5" />
             </button>
           </div>
         </div>

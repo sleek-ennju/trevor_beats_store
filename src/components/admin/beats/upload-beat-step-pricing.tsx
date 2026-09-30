@@ -52,11 +52,11 @@ export function UploadBeatStepPricing({
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="font-heading text-xl font-semibold text-white">
+        <h3 className="font-heading text-xl font-semibold text-slate-950 dark:text-white">
           License Pricing
         </h3>
 
-        <p className="mt-1 text-sm text-white/45">
+        <p className="mt-1 text-sm text-slate-500 dark:text-white/45">
           Pricing is fixed for all beats and will be attached automatically.
         </p>
       </div>
@@ -69,7 +69,7 @@ export function UploadBeatStepPricing({
             <article
               key={license.tier}
               className={cn(
-                "rounded-3xl border border-white/10 bg-white/[0.035] p-5",
+                "rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-white/[0.035] p-5",
                 "transition-colors hover:border-primary/30"
               )}
             >
@@ -81,11 +81,11 @@ export function UploadBeatStepPricing({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <h4 className="font-heading text-lg font-semibold text-white">
+                      <h4 className="font-heading text-lg font-semibold text-slate-950 dark:text-white">
                         {license.title}
                       </h4>
 
-                      <p className="mt-1 text-sm leading-6 text-white/45">
+                      <p className="mt-1 text-sm leading-6 text-slate-500 dark:text-white/45">
                         {license.description}
                       </p>
                     </div>
@@ -99,19 +99,19 @@ export function UploadBeatStepPricing({
                   </div>
 
                   <div className="mt-5">
-                    <label className="text-sm font-medium text-white/65">
+                    <label className="text-sm font-medium text-slate-600 dark:text-white/65">
                       Fixed Price
                     </label>
 
                     <div className="relative mt-2">
-                      <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-white/35">
+                      <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400 dark:text-white/35">
                         $
                       </span>
 
                       <input
                         readOnly
                         value={form.licenses[license.tier]}
-                        className="h-12 w-full cursor-not-allowed rounded-2xl border border-white/10 bg-black/20 pl-8 pr-4 text-sm text-white/65 outline-none"
+                        className="h-12 w-full cursor-not-allowed rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 pl-8 pr-4 text-sm text-slate-600 dark:text-white/65 outline-none"
                       />
                     </div>
                   </div>

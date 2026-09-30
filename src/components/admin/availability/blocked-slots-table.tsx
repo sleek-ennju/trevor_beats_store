@@ -19,78 +19,47 @@ export function BlockedSlotsTable({
   onRefresh,
 }: Props) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-215 table-fixed text-left">
-        <thead>
-          <tr className="border-b border-white/10 text-xs uppercase tracking-[0.14em] text-white/35">
-            <th className="w-48 px-6 py-4 font-medium">Date</th>
-            <th className="w-36 px-6 py-4 font-medium">Start</th>
-            <th className="w-36 px-6 py-4 font-medium">End</th>
-            <th className="w-80 px-6 py-4 font-medium">Reason</th>
-            <th className="w-44 px-6 py-4 font-medium">Updated</th>
-            <th className="w-28 px-6 py-4 text-right font-medium">Action</th>
-          </tr>
-        </thead>
-
-        <tbody className="divide-y divide-white/10">
+    <div className="divide-y divide-white/10">
           {loading ? (
-            <tr>
-              <td colSpan={6} className="px-6 py-16">
-                <div className="flex flex-col items-center gap-3 text-center">
+                <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
                   <Loader2 className="h-7 w-7 animate-spin text-primary" />
-                  <p className="text-sm text-white/45">
+                  <p className="text-sm text-slate-500 dark:text-white/45">
                     Loading blocked slots...
                   </p>
                 </div>
-              </td>
-            </tr>
           ) : slots.length === 0 ? (
-            <tr>
-              <td colSpan={6} className="px-6 py-16 text-center">
-                <p className="font-heading text-xl font-semibold text-white">
+              <div className="px-6 py-16 text-center">
+                <p className="font-heading text-xl font-semibold text-slate-950 dark:text-white">
                   No blocked slots found
                 </p>
 
-                <p className="mt-2 text-sm text-white/45">
+                <p className="mt-2 text-sm text-slate-500 dark:text-white/45">
                   Create a blocked slot to stop bookings for a specific time.
                 </p>
-              </td>
-            </tr>
+              </div>
           ) : (
             slots.map((slot) => (
-              <tr key={slot.uuid} className="text-sm text-white/65">
-                <td className="px-6 py-5 font-semibold text-white">
-                  {slot.formatted_blocked_date}
-                </td>
-
-                <td className="px-6 py-5 whitespace-nowrap">
-                  {slot.start_time}
-                </td>
-
-                <td className="px-6 py-5 whitespace-nowrap">
-                  {slot.end_time}
-                </td>
-
-                <td className="px-6 py-5">
-                  <p title={slot.reason} className="truncate">
+              <article key={slot.uuid} className="grid gap-4 px-5 py-5 text-sm text-slate-600 dark:text-white/65 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <p className="font-semibold text-slate-950 dark:text-white">{slot.formatted_blocked_date}</p>
+                    <span className="rounded-full bg-slate-100 dark:bg-white/10 px-3 py-1 text-xs font-semibold text-slate-700 dark:text-white/70">{slot.start_time}–{slot.end_time}</span>
+                  </div>
+                  <p title={slot.reason} className="mt-2 break-words text-slate-600 dark:text-white/60">
                     {slot.reason}
                   </p>
-                </td>
-
-                <td className="px-6 py-5 text-white/45">{slot.updated_at}</td>
-
-                <td className="px-6 py-5 text-right">
+                  <p className="mt-3 text-xs text-slate-500 dark:text-white/40">Updated {slot.updated_at}</p>
+                </div>
+                <div className="justify-self-start sm:justify-self-end">
                   <BlockedSlotRowActions
                     blockedSlot={slot}
                     onEdit={onEdit}
                     onRefresh={onRefresh}
                   />
-                </td>
-              </tr>
+                </div>
+              </article>
             ))
           )}
-        </tbody>
-      </table>
     </div>
   );
 }

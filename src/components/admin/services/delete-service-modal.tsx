@@ -41,43 +41,43 @@ export function DeleteServiceModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 14 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed left-1/2 top-1/2 z-9999 w-[92%] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-4xl border border-red-500/20 bg-[#07100b]/95 shadow-2xl backdrop-blur-2xl"
+            className="fixed left-1/2 top-1/2 z-9999 w-[92%] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-4xl border border-red-500/20 bg-white/95 dark:bg-[#07100b]/95 shadow-2xl backdrop-blur-2xl"
           >
             <button
               type="button"
               disabled={loading}
               onClick={onClose}
-              className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white/60 hover:text-white disabled:pointer-events-none disabled:opacity-50"
+              className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/90 dark:border-white/10 bg-slate-100/80 dark:bg-white/5 text-slate-600 dark:text-white/60 hover:text-slate-950 dark:hover:text-white disabled:pointer-events-none disabled:opacity-50"
             >
               <X className="h-4 w-4" />
             </button>
 
             <div className="px-5 pb-5 pt-6 text-center">
-              <div className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-red-500/15 text-red-300 ring-1 ring-red-500/20">
+              <div className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-red-500/15 text-red-600 dark:text-red-300 ring-1 ring-red-500/20">
                 <AlertTriangle className="h-7 w-7" />
               </div>
 
-              <h2 className="mt-4 font-heading text-2xl font-semibold text-white">
+              <h2 className="mt-4 font-heading text-2xl font-semibold text-slate-950 dark:text-white">
                 Delete Service
               </h2>
 
-              <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-white/55">
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-600 dark:text-white/55">
                 This action cannot be undone.
               </p>
 
               <div className="mt-5 rounded-3xl border border-red-500/15 bg-red-500/5 p-4 text-center">
-                <Trash2 className="mx-auto h-6 w-6 text-red-300" />
+                <Trash2 className="mx-auto h-6 w-6 text-red-600 dark:text-red-300" />
 
-                <p className="mt-3 text-sm leading-6 text-white/65">
+                <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-white/65">
                   You are about to permanently remove this service request.
                 </p>
 
-                <div className="mt-4 rounded-2xl border border-white/10 bg-black/25 px-4 py-4">
-                  <p className="text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-white/35">
+                <div className="mt-4 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-100/80 dark:bg-black/25 px-4 py-4">
+                  <p className="text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-slate-400 dark:text-white/35">
                     Selected Service
                   </p>
 
-                  <p className="mt-2 font-heading text-lg font-semibold text-white">
+                  <p className="mt-2 font-heading text-lg font-semibold text-slate-950 dark:text-white">
                     {serviceLabel}
                   </p>
                 </div>
@@ -88,7 +88,7 @@ export function DeleteServiceModal({
                   type="button"
                   disabled={loading}
                   onClick={onClose}
-                  className="h-11 rounded-2xl border border-white/10 bg-white/5 px-5 text-sm font-semibold text-white/70 hover:text-white disabled:pointer-events-none disabled:opacity-50 sm:w-36"
+                  className="h-11 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-100/80 dark:bg-white/5 px-5 text-sm font-semibold text-slate-700 dark:text-white/70 hover:text-slate-950 dark:hover:text-white disabled:pointer-events-none disabled:opacity-50 sm:w-36"
                 >
                   Cancel
                 </button>
@@ -97,7 +97,7 @@ export function DeleteServiceModal({
                   type="button"
                   disabled={loading}
                   onClick={() => void onConfirm()}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-red-500 px-5 text-sm font-semibold text-white hover:bg-red-400 disabled:pointer-events-none disabled:opacity-70 sm:w-44"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-red-500 px-5 text-sm font-semibold text-slate-950 dark:text-white hover:bg-red-400 disabled:pointer-events-none disabled:opacity-70 sm:w-44"
                 >
                   {loading ? (
                     <>

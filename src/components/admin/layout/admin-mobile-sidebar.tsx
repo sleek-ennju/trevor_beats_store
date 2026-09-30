@@ -102,7 +102,7 @@ export function AdminMobileSidebar({
           />
 
           <motion.aside
-            className="fixed left-0 top-0 z-90 flex h-dvh w-[min(88vw,22rem)] flex-col border-r border-white/10 bg-[#050706]/95 p-5 shadow-2xl backdrop-blur-2xl lg:hidden"
+            className="fixed left-0 top-0 z-90 flex h-dvh w-[min(88vw,22rem)] flex-col border-r border-slate-200/90 bg-white/95 p-5 shadow-2xl backdrop-blur-2xl dark:border-white/10 dark:bg-[#07100b]/95 lg:hidden"
             initial={{ x: "-100%" }}
             animate={{ x: 0 }}
             exit={{ x: "-100%" }}
@@ -117,7 +117,7 @@ export function AdminMobileSidebar({
                 onClick={onClose}
                 className="flex items-center gap-3"
               >
-                <div className="relative h-11 w-11 overflow-hidden rounded-2xl border border-white/10 bg-white/5">
+                <div className="relative h-11 w-11 overflow-hidden rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-100/80 dark:bg-white/5">
                   <Image
                     src="/essentials/trevor-dove-loader.png"
                     alt="Trevor Beats"
@@ -128,11 +128,11 @@ export function AdminMobileSidebar({
                 </div>
 
                 <div>
-                  <p className="font-heading text-base font-semibold text-white">
+                  <p className="font-heading text-base font-semibold text-slate-950 dark:text-white">
                     Trevor Beats
                   </p>
 
-                  <p className="text-xs text-white/45">
+                  <p className="text-xs text-slate-500 dark:text-white/45">
                     Admin Control
                   </p>
                 </div>
@@ -142,7 +142,7 @@ export function AdminMobileSidebar({
                 type="button"
                 onClick={onClose}
                 aria-label="Close menu"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/4 text-white/70 transition-colors hover:text-primary"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 text-slate-700 dark:text-white/70 transition-colors hover:text-primary"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -166,7 +166,7 @@ export function AdminMobileSidebar({
                       "group flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-all duration-200",
                       isActive
                         ? "bg-primary text-white shadow-[0_0_24px_rgba(34,197,94,0.22)]"
-                        : "text-white/55 hover:bg-white/5 hover:text-white"
+                        : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-950 dark:text-white/55 dark:hover:bg-white/5 dark:hover:text-white"
                     )}
                   >
                     <Icon
@@ -174,7 +174,7 @@ export function AdminMobileSidebar({
                         "h-5 w-5 transition-colors",
                         isActive
                           ? "text-white"
-                          : "text-white/40 group-hover:text-primary"
+                          : "text-slate-900 group-hover:text-primary dark:text-white/70"
                       )}
                     />
 
@@ -184,15 +184,11 @@ export function AdminMobileSidebar({
               })}
             </nav>
 
-            <div className="mt-4 shrink-0 rounded-3xl border border-white/10 bg-white/4 p-4">
-              <p className="text-xs uppercase tracking-[0.18em] text-primary">
-                Secure Zone
-              </p>
-
+            <div className="mt-4 shrink-0">
               <button
                 type="button"
                 onClick={handleLogout}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white/75 transition-colors hover:border-red-500/30 hover:bg-red-500/10 hover:text-red-300"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-red-500/15 bg-red-500/5 px-4 py-3 text-sm font-semibold text-red-500 transition-colors hover:bg-red-500/10"
               >
                 <LogOut className="h-4 w-4" />
                 Logout

@@ -58,15 +58,15 @@ export function AdminBeatDetailsDrawer({
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed right-0 top-0 z-90 flex h-dvh w-full max-w-3xl flex-col border-l border-white/10 bg-[#050706]/95 shadow-2xl backdrop-blur-2xl"
+            className="fixed right-0 top-0 z-90 flex h-dvh w-full max-w-3xl flex-col border-l border-slate-200/90 dark:border-white/10 bg-white/95 shadow-2xl backdrop-blur-2xl dark:bg-[#07100b]/95"
           >
-            <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
+            <div className="flex items-center justify-between border-b border-slate-200/90 dark:border-white/10 px-6 py-5">
               <div>
-                <h2 className="font-heading text-xl font-semibold text-white">
+                <h2 className="font-heading text-xl font-semibold text-slate-950 dark:text-white">
                   Beat Details
                 </h2>
 
-                <p className="mt-1 text-xs text-white/40">
+                <p className="mt-1 text-xs text-slate-500 dark:text-white/40">
                   View beat metadata, licenses, and performance.
                 </p>
               </div>
@@ -74,7 +74,7 @@ export function AdminBeatDetailsDrawer({
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/4 text-white/60 transition-colors hover:text-primary"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 text-slate-600 dark:text-white/60 transition-colors hover:text-primary"
                 aria-label="Close beat details"
               >
                 <X className="h-5 w-5" />
@@ -86,7 +86,7 @@ export function AdminBeatDetailsDrawer({
                 <div className="flex min-h-104 items-center justify-center">
                   <div className="text-center">
                     <Disc3 className="mx-auto h-8 w-8 animate-spin text-primary" />
-                    <p className="mt-4 text-sm text-white/45">
+                    <p className="mt-4 text-sm text-slate-500 dark:text-white/45">
                       Loading beat details...
                     </p>
                   </div>
@@ -94,7 +94,7 @@ export function AdminBeatDetailsDrawer({
               ) : beat ? (
                 <div className="space-y-6">
                   <section className="grid gap-5 lg:grid-cols-[260px_1fr]">
-                    <div className="relative aspect-square overflow-hidden rounded-3xl border border-white/10 bg-white/10">
+                    <div className="relative aspect-square overflow-hidden rounded-3xl border border-slate-200/90 dark:border-white/10 bg-slate-100 dark:bg-white/10">
                       <Image
                         src={beat.cover_image_url}
                         alt={beat.title}
@@ -111,22 +111,22 @@ export function AdminBeatDetailsDrawer({
                       )}
                     </div>
 
-                    <div className="rounded-3xl border border-white/10 bg-white/4 p-5">
+                    <div className="rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 p-5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
                           {beat.status}
                         </span>
 
-                        <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/55">
+                        <span className="rounded-full bg-slate-100 dark:bg-white/10 px-3 py-1 text-xs font-semibold text-slate-600 dark:text-white/55">
                           {beat.category}
                         </span>
                       </div>
 
-                      <h1 className="mt-4 font-heading text-3xl font-semibold text-white">
+                      <h1 className="mt-4 font-heading text-3xl font-semibold text-slate-950 dark:text-white">
                         {beat.title}
                       </h1>
 
-                      <p className="mt-3 text-sm leading-7 text-white/55">
+                      <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-white/55">
                         {beat.description}
                       </p>
 
@@ -170,18 +170,18 @@ export function AdminBeatDetailsDrawer({
                     />
                   </section>
 
-                  <section className="rounded-3xl border border-white/10 bg-white/4 p-5">
+                  <section className="rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 p-5">
                     <div className="mb-5 flex items-center gap-3">
                       <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
                         <Music2 className="h-5 w-5" />
                       </div>
 
                       <div>
-                        <h2 className="font-heading text-lg font-semibold text-white">
+                        <h2 className="font-heading text-lg font-semibold text-slate-950 dark:text-white">
                           Beat Files
                         </h2>
 
-                        <p className="text-xs text-white/40">
+                        <p className="text-xs text-slate-500 dark:text-white/40">
                           Preview, delivery, WAV, stems, and artwork files.
                         </p>
                       </div>
@@ -203,17 +203,17 @@ export function AdminBeatDetailsDrawer({
                     </div>
                   </section>
 
-                  <section className="rounded-3xl border border-white/10 bg-white/4 p-5">
+                  <section className="rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 p-5">
                     <div className="mb-5 flex items-center gap-3">
                       <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
                         <Activity className="h-5 w-5" />
                       </div>
 
                       <div>
-                        <h2 className="font-heading text-lg font-semibold text-white">
+                        <h2 className="font-heading text-lg font-semibold text-slate-950 dark:text-white">
                           Licenses
                         </h2>
-                        <p className="text-xs text-white/40">
+                        <p className="text-xs text-slate-500 dark:text-white/40">
                           {beat.available_license_count} available licenses
                         </p>
                       </div>
@@ -223,15 +223,15 @@ export function AdminBeatDetailsDrawer({
                       {beat.licenses.map((license) => (
                         <article
                           key={license.uuid}
-                          className="rounded-2xl border border-white/10 bg-black/20 p-4"
+                          className="rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 p-4"
                         >
                           <div className="flex items-start justify-between gap-4">
                             <div>
-                              <h3 className="font-semibold text-white">
+                              <h3 className="font-semibold text-slate-950 dark:text-white">
                                 {license.display_name}
                               </h3>
 
-                              <p className="mt-1 text-xs uppercase tracking-[0.12em] text-white/35">
+                              <p className="mt-1 text-xs uppercase tracking-[0.12em] text-slate-400 dark:text-white/35">
                                 {license.license_tier}
                               </p>
                             </div>
@@ -241,7 +241,7 @@ export function AdminBeatDetailsDrawer({
                             </p>
                           </div>
 
-                          <div className="mt-4 grid gap-3 text-xs text-white/50 sm:grid-cols-2">
+                          <div className="mt-4 grid gap-3 text-xs text-slate-500 dark:text-white/50 sm:grid-cols-2">
                             <span>
                               Downloads:{" "}
                               {license.max_downloads ?? "Unlimited"}
@@ -272,9 +272,9 @@ export function AdminBeatDetailsDrawer({
 
 function InfoItem({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-      <p className="text-xs text-white/35">{label}</p>
-      <p className="mt-1 truncate text-sm font-semibold text-white">{value}</p>
+    <div className="rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 p-4">
+      <p className="text-xs text-slate-400 dark:text-white/35">{label}</p>
+      <p className="mt-1 truncate text-sm font-semibold text-slate-950 dark:text-white">{value}</p>
     </div>
   );
 }
@@ -289,11 +289,11 @@ function MetricCard({
   icon: React.ReactNode;
 }) {
   return (
-    <article className="rounded-3xl border border-white/10 bg-white/4 p-5">
+    <article className="rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 p-5">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm text-white/45">{label}</p>
-          <h3 className="mt-2 font-heading text-3xl font-semibold text-white">
+          <p className="text-sm text-slate-500 dark:text-white/45">{label}</p>
+          <h3 className="mt-2 font-heading text-3xl font-semibold text-slate-950 dark:text-white">
             {value}
           </h3>
         </div>
@@ -312,7 +312,7 @@ function FileLink({ label, href }: { label: string; href: string }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center justify-between rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-sm text-white/60 transition-colors hover:text-primary"
+      className="flex items-center justify-between rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 px-4 py-3 text-sm text-slate-600 dark:text-white/60 transition-colors hover:text-primary"
     >
       <span>{label}</span>
       <span>Open</span>

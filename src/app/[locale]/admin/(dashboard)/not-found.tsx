@@ -4,7 +4,7 @@ import { ArrowLeft, ShieldAlert } from "lucide-react";
 
 export default function AdminNotFoundPage() {
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#050816] px-5 py-10">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f6f8f6] px-5 py-10 dark:bg-[#050816]">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(34,197,94,0.14),transparent_40%)]" />
 
       <div className="relative z-10 max-w-xl text-center">
@@ -16,11 +16,11 @@ export default function AdminNotFoundPage() {
           Error 404
         </p>
 
-        <h1 className="mt-4 font-heading text-5xl font-semibold text-white">
+        <h1 className="mt-4 font-heading text-5xl font-semibold text-slate-950 dark:text-white">
           Admin Page Not Found
         </h1>
 
-        <p className="mt-5 text-sm leading-7 text-white/60">
+        <p className="mt-5 text-sm leading-7 text-slate-600 dark:text-white/60">
           The admin page you are looking for does not exist,
           may have been moved, or is restricted.
         </p>

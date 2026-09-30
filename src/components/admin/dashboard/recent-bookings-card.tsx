@@ -24,14 +24,14 @@ export function RecentBookingsCard({
   bookings,
 }: RecentBookingsCardProps) {
   return (
-    <section className="rounded-[1.75rem] border border-white/10 bg-white/4.5 p-5 backdrop-blur-xl">
+    <section className="min-w-0 rounded-[1.75rem] border border-slate-200/90 bg-white p-5 shadow-[0_14px_40px_rgba(15,23,42,0.045)] dark:border-white/10 dark:bg-white/4.5 dark:shadow-none">
       <div className="mb-5 flex items-center justify-between gap-4">
         <div>
-          <h2 className="font-heading text-lg font-semibold text-white">
+          <h2 className="font-heading text-lg font-semibold text-slate-950 dark:text-white">
             Recent Bookings
           </h2>
 
-          <p className="mt-1 text-xs text-white/40">
+          <p className="mt-1 text-xs text-slate-500 dark:text-white/40">
             Upcoming studio and service requests
           </p>
         </div>
@@ -47,8 +47,8 @@ export function RecentBookingsCard({
 
       <div className="space-y-3">
         {bookings.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-white/10 bg-black/20 p-6 text-center">
-            <p className="text-sm text-white/45">
+          <div className="rounded-2xl border border-dashed border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 p-6 text-center">
+            <p className="text-sm text-slate-500 dark:text-white/45">
               No recent bookings available.
             </p>
           </div>
@@ -56,24 +56,24 @@ export function RecentBookingsCard({
           bookings.map((booking) => (
             <article
               key={booking.uuid}
-              className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/20 p-4 transition-colors hover:bg-white/3"
+              className="flex items-center gap-3 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 p-4 transition-colors hover:bg-slate-100/70 dark:hover:bg-white/3"
             >
               <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <CalendarDays className="h-5 w-5" />
               </div>
 
               <div className="min-w-0 flex-1">
-                <h3 className="truncate text-sm font-semibold text-white">
+                <h3 className="truncate text-sm font-semibold text-slate-950 dark:text-white">
                   {formatServiceTitle(booking.service_title)}
                 </h3>
 
-                <p className="mt-1 truncate text-xs text-white/45">
+                <p className="mt-1 truncate text-xs text-slate-500 dark:text-white/45">
                   {booking.fullname}
                 </p>
               </div>
 
               <div className="shrink-0 text-right">
-                <p className="text-xs font-medium text-white/55">
+                <p className="text-xs font-medium text-slate-600 dark:text-white/55">
                   {formatDate(booking.created_at)}
                 </p>
 

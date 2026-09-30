@@ -164,17 +164,17 @@ export function AdminSettingsPageContent() {
 
   return (
     <div className="space-y-6 pb-10">
-      <section className="flex flex-col justify-between gap-5 rounded-4xl border border-white/10 bg-white/4 p-6 backdrop-blur-xl lg:flex-row lg:items-end">
+      <section className="flex flex-col justify-between gap-5 rounded-4xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 p-6 backdrop-blur-xl lg:flex-row lg:items-end">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
             Settings
           </p>
 
-          <h1 className="mt-3 font-heading text-3xl font-semibold text-white md:text-4xl">
+          <h1 className="mt-3 font-heading text-3xl font-semibold text-slate-950 dark:text-white md:text-4xl">
             Admin Settings
           </h1>
 
-          <p className="mt-3 max-w-xl text-sm leading-7 text-white/55">
+          <p className="mt-3 max-w-xl text-sm leading-7 text-slate-600 dark:text-white/55">
             Manage your profile, security details, and account preferences.
           </p>
         </div>
@@ -185,28 +185,28 @@ export function AdminSettingsPageContent() {
       </section>
 
       {loading ? (
-        <section className="rounded-[1.75rem] border border-white/10 bg-white/4.5 p-10 backdrop-blur-xl">
+        <section className="rounded-[1.75rem] border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4.5 p-10 backdrop-blur-xl">
           <div className="flex flex-col items-center justify-center gap-3 text-center">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            <p className="text-sm text-white/45">Loading admin profile...</p>
+            <p className="text-sm text-slate-500 dark:text-white/45">Loading admin profile...</p>
           </div>
         </section>
       ) : profile ? (
         <>
-          <section className="overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/4.5 backdrop-blur-xl">
-            <div className="border-b border-white/10 px-6 py-5">
-              <h2 className="font-heading text-xl font-semibold text-white">
+          <section className="overflow-visible rounded-[1.75rem] border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4.5 backdrop-blur-xl">
+            <div className="border-b border-slate-200/90 dark:border-white/10 px-6 py-5">
+              <h2 className="font-heading text-xl font-semibold text-slate-950 dark:text-white">
                 Account Details
               </h2>
 
-              <p className="mt-1 text-sm text-white/45">
+              <p className="mt-1 text-sm text-slate-500 dark:text-white/45">
                 Update your admin profile information.
               </p>
             </div>
 
             <div className="p-6">
               <div className="grid gap-6 xl:grid-cols-[22rem_1fr]">
-                <aside className="rounded-4xl border border-white/10 bg-black/20 p-6 text-center">
+                <aside className="rounded-4xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 p-6 text-center">
                   <div className="relative mx-auto h-32 w-32 overflow-hidden rounded-4xl border border-primary/30 bg-primary/10 text-3xl font-bold text-primary">
                     {previewImage ? (
                       <Image
@@ -236,11 +236,11 @@ export function AdminSettingsPageContent() {
                     />
                   </label>
 
-                  <h3 className="mt-5 font-heading text-2xl font-semibold text-white">
+                  <h3 className="mt-5 font-heading text-2xl font-semibold text-slate-950 dark:text-white">
                     {profile.name}
                   </h3>
 
-                  <p className="mt-1 text-sm text-white/45">{profile.email}</p>
+                  <p className="mt-1 text-sm text-slate-500 dark:text-white/45">{profile.email}</p>
 
                   <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold capitalize text-primary">
                     <ShieldCheck className="h-3.5 w-3.5" />
@@ -253,7 +253,7 @@ export function AdminSettingsPageContent() {
                   </div>
                 </aside>
 
-                <div className="rounded-4xl border border-white/10 bg-black/20 p-5">
+                <div className="rounded-4xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 p-5">
                   <div className="grid gap-5 md:grid-cols-2">
                     <Field label="Full Name" value={form.name} onChange={(value) => updateForm("name", value)} icon={User} />
                     <Field label="Username" value={form.username} onChange={(value) => updateForm("username", value)} icon={User} />
@@ -286,19 +286,19 @@ export function AdminSettingsPageContent() {
             </div>
           </section>
 
-          <section className="overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/4.5 backdrop-blur-xl">
-            <div className="border-b border-white/10 px-6 py-5">
+          <section className="overflow-visible rounded-[1.75rem] border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4.5 backdrop-blur-xl">
+            <div className="border-b border-slate-200/90 dark:border-white/10 px-6 py-5">
               <div className="flex items-center gap-3">
                 <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15">
                   <KeyRound className="h-5 w-5" />
                 </div>
 
                 <div>
-                  <h2 className="font-heading text-xl font-semibold text-white">
+                  <h2 className="font-heading text-xl font-semibold text-slate-950 dark:text-white">
                     Security
                   </h2>
 
-                  <p className="mt-1 text-sm text-white/45">
+                  <p className="mt-1 text-sm text-slate-500 dark:text-white/45">
                     Update your admin account password.
                   </p>
                 </div>
@@ -373,16 +373,16 @@ type FieldProps = {
 function Field({ label, value, onChange, icon: Icon, type = "text" }: FieldProps) {
   return (
     <div>
-      <label className="text-sm font-medium text-white/65">{label}</label>
+      <label className="text-sm font-medium text-slate-600 dark:text-white/65">{label}</label>
 
       <div className="relative mt-2">
-        <Icon className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />
+        <Icon className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-white/35" />
 
         <input
           type={type}
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="h-12 w-full rounded-2xl border border-white/10 bg-black/25 pl-11 pr-4 text-sm text-white outline-none placeholder:text-white/30 focus:border-primary/50 focus:ring-2 focus:ring-primary/15"
+          className="h-12 w-full rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-100/80 dark:bg-black/25 pl-11 pr-4 text-sm text-slate-950 dark:text-white outline-none placeholder:text-slate-400 dark:placeholder:text-white/30 focus:border-primary/50 focus:ring-2 focus:ring-primary/15"
         />
       </div>
     </div>
@@ -406,22 +406,22 @@ function PasswordField({
 }: PasswordFieldProps) {
   return (
     <div>
-      <label className="text-sm font-medium text-white/65">{label}</label>
+      <label className="text-sm font-medium text-slate-600 dark:text-white/65">{label}</label>
 
       <div className="relative mt-2">
-        <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />
+        <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-white/35" />
 
         <input
           type={visible ? "text" : "password"}
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="h-12 w-full rounded-2xl border border-white/10 bg-black/25 pl-11 pr-12 text-sm text-white outline-none placeholder:text-white/30 focus:border-primary/50 focus:ring-2 focus:ring-primary/15"
+          className="h-12 w-full rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-100/80 dark:bg-black/25 pl-11 pr-12 text-sm text-slate-950 dark:text-white outline-none placeholder:text-slate-400 dark:placeholder:text-white/30 focus:border-primary/50 focus:ring-2 focus:ring-primary/15"
         />
 
         <button
           type="button"
           onClick={onToggle}
-          className="absolute right-4 top-1/2 -translate-y-1/2 text-white/45 transition-colors hover:text-white"
+          className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 dark:text-white/45 transition-colors hover:text-slate-950 dark:hover:text-white"
         >
           {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>
@@ -438,14 +438,14 @@ type MiniInfoProps = {
 
 function MiniInfo({ icon: Icon, label, value }: MiniInfoProps) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/4 p-3">
+    <div className="flex items-center gap-3 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 p-3">
       <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
         <Icon className="h-4 w-4" />
       </div>
 
       <div className="min-w-0">
-        <p className="text-xs text-white/35">{label}</p>
-        <p title={value} className="mt-1 truncate text-sm font-semibold text-white">
+        <p className="text-xs text-slate-400 dark:text-white/35">{label}</p>
+        <p title={value} className="mt-1 truncate text-sm font-semibold text-slate-950 dark:text-white">
           {value}
         </p>
       </div>

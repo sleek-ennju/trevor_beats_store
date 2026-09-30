@@ -25,15 +25,15 @@ export function UploadBeatStepDetails({
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="font-heading text-xl font-semibold text-white">
+        <h3 className="font-heading text-xl font-semibold text-slate-950 dark:text-white">
           Beat Details
         </h3>
-        <p className="mt-1 text-sm text-white/45">
+        <p className="mt-1 text-sm text-slate-500 dark:text-white/45">
           Add the basic information customers will see in the store.
         </p>
       </div>
 
-      <label className="group flex cursor-pointer flex-col items-center justify-center rounded-3xl border border-dashed border-white/15 bg-white/[0.035] p-5 text-center transition-colors hover:border-primary/40">
+      <label className="group flex cursor-pointer flex-col items-center justify-center rounded-3xl border border-dashed border-slate-200/90 dark:border-white/10 bg-white dark:bg-white/[0.035] p-5 text-center transition-colors hover:border-primary/40">
         <input
           type="file"
           accept="image/*"
@@ -60,11 +60,11 @@ export function UploadBeatStepDetails({
               <ImagePlus className="h-6 w-6" />
             </div>
 
-            <p className="text-sm font-semibold text-white">
+            <p className="text-sm font-semibold text-slate-950 dark:text-white">
               Upload cover image
             </p>
 
-            <p className="mt-1 text-xs text-white/40">
+            <p className="mt-1 text-xs text-slate-500 dark:text-white/40">
               PNG, JPG, or WEBP recommended
             </p>
           </div>
@@ -80,7 +80,7 @@ export function UploadBeatStepDetails({
         />
 
         <div>
-            <label className="text-sm font-medium text-white/65">
+            <label className="text-sm font-medium text-slate-600 dark:text-white/65">
                 Genre
             </label>
 
@@ -94,7 +94,7 @@ export function UploadBeatStepDetails({
                 // category mirrors genre
                 updateForm("category", value);
                 }}
-                className="mt-2 h-12 w-full rounded-2xl border border-white/10 bg-black/25 px-4 text-sm text-white outline-none focus:border-primary/50"
+                className="mt-2 h-12 w-full rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-100/80 dark:bg-black/25 px-4 text-sm text-slate-950 dark:text-white outline-none focus:border-primary/50"
             >
                 <option value="">Select genre</option>
 
@@ -107,7 +107,7 @@ export function UploadBeatStepDetails({
         </div>
 
         <div>
-            <label className="text-sm font-medium text-white/65">
+            <label className="text-sm font-medium text-slate-600 dark:text-white/65">
                 Mood
             </label>
 
@@ -116,7 +116,7 @@ export function UploadBeatStepDetails({
                 onChange={(event) =>
                 updateForm("mood", event.target.value)
                 }
-                className="mt-2 h-12 w-full rounded-2xl border border-white/10 bg-black/25 px-4 text-sm text-white outline-none focus:border-primary/50"
+                className="mt-2 h-12 w-full rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-100/80 dark:bg-black/25 px-4 text-sm text-slate-950 dark:text-white outline-none focus:border-primary/50"
             >
                 <option value="">Select mood</option>
 
@@ -129,7 +129,7 @@ export function UploadBeatStepDetails({
         </div>
 
         <div>
-            <label className="text-sm font-medium text-white/65">
+            <label className="text-sm font-medium text-slate-600 dark:text-white/65">
                 Key Signature
             </label>
 
@@ -138,7 +138,7 @@ export function UploadBeatStepDetails({
                 onChange={(event) =>
                 updateForm("key_signature", event.target.value)
                 }
-                className="mt-2 h-12 w-full rounded-2xl border border-white/10 bg-black/25 px-4 text-sm text-white outline-none focus:border-primary/50"
+                className="mt-2 h-12 w-full rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-100/80 dark:bg-black/25 px-4 text-sm text-slate-950 dark:text-white outline-none focus:border-primary/50"
             >
                 <option value="">Select key</option>
 
@@ -165,7 +165,7 @@ export function UploadBeatStepDetails({
         /> */}
 
         <div>
-          <label className="text-sm font-medium text-white/65">Status</label>
+          <label className="text-sm font-medium text-slate-600 dark:text-white/65">Status</label>
 
           <select
             value={form.status}
@@ -175,7 +175,7 @@ export function UploadBeatStepDetails({
                 event.target.value as UploadBeatForm["status"]
               )
             }
-            className="mt-2 h-12 w-full rounded-2xl border border-white/10 bg-black/25 px-4 text-sm text-white outline-none focus:border-primary/50"
+            className="mt-2 h-12 w-full rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-100/80 dark:bg-black/25 px-4 text-sm text-slate-950 dark:text-white outline-none focus:border-primary/50"
           >
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
@@ -185,7 +185,7 @@ export function UploadBeatStepDetails({
       </div>
 
       <div>
-        <label className="text-sm font-medium text-white/65">
+        <label className="text-sm font-medium text-slate-600 dark:text-white/65">
           Description
         </label>
 
@@ -194,7 +194,7 @@ export function UploadBeatStepDetails({
           onChange={(event) => updateForm("description", event.target.value)}
           placeholder="Describe the sound, vibe, instruments, and best use case..."
           rows={5}
-          className="mt-2 w-full resize-none rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-sm leading-6 text-white outline-none placeholder:text-white/30 focus:border-primary/50"
+          className="mt-2 w-full resize-none rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-100/80 dark:bg-black/25 px-4 py-3 text-sm leading-6 text-slate-950 dark:text-white outline-none placeholder:text-slate-400 dark:placeholder:text-white/30 focus:border-primary/50"
         />
       </div>
     </div>
@@ -214,13 +214,13 @@ function Field({
 }) {
   return (
     <div>
-      <label className="text-sm font-medium text-white/65">{label}</label>
+      <label className="text-sm font-medium text-slate-600 dark:text-white/65">{label}</label>
 
       <input
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        className="mt-2 h-12 w-full rounded-2xl border border-white/10 bg-black/25 px-4 text-sm text-white outline-none placeholder:text-white/30 focus:border-primary/50"
+        className="mt-2 h-12 w-full rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-100/80 dark:bg-black/25 px-4 text-sm text-slate-950 dark:text-white outline-none placeholder:text-slate-400 dark:placeholder:text-white/30 focus:border-primary/50"
       />
     </div>
   );

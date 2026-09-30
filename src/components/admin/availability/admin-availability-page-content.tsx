@@ -303,17 +303,17 @@ export function AdminAvailabilityPageContent() {
   return (
     <>
         <div className="space-y-6 pb-10">
-        <section className="flex flex-col justify-between gap-5 rounded-4xl border border-white/10 bg-white/4 p-6 backdrop-blur-xl lg:flex-row lg:items-end">
+        <section className="flex flex-col justify-between gap-5 rounded-4xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 p-6 backdrop-blur-xl lg:flex-row lg:items-end">
             <div>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
                 Studio Availability
             </p>
 
-            <h1 className="mt-3 font-heading text-3xl font-semibold text-white md:text-4xl">
+            <h1 className="mt-3 font-heading text-3xl font-semibold text-slate-950 dark:text-white md:text-4xl">
                 Availability Management
             </h1>
 
-            <p className="mt-3 max-w-xl text-sm leading-7 text-white/55">
+            <p className="mt-3 max-w-xl text-sm leading-7 text-slate-600 dark:text-white/55">
                 Block unavailable dates or time slots so customers cannot book
                 studio sessions during those periods.
             </p>
@@ -324,8 +324,8 @@ export function AdminAvailabilityPageContent() {
             </div>
         </section>
 
-        <section className="overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/4.5 backdrop-blur-xl">
-            <div className="flex flex-col gap-4 border-b border-white/10 px-5 py-4 xl:flex-row xl:items-center xl:justify-between">
+        <section className="overflow-visible rounded-[1.75rem] border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4.5 backdrop-blur-xl">
+            <div className="flex flex-col gap-4 border-b border-slate-200/90 dark:border-white/10 px-5 py-4 xl:flex-row xl:items-center xl:justify-between">
             <AdminAvailabilityTabs
                 activeTab={activeTab}
                 onChange={(tab) => {
@@ -343,7 +343,7 @@ export function AdminAvailabilityPageContent() {
                     setDateFrom(event.target.value);
                     setPage(1);
                     }}
-                    className="h-11 rounded-2xl border border-white/10 bg-black/20 px-4 text-sm text-white outline-none focus:border-primary/50"
+                    className="h-11 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 px-4 text-sm text-slate-950 dark:text-white outline-none focus:border-primary/50"
                 />
 
                 <input
@@ -353,7 +353,7 @@ export function AdminAvailabilityPageContent() {
                     setDateTo(event.target.value);
                     setPage(1);
                     }}
-                    className="h-11 rounded-2xl border border-white/10 bg-black/20 px-4 text-sm text-white outline-none focus:border-primary/50"
+                    className="h-11 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 px-4 text-sm text-slate-950 dark:text-white outline-none focus:border-primary/50"
                 />
                 </div>
 
@@ -391,7 +391,7 @@ export function AdminAvailabilityPageContent() {
             />
             )}
 
-            <div className="flex flex-col gap-4 border-t border-white/10 px-5 py-4 text-sm text-white/45 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-4 border-t border-slate-200/90 dark:border-white/10 px-5 py-4 text-sm text-slate-500 dark:text-white/45 sm:flex-row sm:items-center sm:justify-between">
             <p>
                 Showing {firstItem} to {lastItem} of {total}{" "}
                 {activeTab === "dates" ? "blocked dates" : "blocked slots"}
@@ -406,7 +406,7 @@ export function AdminAvailabilityPageContent() {
                     setLimit(Number(event.target.value));
                     setPage(1);
                 }}
-                className="rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-white outline-none"
+                className="rounded-xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 px-3 py-2 text-slate-950 dark:text-white outline-none"
                 >
                 <option value={5}>5</option>
                 <option value={10}>10</option>
@@ -421,7 +421,7 @@ export function AdminAvailabilityPageContent() {
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-                className="rounded-xl border border-white/10 bg-white/4 px-3 py-2 text-white/60 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
+                className="rounded-xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 px-3 py-2 text-slate-600 dark:text-white/60 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
                 >
                 Prev
                 </button>
@@ -430,7 +430,7 @@ export function AdminAvailabilityPageContent() {
                 type="button"
                 disabled={page >= totalPages}
                 onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-                className="rounded-xl border border-white/10 bg-white/4 px-3 py-2 text-white/60 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
+                className="rounded-xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-white/4 px-3 py-2 text-slate-600 dark:text-white/60 transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
                 >
                 Next
                 </button>

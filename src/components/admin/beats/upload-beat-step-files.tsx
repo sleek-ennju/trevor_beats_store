@@ -25,11 +25,11 @@ export function UploadBeatStepFiles({
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="font-heading text-xl font-semibold text-white">
+        <h3 className="font-heading text-xl font-semibold text-slate-950 dark:text-white">
           Beat Files
         </h3>
 
-        <p className="mt-1 text-sm text-white/45">
+        <p className="mt-1 text-sm text-slate-500 dark:text-white/45">
           Upload all files required for previews, customer downloads, and license delivery.
         </p>
       </div>
@@ -102,7 +102,7 @@ function FileUploadCard({
   onFileSelect,
 }: FileUploadCardProps) {
   return (
-    <label className="group block cursor-pointer rounded-3xl border border-white/10 bg-white/[0.035] p-5 transition-colors hover:border-primary/30">
+    <label className="group block cursor-pointer rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-white/[0.035] p-5 transition-colors hover:border-primary/30">
       <input
         type="file"
         accept={accepted}
@@ -116,11 +116,11 @@ function FileUploadCard({
         </div>
 
         <div className="min-w-0 flex-1">
-          <h4 className="font-heading text-lg font-semibold text-white">
+          <h4 className="font-heading text-lg font-semibold text-slate-950 dark:text-white">
             {title}
           </h4>
 
-          <p className="mt-1 text-sm leading-6 text-white/45">
+          <p className="mt-1 text-sm leading-6 text-slate-500 dark:text-white/45">
             {description}
           </p>
 
@@ -131,7 +131,7 @@ function FileUploadCard({
               </p>
             </div>
           ) : (
-            <div className="mt-4 inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-sm text-white/55">
+            <div className="mt-4 inline-flex items-center gap-2 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/90 dark:bg-black/20 px-4 py-3 text-sm text-slate-600 dark:text-white/55">
               <UploadCloud className="h-4 w-4" />
               Click to select file
             </div>

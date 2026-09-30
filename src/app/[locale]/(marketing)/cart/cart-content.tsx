@@ -532,7 +532,7 @@ export default function CartContent() {
                           type="button"
                           disabled={processingMethod !== null}
                           onClick={() => handlePaymentMethodClick("card")}
-                          className="group flex w-full items-center justify-center rounded-xl border border-[#635BFF]/15 bg-white px-4 py-4 shadow-sm transition-all duration-300 hover:border-[#635BFF]/35 hover:shadow-[0_0_25px_rgba(99,91,255,0.12)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70 dark:bg-[#0F1115]"
+                          className="hidden group flex w-full items-center justify-center rounded-xl border border-[#635BFF]/15 bg-white px-4 py-4 shadow-sm transition-all duration-300 hover:border-[#635BFF]/35 hover:shadow-[0_0_25px_rgba(99,91,255,0.12)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70 dark:bg-[#0F1115]"
                         >
                           {processingMethod === "card" ? (
                             <span className="font-semibold text-muted-foreground">
@@ -601,7 +601,7 @@ export default function CartContent() {
                           type="button"
                           disabled={processingMethod !== null}
                           onClick={() => handlePaymentMethodClick("crypto")}
-                          className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-4 font-semibold text-white transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-70"
+                          className="hidden flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-4 font-semibold text-white transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-70"
                         >
                           <Coins className="h-5 w-5" />
                           {processingMethod === "crypto"

@@ -31,11 +31,11 @@ export function AdminAuthGuard({ children }: AdminAuthGuardProps) {
 
   if (!hasHydrated || !canAccessAdmin) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#050706] text-white">
+      <div className="flex min-h-screen items-center justify-center bg-background text-slate-950 dark:text-white">
         <div className="flex flex-col items-center gap-4">
           <Loader2 className="h-7 w-7 animate-spin text-primary" />
 
-          <p className="text-sm text-white/45">
+          <p className="text-sm text-slate-500 dark:text-white/45">
             Verifying admin access...
           </p>
         </div>

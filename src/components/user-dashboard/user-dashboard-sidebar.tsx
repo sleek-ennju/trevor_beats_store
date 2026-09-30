@@ -118,7 +118,7 @@ export function UserDashboardSidebar() {
         </div>
       </nav>
 
-      <div className="mt-auto pt-6">
+      <div className="mt-6 border-t border-border pt-6">
         <button
           type="button"
           onClick={() => void logout()}
