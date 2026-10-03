@@ -25,7 +25,7 @@ type Option<T extends string> = {
 const genreOptions: Option<string>[] = [
   { labelKey: "genres.trap", value: "trap" },
   { labelKey: "genres.drill", value: "drill" },
-  { labelKey: "genres.afro", value: "afro" },
+  { labelKey: "genres.afro", value: "afrobeat" },
   { labelKey: "genres.hipHop", value: "hip-hop" },
   { labelKey: "genres.rnb", value: "rnb" },
   { labelKey: "genres.dancehall", value: "dancehall" },

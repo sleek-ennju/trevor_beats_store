@@ -137,7 +137,7 @@ function toApiGenre(genre?: string) {
   const map: Record<string, string> = {
     trap: "Trap",
     drill: "Drill",
-    afro: "Afro",
+    afrobeat: "Afrobeat",
     "hip-hop": "Hip-Hop",
     hiphop: "Hip-Hop",
     "r&b": "R&B",

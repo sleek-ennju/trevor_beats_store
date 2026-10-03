@@ -10,7 +10,7 @@ import type {
 type FilterValue = string | undefined;
 
 function isGenreFilter(value: FilterValue): value is GenreFilter {
-  return ["trap", "drill", "afro", "hip-hop", "rnb", "dancehall"].includes(
+  return ["trap", "drill", "afrobeat", "hip-hop", "rnb", "dancehall"].includes(
     value ?? ""
   );
 }
@@ -41,7 +41,8 @@ export function filtersFromSearchParams(
 } {
   const query = searchParams.get("q")?.trim() ?? "";
 
-  const genre = searchParams.get("genre") ?? undefined;
+  const requestedGenre = searchParams.get("genre") ?? undefined;
+  const genre = requestedGenre === "afro" ? "afrobeat" : requestedGenre;
   const mood = searchParams.get("mood") ?? undefined;
   const tempo = searchParams.get("tempo") ?? undefined;
   const price = searchParams.get("price") ?? undefined;

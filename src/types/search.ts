@@ -3,7 +3,7 @@ export type SortOption = "newest" | "oldest" | "price-low" | "price-high";
 export type GenreFilter =
   | "trap"
   | "drill"
-  | "afro"
+  | "afrobeat"
   | "hip-hop"
   | "rnb"
   | "dancehall";

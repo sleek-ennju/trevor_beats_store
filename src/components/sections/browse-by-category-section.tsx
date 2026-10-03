@@ -24,7 +24,7 @@ const categories = [
     title: "Afro Beats",
     beatCount: 40,
     imageSrc: "/essentials/category-afrobeat.png",
-    href: "/beats?genre=afro",
+    href: "/beats?genre=afrobeat",
   },
   {
     title: "R&B",

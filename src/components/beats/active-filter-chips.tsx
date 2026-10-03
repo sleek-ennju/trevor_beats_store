@@ -28,7 +28,7 @@ const valueKeyMap: Partial<
   genre: {
     trap: "genres.trap",
     drill: "genres.drill",
-    afro: "genres.afro",
+    afrobeat: "genres.afro",
     "hip-hop": "genres.hipHop",
     rnb: "genres.rnb",
     dancehall: "genres.dancehall",
