@@ -1,3 +1,5 @@
+import { ADMIN_SESSION_EXPIRED_EVENT } from "@/lib/auth/admin-session-recovery";
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 type ApiClientOptions = RequestInit & {
@@ -49,6 +51,51 @@ function getErrorMessage(parsed: unknown, fallback: string) {
   return fallback;
 }
 
+function getResponseStatus(parsed: unknown) {
+  if (!isRecord(parsed)) return undefined;
+
+  if (typeof parsed.status === "number") return parsed.status;
+  if (isRecord(parsed.data) && typeof parsed.data.status === "number") {
+    return parsed.data.status;
+  }
+
+  return undefined;
+}
+
+function notifyExpiredAdminSession({
+  response,
+  parsed,
+  token,
+}: {
+  response: Response;
+  parsed: unknown;
+  token?: string | null;
+}) {
+  if (!token || typeof window === "undefined") return;
+
+  const isAdminPage = /^\/(?:[a-z]{2}\/)?admin(?:\/|$)/.test(
+    window.location.pathname
+  );
+  if (!isAdminPage) return;
+
+  const message = getErrorMessage(parsed, "");
+  const parsedStatus = getResponseStatus(parsed);
+  const explicitlyExpired =
+    /(?:token|session).*(?:expired|invalid)|(?:expired|invalid).*(?:token|session)|unauthenticated/i.test(
+      message
+    );
+
+  if (response.status !== 401 && parsedStatus !== 401 && !explicitlyExpired) {
+    return;
+  }
+
+  window.dispatchEvent(
+    new CustomEvent(ADMIN_SESSION_EXPIRED_EVENT, {
+      detail: { message },
+    })
+  );
+}
+
 export async function apiClient<T>(
   endpoint: string,
   options: ApiClientOptions = {}
@@ -73,6 +120,8 @@ export async function apiClient<T>(
   });
 
   const parsed = await parseResponse(response);
+
+  notifyExpiredAdminSession({ response, parsed, token });
 
   if (!response.ok) {
     throw new Error(

@@ -23,6 +23,7 @@ type AdminAuthStore = {
   isAuthenticated: boolean;
   login: (payload: AdminLoginPayload) => Promise<string>;
   logout: () => Promise<void>;
+  clearSession: () => void;
   setAdminPhoto: (photo: string | null) => void;
   hasHydrated: boolean;
   setHasHydrated: (value: boolean) => void;
@@ -108,12 +109,16 @@ export const useAdminAuthStore = create<AdminAuthStore>()(
         } catch (error) {
           console.error("ADMIN LOGOUT ERROR:", error);
         } finally {
-          set({
-            admin: null,
-            token: null,
-            isAuthenticated: false,
-          });
+          useAdminAuthStore.getState().clearSession();
         }
+      },
+
+      clearSession: () => {
+        set({
+          admin: null,
+          token: null,
+          isAuthenticated: false,
+        });
       },
 
       setAdminPhoto: (photo) => {

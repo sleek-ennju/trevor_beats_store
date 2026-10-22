@@ -2,15 +2,18 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 
 import { cn } from "@/lib/utils/utils";
 import { useAdminAuthStore } from "@/store/admin-auth-store";
 import { useCartToastStore } from "@/store/cart-toast-store";
+import { isSafeAdminReturnPath } from "@/lib/auth/admin-session-recovery";
 
 export function AdminLoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const login = useAdminAuthStore((state) => state.login);
   const showToast = useCartToastStore((state) => state.showToast);
@@ -20,6 +23,11 @@ export function AdminLoginForm() {
 
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const sessionExpired = searchParams.get("reason") === "session-expired";
+  const requestedReturnPath = searchParams.get("redirect");
+  const returnPath = isSafeAdminReturnPath(requestedReturnPath)
+    ? requestedReturnPath
+    : "/admin";
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -38,7 +46,7 @@ export function AdminLoginForm() {
       });
 
       showToast(message || "Admin login successful");
-      router.push("/admin");
+      router.replace(returnPath);
     } catch (error: unknown) {
         const message = error instanceof Error ? error.message : "Admin login failed";
         showToast(message);
@@ -117,6 +125,16 @@ export function AdminLoginForm() {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
+              {sessionExpired && (
+                <div
+                  role="status"
+                  className="rounded-xl border border-amber-300/70 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100"
+                >
+                  Your session expired. Sign in again to return to your previous
+                  admin page and recover your draft.
+                </div>
+              )}
+
               <div>
                 <label
                   htmlFor="admin-email"

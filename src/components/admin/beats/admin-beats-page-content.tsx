@@ -41,6 +41,7 @@ import {
 
 import { useAdminAuthStore } from "@/store/admin-auth-store";
 import { useCartToastStore } from "@/store/cart-toast-store";
+import { ADMIN_SESSION_EXPIRED_EVENT } from "@/lib/auth/admin-session-recovery";
 import { AdminBeatDetailsDrawer } from "@/components/admin/beats/admin-beat-details-drawer";
 import { AdminBeatRowActions } from "./admin-beat-row-actions";
 import { UploadBeatDrawer } from "./upload-beat-drawer";
@@ -130,6 +131,15 @@ const getInitialBeatUploadProgress = (): BeatUploadProgress => ({
   stem_file: 0,
 });
 
+const ADMIN_BEAT_DRAFT_KEY = "trevorbeats-admin-beat-draft";
+
+type StoredBeatDraft = {
+  step: number;
+  mode: "create" | "edit";
+  editingBeatUuid: string | null;
+  form: UploadBeatForm;
+};
+
 export function AdminBeatsPageContent() {
   const token = useAdminAuthStore((state) => state.token);
   const showToast = useCartToastStore((state) => state.showToast);
@@ -162,6 +172,58 @@ export function AdminBeatsPageContent() {
   
 
   const [uploadForm, setUploadForm] = useState<UploadBeatForm>(initialUploadBeatForm);
+
+  useEffect(() => {
+    const storedDraft = sessionStorage.getItem(ADMIN_BEAT_DRAFT_KEY);
+    if (!storedDraft) return;
+
+    try {
+      const draft = JSON.parse(storedDraft) as StoredBeatDraft;
+      setCurrentStep(draft.step);
+      setFormMode(draft.mode);
+      setEditingBeatUuid(draft.editingBeatUuid);
+      setUploadForm(draft.form);
+      setUploadDrawerOpen(true);
+    } catch {
+      // Ignore malformed recovery data and continue with a clean form.
+    } finally {
+      sessionStorage.removeItem(ADMIN_BEAT_DRAFT_KEY);
+    }
+  }, []);
+
+  useEffect(() => {
+    const saveBeatDraft = () => {
+      if (!uploadDrawerOpen) return;
+
+      const draft: StoredBeatDraft = {
+        step: currentStep,
+        mode: formMode,
+        editingBeatUuid,
+        form: {
+          ...uploadForm,
+          cover_image: null,
+          audio_preview: null,
+          audio_file: null,
+          wave_file: null,
+          stem_file: null,
+        },
+      };
+
+      sessionStorage.setItem(ADMIN_BEAT_DRAFT_KEY, JSON.stringify(draft));
+    };
+
+    window.addEventListener(ADMIN_SESSION_EXPIRED_EVENT, saveBeatDraft);
+
+    return () => {
+      window.removeEventListener(ADMIN_SESSION_EXPIRED_EVENT, saveBeatDraft);
+    };
+  }, [
+    currentStep,
+    editingBeatUuid,
+    formMode,
+    uploadDrawerOpen,
+    uploadForm,
+  ]);
 
   const updateUploadForm = <K extends keyof UploadBeatForm>(
     key: K,
