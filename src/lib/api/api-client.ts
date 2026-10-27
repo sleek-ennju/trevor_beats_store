@@ -4,6 +4,10 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 type ApiClientOptions = RequestInit & {
   token?: string | null;
+  next?: {
+    revalidate?: number | false;
+    tags?: string[];
+  };
 };
 
 export type ApiResponse<T> = {

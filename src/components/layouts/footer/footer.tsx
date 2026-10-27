@@ -121,7 +121,6 @@ export function Footer() {
                 width={160}
                 height={50}
                 className="mb-2 h-auto w-35 md:w-40"
-                priority
               />
 
               <p className="mt-4 text-sm text-muted-foreground">

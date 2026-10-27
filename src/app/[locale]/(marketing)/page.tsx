@@ -8,7 +8,8 @@ import { WhyArtistsChooseSection } from "@/components/sections/why-artists-choos
 import { CtaBannerSection } from "@/components/sections/cta-banner-section";
 import { TrustedByIndustryProsSection } from "@/components/sections/trusted-by-industry-pros-section";
 
-
+export const dynamic = "force-static";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Premium Beats for Artists Ready to Stand Out",

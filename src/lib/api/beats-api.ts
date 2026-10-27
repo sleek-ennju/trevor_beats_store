@@ -1,4 +1,5 @@
 import { apiClient } from "@/lib/api/api-client";
+import { cache } from "react";
 import type { Beat, BeatLicense } from "@/types/beat";
 
 type BackendLicense = {
@@ -203,12 +204,16 @@ function buildQueryString(params: BeatsQueryParams) {
 }
 
 export async function getBeats(
-  params: BeatsQueryParams = {}
+  params: BeatsQueryParams = {},
+  options: { revalidate?: number | false } = {}
 ): Promise<BeatsApiResult> {
   const queryString = buildQueryString(params);
 
   const response = await apiClient<BeatsApiData>(`/beats/all${queryString}`, {
     method: "GET",
+    ...(options.revalidate === undefined
+      ? {}
+      : { next: { revalidate: options.revalidate } }),
   });
 
   return {
@@ -216,6 +221,23 @@ export async function getBeats(
     pagination: response.data.pagination,
   };
 }
+
+/**
+ * The landing-page hero and featured grid consume the same catalogue snapshot.
+ * Reusing one revalidated request removes duplicate backend work and permits ISR.
+ */
+export const getHomepageBeats = cache(async (): Promise<Beat[]> => {
+  const result = await getBeats(
+    {
+      page: 1,
+      limit: 100,
+      sort: "newest",
+    },
+    { revalidate: 300 }
+  );
+
+  return result.beats;
+});
 
 export async function getBeatBySlugFromApi(slug: string): Promise<Beat> {
   const response = await apiClient<SingleBeatApiData>(
@@ -229,13 +251,9 @@ export async function getBeatBySlugFromApi(slug: string): Promise<Beat> {
 }
 
 export async function getFeaturedBeatsFromApi(limit = 4): Promise<Beat[]> {
-  const result = await getBeats({
-    page: 1,
-    limit: 100,
-    sort: "newest",
-  });
+  const beats = await getHomepageBeats();
 
-  return result.beats.filter((beat) => beat.isFeatured).slice(0, limit);
+  return beats.filter((beat) => beat.isFeatured).slice(0, limit);
 }
 
 export async function getRelatedBeatsFromApi({

@@ -72,7 +72,7 @@ export async function BrowseByCategorySection() {
               "hidden items-center gap-2 text-sm font-medium text-foreground transition-colors hover:text-primary md:inline-flex group"
             )}
           >
-            <span>{t("seeMore")}</span>
+            <span>{t("browseAllBeats")}</span>
 
             <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
@@ -97,7 +97,7 @@ export async function BrowseByCategorySection() {
               "inline-flex items-center gap-2 text-sm font-medium text-foreground transition-colors hover:text-primary"
             )}
           >
-            <span>{t("seeMore")}</span>
+            <span>{t("browseAllBeats")}</span>
 
             <ArrowRight className="h-4 w-4" />
           </Link>

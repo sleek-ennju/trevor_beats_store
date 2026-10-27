@@ -55,7 +55,8 @@
     "BrowseByCategory": {
     "title": "Browse by Category",
     "description": "Find beats that match your sound and style.",
-    "seeMore": "See more"
+    "seeMore": "See more",
+    "browseAllBeats": "Browse all beats"
   },
     "MusicServices": {
     "title": "Our Music Services",

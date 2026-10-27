@@ -1,5 +1,5 @@
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
+import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { routing } from "@/i18n/routing";
@@ -11,6 +11,10 @@ type LocaleLayoutProps = {
   }>;
 };
 
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
 export default async function LocaleLayout({
   children,
   params,
@@ -20,6 +24,11 @@ export default async function LocaleLayout({
   if (!routing.locales.includes(locale as "en" | "fr")) {
     notFound();
   }
+
+  // Supplying the locale from the route keeps next-intl from reading request
+  // headers and allows public locale routes to be prerendered when their data
+  // dependencies are cacheable.
+  setRequestLocale(locale);
 
   const messages = await getMessages();
 

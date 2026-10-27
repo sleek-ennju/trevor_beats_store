@@ -55,7 +55,8 @@
     "BrowseByCategory": {
     "title": "Parcourir par catégorie",
     "description": "Trouvez des beats qui correspondent à votre style et à votre son.",
-    "seeMore": "Voir plus"
+    "seeMore": "Voir plus",
+    "browseAllBeats": "Parcourir tous les beats"
   },
     "MusicServices": {
     "title": "Nos services musicaux",
@@ -542,6 +543,7 @@
     }
   },
     "StudioBookingPage": {
+      "backToServices": "Retour aux services",
     "durationLabel": "{count, plural, one {# heure} other {# heures}}",
     "hero": {
       "eyebrow": "Réservation studio",

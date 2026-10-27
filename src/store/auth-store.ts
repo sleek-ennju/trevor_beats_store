@@ -1,8 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { signInWithPopup, signOut } from "firebase/auth";
 import { apiClient } from "@/lib/api/api-client";
-import { auth, googleProvider } from "@/lib/firebase";
 
 export type AuthUser = {
   id: string;
@@ -103,6 +101,15 @@ export const useAuthStore = create<AuthState>()(
       },
 
       loginWithGoogle: async () => {
+        // Firebase is intentionally loaded only when Google sign-in is requested.
+        // Keeping it out of the public shell avoids shipping the auth SDK and
+        // creating its iframe during an anonymous landing-page visit.
+        const [{ signInWithPopup, signOut }, { auth, googleProvider }] =
+          await Promise.all([
+            import("firebase/auth"),
+            import("@/lib/firebase"),
+          ]);
+
         await signOut(auth);
 
         const result = await signInWithPopup(auth, googleProvider);
@@ -123,6 +130,11 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: async () => {
+        const [{ signOut }, { auth }] = await Promise.all([
+          import("firebase/auth"),
+          import("@/lib/firebase"),
+        ]);
+
         await signOut(auth).catch(() => undefined);
 
         set({

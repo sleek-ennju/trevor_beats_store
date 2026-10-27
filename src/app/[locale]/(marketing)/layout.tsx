@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AudioPreviewProvider } from "@/components/audio/audio-preview-provider";
-import { StickyPlayerShell } from "@/components/beats/sticky-player-shell";
-import { CartToast } from "@/components/cart/cart-toast";
+import { DeferredStickyPlayer } from "@/components/beats/deferred-sticky-player";
+import { DeferredCartToast } from "@/components/cart/deferred-cart-toast";
 import { Navbar } from "@/components/layouts/navbar/navbar";
 import { Footer } from "@/components/layouts/footer/footer";
 
@@ -56,8 +56,8 @@ export default function MarketingLayout({
 
         <Footer />
 
-        <StickyPlayerShell />
-        <CartToast />
+        <DeferredStickyPlayer />
+        <DeferredCartToast />
       </div>
     </AudioPreviewProvider>
   );

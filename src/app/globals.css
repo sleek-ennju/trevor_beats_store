@@ -143,14 +143,6 @@ html {
   scroll-behavior: smooth;
 }
 
-html[data-intro-loader="show"] body {
-  overflow: hidden;
-}
-
-html[data-intro-loader="show"] [data-app-shell] {
-  visibility: hidden;
-}
-
 body {
   margin: 0;
   background: var(--color-background);

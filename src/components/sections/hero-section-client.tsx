@@ -46,7 +46,8 @@ export function HeroSectionClient({ latestBeat }: HeroSectionClientProps) {
           src="/essentials/hero-studio-bg.jpg"
           alt=""
           fill
-          priority
+          loading="eager"
+          fetchPriority="high"
           className="object-cover"
           sizes="100vw"
         />
