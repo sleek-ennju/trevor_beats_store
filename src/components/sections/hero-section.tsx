@@ -23,7 +23,8 @@ export async function HeroSection() {
           src="/essentials/hero-studio-bg.jpg"
           alt=""
           fill
-          preload
+          loading="eager"
+          fetchPriority="high"
           className="object-cover"
           sizes="100vw"
         />
