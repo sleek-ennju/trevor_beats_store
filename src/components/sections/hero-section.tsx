@@ -25,6 +25,7 @@ export async function HeroSection() {
           fill
           loading="eager"
           fetchPriority="high"
+          decoding="sync"
           className="object-cover"
           sizes="100vw"
         />
