@@ -5,7 +5,6 @@ import { Link } from "@/i18n/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ShoppingCart, Trash2, X } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
 
 import { cn } from "@/lib/utils/utils";
 import { useCartStore } from "@/store/cart-store";
@@ -57,63 +56,43 @@ export function CartButton({ className }: CartButtonProps) {
 
   return (
     <div ref={rootRef} className={cn("relative", className)}>
-      <motion.button
+      <button
         key={`cart-button-${count}`}
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-label={count > 0 ? t("cartWithItems", { count }) : t("openCart")}
         aria-expanded={open}
-        initial={{ scale: 0.96 }}
-        animate={{ scale: [0.96, 1.1, 1] }}
-        transition={{ duration: 0.38, ease: "easeOut" }}
         className={cn(
           "relative inline-flex h-10 w-10 items-center justify-center rounded-full",
           "text-foreground transition-colors duration-200 hover:text-primary"
         )}
       >
-        <AnimatePresence>
-          {count > 0 && (
-            <motion.span
+        {count > 0 ? (
+            <span
               key={`cart-pulse-${count}`}
-              className="absolute inset-0 rounded-full border border-primary/40"
-              initial={{ opacity: 0.75, scale: 0.75 }}
-              animate={{ opacity: 0, scale: 1.65 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.65, ease: "easeOut" }}
+              className="absolute inset-0 animate-cart-pulse rounded-full border border-primary/40"
             />
-          )}
-        </AnimatePresence>
+          ) : null}
 
         <ShoppingCart className="h-6 w-6" strokeWidth={2} />
 
-        <AnimatePresence mode="popLayout">
-          {count > 0 && (
-            <motion.span
+        {count > 0 ? (
+            <span
               key={`cart-count-${count}`}
-              initial={{ scale: 0.4, y: -4, opacity: 0 }}
-              animate={{ scale: 1, y: 0, opacity: 1 }}
-              exit={{ scale: 0.4, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 500, damping: 22 }}
               className={cn(
-                "absolute right-0 top-0 inline-flex h-4 min-w-4 items-center justify-center rounded-full",
+                "absolute right-0 top-0 inline-flex h-4 min-w-4 animate-cart-count-in items-center justify-center rounded-full",
                 "bg-red-500 px-1 text-[10px] font-semibold text-white shadow-[0_0_12px_rgba(239,68,68,0.45)]"
               )}
             >
               {count}
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </motion.button>
+            </span>
+          ) : null}
+      </button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.98 }}
-            transition={{ duration: 0.18 }}
+        {open ? (
+          <div
             className={cn(
-              "absolute right-0 top-12 z-70 w-84 overflow-hidden rounded-2xl border border-border bg-card shadow-2xl",
+              "absolute right-0 top-12 z-70 w-84 animate-cart-panel-in overflow-hidden rounded-2xl border border-border bg-card shadow-2xl",
               "max-sm:fixed max-sm:left-4 max-sm:right-4 max-sm:top-20 max-sm:w-auto max-sm:max-h-[75vh] max-sm:overflow-y-auto"
             )}
           >
@@ -245,9 +224,8 @@ export function CartButton({ className }: CartButtonProps) {
                 </div>
               </>
             )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+        ) : null}
     </div>
   );
 }

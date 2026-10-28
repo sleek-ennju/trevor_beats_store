@@ -1,8 +1,5 @@
-"use client";
-
-import { useMemo } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { useTranslations } from "next-intl";
+import type { CSSProperties } from "react";
+import { getTranslations } from "next-intl/server";
 
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
@@ -64,16 +61,9 @@ const CARD_HEIGHT = 168;
 const GAP = 16;
 const STEP = CARD_HEIGHT + GAP;
 
-export function TrustedByIndustryProsSection() {
-  const t = useTranslations("TrustedByIndustryPros");
-  const reduceMotion = useReducedMotion();
-
-  const loopTestimonials = useMemo(
-    () => [...testimonials, ...testimonials],
-    []
-  );
-
-  const finalY = -STEP * testimonials.length;
+export async function TrustedByIndustryProsSection() {
+  const t = await getTranslations("TrustedByIndustryPros");
+  const loopTestimonials = [...testimonials, ...testimonials];
 
   return (
     <Section
@@ -114,30 +104,13 @@ export function TrustedByIndustryProsSection() {
             <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-14 bg-linear-to-t from-background via-background/70 to-transparent" />
 
             <div className="h-88 overflow-hidden rounded-(--radius-4)">
-              {reduceMotion ? (
-                <div className="space-y-4">
-                  {testimonials.slice(0, 3).map((testimonial) => (
-                    <TestimonialCard
-                      key={testimonial.nameKey}
-                      quote={t(testimonial.quoteKey)}
-                      name={t(testimonial.nameKey)}
-                      role={t(testimonial.roleKey)}
-                      imageSrc={testimonial.imageSrc}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <motion.div
-                  className="space-y-4 will-change-transform"
-                  animate={{
-                    y: [0, finalY],
-                  }}
-                  transition={{
-                    duration: 34,
-                    ease: "linear",
-                    repeat: Infinity,
-                    repeatType: "loop",
-                  }}
+                <div
+                  className="animate-testimonial-marquee space-y-4 will-change-transform motion-reduce:animate-none"
+                  style={
+                    {
+                      "--testimonial-distance": `${STEP * testimonials.length}px`,
+                    } as CSSProperties
+                  }
                 >
                   {loopTestimonials.map((testimonial, index) => (
                     <TestimonialCard
@@ -149,8 +122,7 @@ export function TrustedByIndustryProsSection() {
                       className="min-h-42"
                     />
                   ))}
-                </motion.div>
-              )}
+                </div>
             </div>
           </div>
         </div>

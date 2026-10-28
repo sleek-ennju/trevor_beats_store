@@ -1,6 +1,6 @@
 "use client";
 
-
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { Link } from "@/i18n/navigation";
 
@@ -13,13 +13,15 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils/utils";
 import { BrandLockup } from "./brand-lockup";
 import { CartButton } from "./cart-button";
-import { MobileDrawer } from "./mobile-drawer";
 import { NavLinks } from "./nav-links";
 import { NavSearch } from "./nav-search";
 import { useAuthStore } from "@/store/auth-store";
 import { AuthDropdown } from "../auth-dropdown"; 
 import { LanguageSwitcher } from "../language-switcher";
 
+const MobileDrawer = dynamic(() =>
+  import("./mobile-drawer").then((module) => module.MobileDrawer)
+);
 
 
 export function Navbar() {
@@ -90,7 +92,9 @@ export function Navbar() {
         </Container>
       </header>
 
-      <MobileDrawer open={mobileOpen} onClose={() => setMobileOpen(false)} />
+      {mobileOpen ? (
+        <MobileDrawer onClose={() => setMobileOpen(false)} />
+      ) : null}
     </>
   );
 }

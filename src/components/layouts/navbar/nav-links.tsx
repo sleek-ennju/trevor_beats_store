@@ -3,7 +3,6 @@
 import { Link } from "@/i18n/navigation";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { motion } from "framer-motion";
 
 import { cn } from "@/lib/utils/utils";
 import { removeLocaleFromPath } from "@/lib/utils/remove-locale-from-path";
@@ -55,18 +54,9 @@ export function NavLinks({ mobile = false, onNavigate }: NavLinksProps) {
                 <span className="relative pb-2">
                   {t(item.labelKey)}
 
-                  {!mobile && isActive && (
-                    <motion.span
-                      layoutId="navbar-active-link"
-                      className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-foreground"
-                      transition={{
-                        type: "spring",
-                        stiffness: 420,
-                        damping: 34,
-                        mass: 0.7,
-                      }}
-                    />
-                  )}
+                  {!mobile && isActive ? (
+                    <span className="absolute inset-x-0 -bottom-0.5 h-0.5 animate-nav-underline rounded-full bg-foreground" />
+                  ) : null}
                 </span>
               </Link>
             </li>

@@ -3,7 +3,6 @@
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
-import { motion } from "framer-motion";
 import { cn } from "@/lib/utils/utils";
 
 function useHasHydrated() {
@@ -50,19 +49,16 @@ export function ThemeToggleCompact({
         className
       )}
     >
-      <motion.span
+      <span
         key={isDark ? "moon" : "sun"}
-        initial={{ opacity: 0, scale: 0.8, rotate: -20 }}
-        animate={{ opacity: 1, scale: 1, rotate: 0 }}
-        transition={{ duration: 0.18 }}
-        className="flex items-center justify-center"
+        className="flex animate-theme-icon-in items-center justify-center"
       >
         {isDark ? (
           <Moon className="h-5 w-5 text-primary" strokeWidth={2.1} />
         ) : (
           <Sun className="h-5 w-5 text-primary" strokeWidth={2.1} />
         )}
-      </motion.span>
+      </span>
     </button>
   );
 }

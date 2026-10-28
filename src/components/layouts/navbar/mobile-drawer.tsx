@@ -1,8 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggleCompact } from "@/components/ui/theme-toggle-compact";
 import { BrandLockup } from "./brand-lockup";
@@ -12,19 +11,31 @@ import { LanguageSwitcher } from "../language-switcher";
 import { useTranslations } from "next-intl";
 
 type MobileDrawerProps = {
-  open: boolean;
   onClose: () => void;
 };
 
-export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
-
+export function MobileDrawer({ onClose }: MobileDrawerProps) {
   const t = useTranslations("Navbar");
+  const [closing, setClosing] = useState(false);
+  const closingRef = useRef(false);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onCloseRef = useRef(onClose);
 
   useEffect(() => {
-    if (!open) return;
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
+  const requestClose = useCallback(() => {
+    if (closingRef.current) return;
+
+    closingRef.current = true;
+    setClosing(true);
+    closeTimerRef.current = setTimeout(() => onCloseRef.current(), 220);
+  }, []);
+
+  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") requestClose();
     };
 
     document.addEventListener("keydown", onKeyDown);
@@ -33,66 +44,59 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = "";
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
     };
-  }, [open, onClose]);
+  }, [requestClose]);
 
   return (
-    <AnimatePresence>
-      {open ? (
-        <>
-          <motion.button
+    <>
+      <button
+        type="button"
+        aria-label={t("closeMenuOverlay")}
+        className={cn(
+          "fixed inset-0 z-79 bg-black/55",
+          closing ? "animate-nav-overlay-out" : "animate-nav-overlay-in"
+        )}
+        onClick={requestClose}
+      />
+
+      <aside
+        id="mobile-navigation"
+        aria-label={t("mobileMenu")}
+        className={cn(
+          "fixed left-0 top-0 z-80 flex h-dvh w-[86%] max-w-98 flex-col",
+          "border-r border-border bg-background px-5 pb-8 pt-5",
+          closing ? "animate-nav-drawer-out" : "animate-nav-drawer-in"
+        )}
+      >
+        <div className="mb-10 flex items-center gap-3 pt-2">
+          <button
             type="button"
-            aria-label={t("closeMenuOverlay")}
-            className="fixed inset-0 z-79 bg-black/55"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-          />
-
-          <motion.aside
-            id="mobile-navigation"
-            aria-label={t("mobileMenu")}
-            className={cn(
-              "fixed left-0 top-0 z-80 flex h-dvh w-[86%] max-w-98 flex-col",
-              "border-r border-border bg-background px-5 pb-8 pt-5"
-            )}
-            initial={{ x: "-100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "-100%" }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            onClick={requestClose}
+            aria-label={t("closeMenu")}
+            className="inline-flex h-10 w-10 items-center justify-center text-foreground"
           >
-            <div className="mb-10 flex items-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label={t("closeMenu")}
-                className="inline-flex h-10 w-10 items-center justify-center text-foreground"
-              >
-                <X className="h-7 w-7" />
-              </button>
+            <X className="h-7 w-7" />
+          </button>
 
-              <BrandLockup className="scale-[0.95] origin-left" />
-            </div>
+          <BrandLockup className="origin-left scale-[0.95]" />
+        </div>
 
-            <div className="flex-1">
-              <NavLinks mobile onNavigate={onClose} />
+        <div className="flex-1">
+          <NavLinks mobile onNavigate={requestClose} />
 
-              <div className="mt-14 mb-2 border-t border-border" />
-            </div>
+          <div className="mb-2 mt-14 border-t border-border" />
+        </div>
 
-            <div className="space-y-4 pt-8">
-              <div className="flex items-center gap-3">
-                
-                <LanguageSwitcher />
-                <ThemeToggleCompact />
-              </div>
+        <div className="space-y-4 pt-8">
+          <div className="flex items-center gap-3">
+            <LanguageSwitcher />
+            <ThemeToggleCompact />
+          </div>
 
-              <Button className="w-full justify-center">{t("login")}</Button>
-            </div>
-          </motion.aside>
-        </>
-      ) : null}
-    </AnimatePresence>
+          <Button className="w-full justify-center">{t("login")}</Button>
+        </div>
+      </aside>
+    </>
   );
 }

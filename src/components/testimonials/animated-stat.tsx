@@ -1,8 +1,6 @@
 "use client";
 
-import { motion, useInView, useMotionValue, useSpring, useTransform, animate } from "framer-motion";
-
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type AnimatedStatProps = {
   value: number;
@@ -18,36 +16,51 @@ export function AnimatedStat({
   duration = 1.4,
 }: AnimatedStatProps) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const isInView = useInView(ref, { once: true, margin: "-15% 0px" });
-
-  const motionValue = useMotionValue(0);
-  const springValue = useSpring(motionValue, {
-    stiffness: 50,
-    damping: 20,
-    mass: 0.9,
-  });
-
-  const rounded = useTransform(springValue, (latest: number) => Math.round(latest));
+  const [displayValue, setDisplayValue] = useState(0);
 
   useEffect(() => {
-    if (!isInView) return;
+    const element = ref.current;
+    if (!element) return;
 
-    const controls = animate(motionValue, value, {
-        duration,
-        ease: [0.22, 1, 0.36, 1],
-    });
+    let frameId = 0;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
 
-    return controls.stop;
-  }, [duration, isInView, motionValue, value]);
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          setDisplayValue(value);
+          observer.disconnect();
+          return;
+        }
 
-  const formattedValue = useMemo(() => {
-    return rounded;
-  }, [rounded]);
+        const start = performance.now();
+        const durationMs = duration * 1000;
+        const update = (now: number) => {
+          const progress = Math.min((now - start) / durationMs, 1);
+          const easedProgress = 1 - Math.pow(1 - progress, 3);
+          setDisplayValue(Math.round(value * easedProgress));
+
+          if (progress < 1) frameId = requestAnimationFrame(update);
+        };
+
+        frameId = requestAnimationFrame(update);
+        observer.disconnect();
+      },
+      { rootMargin: "-15% 0px" }
+    );
+
+    observer.observe(element);
+
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frameId);
+    };
+  }, [duration, value]);
 
   return (
     <div ref={ref} className="space-y-2">
       <div className="font-heading text-4xl font-semibold tracking-tight text-primary md:text-5xl">
-        <motion.span>{formattedValue}</motion.span>
+        <span>{displayValue}</span>
         {suffix}
       </div>
 
