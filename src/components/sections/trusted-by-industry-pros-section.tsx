@@ -87,9 +87,9 @@ export async function TrustedByIndustryProsSection() {
 
             <div className="mt-10 grid grid-cols-2 gap-8 sm:max-w-md">
               <AnimatedStat
-                value={400}
-                suffix="+"
-                label={t("premiumBeats")}
+                value={800}
+                suffix="K+"
+                label={t("socialFollowers")}
               />
               <AnimatedStat
                 value={12}
