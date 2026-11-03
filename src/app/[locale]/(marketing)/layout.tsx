@@ -6,7 +6,7 @@ import { Navbar } from "@/components/layouts/navbar/navbar";
 import { Footer } from "@/components/layouts/footer/footer";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://trevorbeats.com"),
+  metadataBase: new URL("https://www.trevorbeats.com"),
   title: {
     default: "Trevor Beats | Premium Beats for Artists",
     template: "%s | Trevor Beats",
@@ -26,10 +26,10 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/essentials/trevor-og.png",
-        width: 1200,
-        height: 630,
-        alt: "Trevor Beats",
+        url: "/essentials/trevor_word_black.png",
+        width: 3423,
+        height: 1064,
+        alt: "Trevor Beats logo",
       },
     ],
   },
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     title: "Trevor Beats | Premium Beats for Artists",
     description:
       "Discover premium beats and license the right sound for your next release.",
-    images: ["/essentials/trevor-og.png"],
+    images: ["/essentials/trevor_word_black.png"],
   },
 };
 
