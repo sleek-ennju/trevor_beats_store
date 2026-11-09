@@ -147,7 +147,7 @@ export function ProducerIndex({ tracks, labels }: ProducerIndexProps) {
                   onClick={() => setSelectedTrackId(track.id)}
                   aria-label={`${labels.openRecord}: ${track.title}`}
                   className={cn(
-                    "group grid w-full grid-cols-[3rem_3.5rem_minmax(0,1fr)_auto] items-center gap-3 border-b border-border py-4 text-left transition-colors md:grid-cols-[4rem_minmax(0,1.25fr)_minmax(0,0.9fr)_8rem_4rem] md:gap-5 md:py-5",
+                    "group grid w-full grid-cols-[3rem_3.5rem_minmax(0,1fr)_auto] items-center gap-3 border-b border-border py-4 text-left transition-colors md:grid-cols-[4rem_3.5rem_minmax(0,1.25fr)_minmax(0,0.9fr)_8rem_4rem_1rem] md:gap-5 md:py-5",
                     activeTrack?.id === track.id
                       ? "text-foreground"
                       : "text-muted-foreground hover:text-foreground"
@@ -157,7 +157,7 @@ export function ProducerIndex({ tracks, labels }: ProducerIndexProps) {
                     {String(filteredIndex + 1).padStart(3, "0")}
                   </span>
 
-                  <span className="relative block aspect-square overflow-hidden rounded-lg bg-surface-2 lg:hidden">
+                  <span className="relative block aspect-square overflow-hidden rounded-lg bg-surface-2">
                     {track.artworkUrl ? (
                       <Image
                         src={track.artworkUrl}
