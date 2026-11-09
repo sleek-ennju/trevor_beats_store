@@ -34,14 +34,14 @@ export function BrandLockup({ className, priority = false }: BrandLockupProps) {
       aria-label="Trevor Beats home"
       className={cn("inline-flex items-center", className)}
     >
-      <div className="relative h-10 w-39 md:h-11 md:w-42">
+      <div className="relative h-9 w-31 sm:h-10 sm:w-39 md:h-11 md:w-42">
         <Image
           src={logoSrc}
           alt="Trevor Beats"
           fill
           priority={priority}
           className="object-contain"
-          sizes="(max-width: 768px) 156px, 168px"
+          sizes="(max-width: 639px) 124px, (max-width: 768px) 156px, 168px"
         />
       </div>
     </Link>

@@ -41,7 +41,7 @@ export function Navbar() {
       >
         <Container size="wide">
           <div className="flex h-[4.9rem] items-center justify-between gap-4">
-            <div className="flex items-center gap-3 xl:hidden">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3 xl:hidden">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
@@ -69,14 +69,14 @@ export function Navbar() {
               <NavLinks />
             </div>
 
-            <div className="flex items-center gap-3 sm:gap-4">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-4">
               <CartButton />
 
               {isAuthenticated ? (
                   <AuthDropdown />
                 ) : (
                   <Link href="/login" className="inline-block">
-                    <Button className="h-12 min-w-[6.9rem] px-6">
+                    <Button className="h-11 min-w-[5.75rem] px-4 sm:h-12 sm:min-w-[6.9rem] sm:px-6">
                       {t("login")}
                     </Button>
                   </Link>

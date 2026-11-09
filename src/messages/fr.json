@@ -1,6 +1,7 @@
 {
   "Navbar": {
     "beats": "Instrumentales",
+    "works": "Œuvres",
     "services": "Services",
     "studioBooking": "Réservation studio",
     "promotion": "Promotion",
@@ -406,6 +407,7 @@
     "supportTitle": "Support",
     "home": "Accueil",
     "beats": "Instrumentales",
+    "works": "Œuvres sélectionnées",
     "services": "Services",
     "studioBooking": "Réservation studio",
     "musicPromotion": "Promotion musicale",
@@ -1269,6 +1271,57 @@
       "started": "Téléchargement du beat gratuit commencé",
       "failed": "Impossible de télécharger le beat",
       "loginRequired": "Veuillez vous connecter pour télécharger ce beat gratuit"
+    }
+  },
+  "WorksPage": {
+    "hero": {
+      "eyebrow": "Archives de production Trevor Beats",
+      "selected": "ŒUVRES",
+      "works": "CHOISIES.",
+      "description": "Des titres produits, façonnés et portés par Trevor Beats — présentés comme un catalogue vivant de son, de collaboration et de savoir-faire.",
+      "explore": "Explorer l’index",
+      "listen": "Écouter la playlist",
+      "records": "Titres sélectionnés",
+      "artists": "Artistes"
+    },
+    "featured": {
+      "eyebrow": "Productions à la une",
+      "title": "Des titres qui portent sa signature.",
+      "description": "Une sélection des sorties qui représentent le mieux l’étendue, l’instinct et la contribution de Trevor.",
+      "listen": "Écouter sur Spotify"
+    },
+    "index": {
+      "eyebrow": "L’index du producteur",
+      "title": "Le catalogue",
+      "description": "Recherchez les titres, explorez les crédits et ouvrez chaque sortie pour une écoute ciblée.",
+      "searchPlaceholder": "Rechercher un artiste ou un titre",
+      "all": "Tout",
+      "noResults": "Aucun titre ne correspond à cette recherche.",
+      "openRecord": "Ouvrir les détails du titre",
+      "listenOnSpotify": "Écouter sur Spotify",
+      "close": "Fermer les détails",
+      "album": "Projet",
+      "role": "Rôle",
+      "year": "Année"
+    },
+    "listen": {
+      "eyebrow": "Produit par Trevor Beats",
+      "title": "Restez avec la musique.",
+      "description": "Écoutez la playlist Spotify officielle et suivez-la pour découvrir les prochains ajouts au catalogue de Trevor.",
+      "openPlaylist": "Ouvrir la playlist complète"
+    },
+    "sync": {
+      "title": "Le catalogue vivant se synchronise.",
+      "description": "La playlist officielle de Trevor est connectée ci-dessous. L’index complet et consultable apparaîtra après l’autorisation sécurisée du propriétaire."
+    },
+    "common": {
+      "selectedCredit": "Œuvre sélectionnée"
+    },
+    "cta": {
+      "eyebrow": "Demandes de production",
+      "title": "Votre prochain titre pourrait être ici.",
+      "description": "Faites appel à Trevor pour la production, la direction créative et un son construit autour du titre que vous souhaitez créer.",
+      "button": "Démarrer un projet"
     }
   }
 }

@@ -5,6 +5,7 @@ const LOCALES = ["en", "fr"] as const;
 const PUBLIC_ROUTES = [
   "",
   "/beats",
+  "/works",
   "/services",
   "/services/mixing-and-mastering",
   "/services/beat-customization",
@@ -21,8 +22,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     PUBLIC_ROUTES.map((route) => ({
       url: `${SITE_URL}/${locale}${route}`,
       lastModified,
-      changeFrequency: route === "" || route === "/beats" ? "daily" : "monthly",
-      priority: route === "" ? 1 : route === "/beats" ? 0.9 : 0.7,
+      changeFrequency:
+        route === "" || route === "/beats" || route === "/works"
+          ? "daily"
+          : "monthly",
+      priority:
+        route === ""
+          ? 1
+          : route === "/beats" || route === "/works"
+            ? 0.9
+            : 0.7,
     }))
   );
 }

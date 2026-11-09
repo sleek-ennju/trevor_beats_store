@@ -16,6 +16,11 @@ const nextConfig: NextConfig = {
         hostname: "api.trevorbeats.com",
         pathname: "/trevor/uploads/**",
       },
+      {
+        protocol: "https",
+        hostname: "i.scdn.co",
+        pathname: "/image/**",
+      },
     ],
   },
 };

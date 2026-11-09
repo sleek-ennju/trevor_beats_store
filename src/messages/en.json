@@ -1,6 +1,7 @@
 {
   "Navbar": {
     "beats": "Beats",
+    "works": "Works",
     "services": "Services",
     "studioBooking": "Studio Booking",
     "promotion": "Promotion",
@@ -407,6 +408,7 @@
     "supportTitle": "Support",
     "home": "Home",
     "beats": "Beats",
+    "works": "Selected Works",
     "services": "Services",
     "studioBooking": "Studio Booking",
     "musicPromotion": "Music Promotion",
@@ -1271,6 +1273,57 @@
   "started": "Free beat download started",
   "failed": "Could not download beat",
   "loginRequired": "Please login to download this free beat"
+},
+  "WorksPage": {
+    "hero": {
+      "eyebrow": "Trevor Beats Production Archive",
+      "selected": "SELECTED",
+      "works": "WORKS.",
+      "description": "Records produced, shaped, and brought to life by Trevor Beats — presented as a living catalogue of sound, collaboration, and craft.",
+      "explore": "Explore the index",
+      "listen": "Play the playlist",
+      "records": "Selected records",
+      "artists": "Artists"
+    },
+    "featured": {
+      "eyebrow": "Featured productions",
+      "title": "Records that carry the signature.",
+      "description": "A curated introduction to the releases that best represent Trevor's range, instinct, and contribution.",
+      "listen": "Listen on Spotify"
+    },
+    "index": {
+      "eyebrow": "The Producer Index",
+      "title": "The catalogue",
+      "description": "Search the records, explore the credits, and open any release for a focused listening experience.",
+      "searchPlaceholder": "Search artist or title",
+      "all": "All",
+      "noResults": "No records match that search yet.",
+      "openRecord": "Open record details",
+      "listenOnSpotify": "Listen on Spotify",
+      "close": "Close record details",
+      "album": "Project",
+      "role": "Role",
+      "year": "Year"
+    },
+    "listen": {
+      "eyebrow": "Produced by Trevor Beats",
+      "title": "Stay with the music.",
+      "description": "Listen through the official Spotify playlist and follow it to receive new additions as Trevor's catalogue grows.",
+      "openPlaylist": "Open the full playlist"
+    },
+    "sync": {
+      "title": "The living catalogue is syncing.",
+      "description": "Trevor's official playlist is connected below. The full searchable credit index will appear as soon as the secure owner authorization is completed."
+    },
+    "common": {
+      "selectedCredit": "Selected work"
+    },
+    "cta": {
+      "eyebrow": "Production enquiries",
+      "title": "Your record could be next.",
+      "description": "Bring Trevor into the room for production, creative direction, and a sound built around the record you want to make.",
+      "button": "Start a project"
+    }
 }
 }
 

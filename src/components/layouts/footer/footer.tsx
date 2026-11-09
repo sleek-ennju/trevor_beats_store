@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils/utils";
 const quickLinks = [
   { labelKey: "home", href: "/" },
   { labelKey: "beats", href: "/beats" },
+  { labelKey: "works", href: "/works" },
   { labelKey: "services", href: "/services" },
   { labelKey: "studioBooking", href: "/services/studio-booking" },
   { labelKey: "musicPromotion", href: "/services/music-promotion" },
