@@ -9,6 +9,10 @@ import { SpotifyListeningSection } from "@/components/works/spotify-listening-se
 import { Link } from "@/i18n/navigation";
 import { getSpotifyCatalogue } from "@/lib/spotify/catalogue";
 
+// Resolve the catalogue at request time so a transient build-time Spotify
+// failure cannot freeze the empty fallback into the deployed page.
+export const dynamic = "force-dynamic";
+
 type WorksPageProps = {
   params: Promise<{ locale: string }>;
 };
