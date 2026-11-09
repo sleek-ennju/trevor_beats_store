@@ -167,12 +167,9 @@ export function UserLicensesPageContent() {
           ? await downloadUserPurchasedMp3File(token, license.license.uuid)
           : type === "wav"
             ? await downloadUserPurchasedWavFile(token, license.license.uuid)
-            : await downloadUserPurchasedStemsZipFile(
-                token,
-                license.license.uuid
-              );
+            : await downloadUserPurchasedStemsZipFile(token, license.license.uuid);
 
-      const url = window.URL.createObjectURL(blob);
+      const url = window.URL.createObjectURL(blob)
       const link = document.createElement("a");
 
       const extension = type === "zip" ? "zip" : type;

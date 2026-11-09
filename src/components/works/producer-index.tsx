@@ -157,7 +157,7 @@ export function ProducerIndex({ tracks, labels }: ProducerIndexProps) {
                     {String(filteredIndex + 1).padStart(3, "0")}
                   </span>
 
-                  <span className="relative block aspect-square overflow-hidden rounded-lg bg-surface-2 md:hidden">
+                  <span className="relative block aspect-square overflow-hidden rounded-lg bg-surface-2 lg:hidden">
                     {track.artworkUrl ? (
                       <Image
                         src={track.artworkUrl}
