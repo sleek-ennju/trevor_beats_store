@@ -297,8 +297,8 @@
       "nonExclusive": "Non exclusif"
     },
     "share": {
-      "title": "{title} | Trevor Beats",
-      "text": "Écoutez \"{title}\" par Trevor Beats\n\n{genre} • {bpm} BPM • {key}",
+      "title": "Acheter {title} | Trevor Beats",
+      "text": "Achetez une licence pour \"{title}\" par Trevor Beats\n\n{genre} • {bpm} BPM • {key}",
       "linkCopied": "Lien du beat copié",
       "shared": "Beat partagé"
     },

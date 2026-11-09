@@ -21,10 +21,8 @@ export async function generateMetadata({
   try {
     const beat = await getBeatBySlugFromApi(slug);
 
-    const title = `${beat.title} | Trevor Beats`;
-    const description =
-      beat.description ||
-      `Preview ${beat.title}, a ${beat.genre} beat by Trevor Beats. Explore BPM, key, mood, pricing, and license options.`;
+    const title = `Purchase ${beat.title} | Trevor Beats`;
+    const description = `Purchase and license "${beat.title}", a ${beat.genre} instrumental by Trevor Beats. Preview the beat, compare license options, and secure it for your next release.`;
 
     return {
       title,

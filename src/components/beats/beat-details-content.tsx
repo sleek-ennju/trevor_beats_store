@@ -243,7 +243,7 @@ export function BeatDetailsContent({
         : `${window.location.origin}/beats/${beat.slug}`;
 
     const shareText = t("share.text", {
-      title: t("share.title", { title: beat.title }),
+      title: beat.title,
       genre: beat.genre,
       bpm: beat.bpm,
       key: beat.key,
@@ -252,7 +252,7 @@ export function BeatDetailsContent({
     try {
       if (navigator.share) {
         await navigator.share({
-          title: `${beat.title} | Trevor Beats`,
+          title: t("share.title", { title: beat.title }),
           text: shareText,
           url: beatUrl,
         });

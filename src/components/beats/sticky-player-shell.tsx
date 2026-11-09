@@ -204,8 +204,8 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
     try {
       if (navigator.share) {
         await navigator.share({
-          title: displayTrack.title,
-          text: `Listen to ${displayTrack.title} by ${displayTrack.producer}`,
+          title: `Purchase ${displayTrack.title} | Trevor Beats`,
+          text: `Purchase a license for "${displayTrack.title}" by ${displayTrack.producer}`,
           url: getBeatUrl(),
         });
       } else {

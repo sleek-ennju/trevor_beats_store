@@ -298,8 +298,8 @@
       "nonExclusive": "Non-exclusive"
     },
     "share": {
-      "title": "{title} | Trevor Beats",
-      "text": "Listen to \"{title}\" by Trevor Beats\n\n{genre} • {bpm} BPM • {key}",
+      "title": "Purchase {title} | Trevor Beats",
+      "text": "Purchase a license for \"{title}\" by Trevor Beats\n\n{genre} • {bpm} BPM • {key}",
       "linkCopied": "Beat link copied",
       "shared": "Beat shared"
     },
