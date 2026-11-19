@@ -420,7 +420,8 @@
     "privacy": "Privacy Policy",
     "faq": "FAQ",
     "contact": "Contact",
-    "copyright": "© {year} Trevor Beats. All rights reserved."
+    "copyright": "© {year} Trevor Beats. All rights reserved.",
+    "cookieSettings": "Cookie settings"
   },
     "LoginPage": {
     "title": "Sign in",

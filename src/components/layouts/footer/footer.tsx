@@ -14,6 +14,7 @@ import {
 
 import { Container } from "@/components/ui/container";
 import { cn } from "@/lib/utils/utils";
+import { openCookieSettings } from "@/lib/analytics/consent";
 
 const quickLinks = [
   { labelKey: "home", href: "/" },
@@ -160,10 +161,17 @@ export function Footer() {
             <FooterLinkGroup title={t("supportTitle")} links={supportLinks} />
           </div>
 
-          <div className="mt-14 border-t border-border pt-6">
+          <div className="mt-14 flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-muted-foreground">
               {t("copyright", { year: new Date().getFullYear() })}
             </p>
+            <button
+              type="button"
+              onClick={openCookieSettings}
+              className="w-fit text-sm text-muted-foreground transition-colors hover:text-primary"
+            >
+              {t("cookieSettings")}
+            </button>
           </div>
         </div>
       </Container>

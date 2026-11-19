@@ -24,6 +24,7 @@ import {
   filtersFromSearchParams,
 } from "@/lib/beats/filter-query";
 import { getBeats, type BeatsQueryParams } from "@/lib/api/beats-api";
+import { trackEvent } from "@/lib/analytics/analytics";
 
 const suggestionTerms = [
   "Dark Trap",
@@ -383,6 +384,30 @@ export function BeatsStoreContent() {
 
         setBeats(safeResults);
         setTotalBeats(safeResults.length);
+
+        trackEvent("view_item_list", {
+          item_list_name: "beats_store",
+          result_count: safeResults.length,
+          has_search: Boolean(query.trim()),
+          genre: filters.genre,
+          mood: filters.mood,
+          sort: filters.sort,
+          items: safeResults.slice(0, 20).map((beat, index) => ({
+            item_id: beat.id,
+            item_name: beat.title,
+            item_category: beat.genre,
+            item_category2: beat.mood,
+            price: beat.price,
+            index,
+          })),
+        });
+
+        if (query.trim()) {
+          trackEvent("search", {
+            result_count: safeResults.length,
+            zero_results: safeResults.length === 0,
+          });
+        }
       } catch (error: unknown) {
         console.error("Failed to fetch beats:", error);
 
@@ -436,7 +461,18 @@ export function BeatsStoreContent() {
   };
 
   const handleFiltersChange = (nextFilters: Filters) => {
+    const analyticsFilters = nextFilters as ExtendedFilters;
+
     resetPageViews();
+    trackEvent("filter_beats", {
+      genre: analyticsFilters.genre,
+      mood: analyticsFilters.mood,
+      category: analyticsFilters.category,
+      key: analyticsFilters.key,
+      price: analyticsFilters.price,
+      tempo: analyticsFilters.tempo,
+      sort: analyticsFilters.added ?? analyticsFilters.sort,
+    });
     syncUrl(query, nextFilters);
   };
 

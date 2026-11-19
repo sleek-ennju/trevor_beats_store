@@ -1,7 +1,16 @@
+"use client";
+
 import { Link } from "@/i18n/navigation";
 import { XCircle } from "lucide-react";
+import { useEffect } from "react";
+
+import { trackEvent } from "@/lib/analytics/analytics";
 
 export default function PaymentCancelPage() {
+  useEffect(() => {
+    trackEvent("payment_cancelled", { checkout_type: "beat_license" });
+  }, []);
+
   return (
     <main className="mx-auto flex min-h-[70svh] w-full max-w-3xl items-center justify-center px-4 py-16">
       <section className="w-full rounded-3xl border border-border bg-card/80 px-6 py-14 text-center">

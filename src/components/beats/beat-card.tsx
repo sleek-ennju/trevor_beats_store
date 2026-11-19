@@ -18,6 +18,7 @@ import { ArrowDownToLine, Loader2, Pause, Play } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useAuthStore } from "@/store/auth-store";
 import { downloadFreeMp3Beat, recordBeatPlay } from "@/lib/api/beats-api";
+import { trackEvent } from "@/lib/analytics/analytics";
 
 type BeatCardProps = {
   id: string;
@@ -89,6 +90,12 @@ export function BeatCard({
     if (shouldRecordPlay) {
       playTrackedRef.current = true;
       void recordBeatPlay(id);
+      trackEvent("preview_start", {
+        item_id: id,
+        item_name: title,
+        price,
+        source: "beat_card",
+      });
     }
   };
 
@@ -119,6 +126,11 @@ export function BeatCard({
       window.URL.revokeObjectURL(url);
 
       showToast("Free beat download started");
+      trackEvent("free_download", {
+        item_id: id,
+        item_name: title,
+        file_type: "tagged_mp3",
+      });
     } catch (error: unknown) {
       showToast(
         error instanceof Error ? error.message : "Could not download beat"
@@ -139,6 +151,13 @@ export function BeatCard({
       <div className="relative">
         <Link
           href={href}
+          onClick={() =>
+            trackEvent("select_item", {
+              item_list_name: "beats_store",
+              selection_source: "beat_artwork",
+              items: [{ item_id: id, item_name: title, price }],
+            })
+          }
           aria-label={`Open beat details for ${title}`}
           className="block focus-visible:outline-none"
         >
@@ -207,6 +226,13 @@ export function BeatCard({
           <div className="min-w-0">
             <Link
               href={href}
+              onClick={() =>
+                trackEvent("select_item", {
+                  item_list_name: "beats_store",
+                  selection_source: "beat_title",
+                  items: [{ item_id: id, item_name: title, price }],
+                })
+              }
               className="focus-visible:outline-none"
               aria-label={`Open beat details for ${title}`}
             >
@@ -227,6 +253,13 @@ export function BeatCard({
 
         <Link
           href={href}
+          onClick={() =>
+            trackEvent("select_item", {
+              item_list_name: "beats_store",
+              selection_source: "get_license",
+              items: [{ item_id: id, item_name: title, price }],
+            })
+          }
           aria-label={`Get license for ${title}`}
           className="block"
         >

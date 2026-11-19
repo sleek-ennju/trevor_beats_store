@@ -23,6 +23,7 @@ import { useCartStore } from "@/store/cart-store";
 import { useCartToastStore } from "@/store/cart-toast-store";
 import { useSoulTransferStore } from "@/store/soul-transfer-store";
 import { MobilePlayerOptionsSheet } from "@/components/beats/mobile-player-options-sheet";
+import { trackEvent } from "@/lib/analytics/analytics";
 
 type StickyPlayerShellProps = {
   className?: string;
@@ -173,6 +174,21 @@ export function StickyPlayerShell({ className }: StickyPlayerShellProps) {
       licenseId: selectedLicense.id,
       licenseName: selectedLicense.name,
       price: selectedLicense.price,
+    });
+
+    trackEvent("add_to_cart", {
+      currency: "USD",
+      value: selectedLicense.price,
+      items: [
+        {
+          item_id: displayTrack.id,
+          item_name: displayTrack.title,
+          item_variant: selectedLicense.name,
+          license_id: selectedLicense.id,
+          price: selectedLicense.price,
+          quantity: 1,
+        },
+      ],
     });
 
     clearSelection();

@@ -35,6 +35,7 @@ import {
   createBeatComment,
   getBeatComments,
 } from "@/lib/api/comments-api";
+import { beatAnalyticsItem, trackEvent } from "@/lib/analytics/analytics";
 
 type BeatDetailsContentProps = {
   beat: Beat;
@@ -167,6 +168,14 @@ export function BeatDetailsContent({
   const isActive = activeTrack?.slug === beat.slug;
   const showPause = Boolean(isActive && isPlaying);
 
+  useEffect(() => {
+    trackEvent("view_item", {
+      currency: "USD",
+      value: beat.price,
+      items: [beatAnalyticsItem(beat)],
+    });
+  }, [beat]);
+
   const fetchComments = useCallback(
     async (targetPage = 1, append = false) => {
       try {
@@ -214,6 +223,10 @@ export function BeatDetailsContent({
     if (shouldRecordPlay) {
       playTrackedRef.current = true;
       void recordBeatPlay(beat.id);
+      trackEvent("preview_start", {
+        ...beatAnalyticsItem(beat),
+        source: "beat_details",
+      });
     }
   };
 
@@ -228,6 +241,7 @@ export function BeatDetailsContent({
       if (response.data.liked) {
         setHasLiked(true);
         setLikeCount((prev) => prev + 1);
+        trackEvent("like_beat", beatAnalyticsItem(beat));
       }
     } catch {
       // Like should not break the page.
@@ -257,10 +271,21 @@ export function BeatDetailsContent({
           url: beatUrl,
         });
 
+        trackEvent("share", {
+          method: "native_share",
+          content_type: "beat",
+          ...beatAnalyticsItem(beat),
+        });
+
         return;
       }
 
       await navigator.clipboard.writeText(`${shareText}\n\n${beatUrl}`);
+      trackEvent("share", {
+        method: "clipboard",
+        content_type: "beat",
+        ...beatAnalyticsItem(beat),
+      });
       showToast(t("share.linkCopied"));
     } catch {
       try {
@@ -304,6 +329,10 @@ export function BeatDetailsContent({
       window.URL.revokeObjectURL(url);
 
       showToast(t("download.started"));
+      trackEvent("free_download", {
+        ...beatAnalyticsItem(beat),
+        file_type: "tagged_mp3",
+      });
     } catch (error) {
       const message =
         error instanceof Error
@@ -372,6 +401,14 @@ export function BeatDetailsContent({
       id: license.id,
       name: license.name,
       price: license.price,
+    });
+
+    trackEvent("select_license", {
+      ...beatAnalyticsItem(beat),
+      license_id: license.id,
+      license_name: license.name,
+      value: license.price,
+      currency: "USD",
     });
   };
   

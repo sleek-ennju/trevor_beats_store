@@ -419,7 +419,8 @@
     "privacy": "Politique de confidentialité",
     "faq": "FAQ",
     "contact": "Contact",
-    "copyright": "© {year} Trevor Beats. Tous droits réservés."
+    "copyright": "© {year} Trevor Beats. Tous droits réservés.",
+    "cookieSettings": "Paramètres des cookies"
   },
     "LoginPage": {
     "title": "Connexion",

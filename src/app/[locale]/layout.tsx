@@ -3,6 +3,7 @@ import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { routing } from "@/i18n/routing";
+import { AnalyticsConsentProvider } from "@/components/analytics/analytics-consent-provider";
 
 type LocaleLayoutProps = {
   children: React.ReactNode;
@@ -34,7 +35,9 @@ export default async function LocaleLayout({
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
-      {children}
+      <AnalyticsConsentProvider locale={locale}>
+        {children}
+      </AnalyticsConsentProvider>
     </NextIntlClientProvider>
   );
 }

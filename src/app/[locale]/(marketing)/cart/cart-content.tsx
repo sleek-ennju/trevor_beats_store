@@ -25,6 +25,7 @@ import {
   type PaymentMethod as BackendPaymentMethod,
 } from "@/lib/api/checkout-api";
 import { getUsdToNgnRate } from "@/lib/api/exchange-rate-api";
+import { trackEvent } from "@/lib/analytics/analytics";
 
 const FALLBACK_USD_TO_NGN = 1367.78;
 
@@ -134,6 +135,19 @@ export default function CartContent() {
     try {
       setProcessingMethod(method);
 
+      trackEvent("add_payment_info", {
+        currency: "USD",
+        value: total,
+        payment_type: method,
+        items: items.map((item) => ({
+          item_id: item.id,
+          item_name: item.title,
+          item_variant: item.licenseName,
+          price: item.price,
+          quantity: 1,
+        })),
+      });
+
       const backendMethod: BackendPaymentMethod =
         method === "card" ? "stripe" : method;
 
@@ -169,6 +183,10 @@ export default function CartContent() {
         error instanceof Error ? error.message : t("toast.checkoutFailed");
 
       showToast(message);
+      trackEvent("checkout_error", {
+        payment_type: method,
+        error_type: "checkout_initialization_failed",
+      });
     } finally {
       setProcessingMethod(null);
     }
@@ -176,6 +194,29 @@ export default function CartContent() {
 
   const handleRemoveConfirmed = () => {
     if (!itemToRemove) return;
+
+    const removedItem = items.find(
+      (item) =>
+        item.id === itemToRemove.id &&
+        item.licenseId === itemToRemove.licenseId,
+    );
+
+    if (removedItem) {
+      trackEvent("remove_from_cart", {
+        currency: "USD",
+        value: removedItem.price,
+        items: [
+          {
+            item_id: removedItem.id,
+            item_name: removedItem.title,
+            item_variant: removedItem.licenseName,
+            license_id: removedItem.licenseId,
+            price: removedItem.price,
+            quantity: 1,
+          },
+        ],
+      });
+    }
 
     removeFromCart(itemToRemove.id, itemToRemove.licenseId);
     setItemToRemove(null);
@@ -192,6 +233,18 @@ export default function CartContent() {
       router.push("/login?redirect=/cart?checkout=true");
       return;
     }
+
+    trackEvent("begin_checkout", {
+      currency: "USD",
+      value: total,
+      items: items.map((item) => ({
+        item_id: item.id,
+        item_name: item.title,
+        item_variant: item.licenseName,
+        price: item.price,
+        quantity: 1,
+      })),
+    });
 
     router.replace("/cart?checkout=true", { scroll: false });
   };
@@ -231,6 +284,22 @@ export default function CartContent() {
       isMounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (items.length === 0) return;
+
+    trackEvent("view_cart", {
+      currency: "USD",
+      value: total,
+      items: items.map((item) => ({
+        item_id: item.id,
+        item_name: item.title,
+        item_variant: item.licenseName,
+        price: item.price,
+        quantity: 1,
+      })),
+    });
+  }, [items, total]);
 
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-10 pb-44 md:px-6 lg:py-14">
