@@ -4,6 +4,35 @@ import { getAdminDashboardHome } from "@/lib/api/admin-dashboard-api";
 const tokenUrl = "https://oauth2.googleapis.com/token";
 const propertyId = "564935900";
 const metrics = ["activeUsers", "sessions", "screenPageViews"];
+const dateRanges = [{ startDate: "28daysAgo", endDate: "yesterday" }];
+
+function breakdown(dimension: string, metric: string, limit: number, chronological = false) {
+  return {
+    dateRanges,
+    dimensions: [{ name: dimension }],
+    metrics: [{ name: metric }],
+    limit,
+    orderBys: chronological
+      ? [{ dimension: { dimensionName: dimension } }]
+      : [{ metric: { metricName: metric }, desc: true }],
+  };
+}
+
+type ReportRow = {
+  dimensionValues?: { value: string }[];
+  metricValues?: { value: string }[];
+};
+
+function readBreakdown(report: { rows?: ReportRow[] }) {
+  return (report.rows ?? []).map((row) => {
+    const label = row.dimensionValues?.[0]?.value;
+    const value = Number(row.metricValues?.[0]?.value);
+    if (!label || !Number.isSafeInteger(value) || value < 0) {
+      throw new Error("Invalid GA4 breakdown");
+    }
+    return { label, value };
+  });
+}
 
 function reply(data: object, status = 200) {
   return Response.json(data, {
@@ -55,7 +84,7 @@ export async function GET(request: Request) {
     if (typeof accessToken !== "string") throw new Error("GA4 access token missing");
 
     const report = await fetch(
-      `https://analyticsdata.googleapis.com/v1beta/properties/${propertyId}:runReport`,
+      `https://analyticsdata.googleapis.com/v1beta/properties/${propertyId}:batchRunReports`,
       {
         method: "POST",
         headers: {
@@ -63,14 +92,33 @@ export async function GET(request: Request) {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          dateRanges: [{ startDate: "28daysAgo", endDate: "yesterday" }],
-          metrics: metrics.map((name) => ({ name })),
+          requests: [
+            { dateRanges, metrics: metrics.map((name) => ({ name })) },
+            breakdown("date", "sessions", 28, true),
+            breakdown("pagePath", "screenPageViews", 10),
+            breakdown("sessionSourceMedium", "sessions", 10),
+            {
+              ...breakdown("eventName", "eventCount", 10),
+              dimensionFilter: {
+                filter: {
+                  fieldName: "eventName",
+                  inListFilter: {
+                    values: ["view_item", "preview_start", "select_license", "add_to_cart", "begin_checkout", "add_payment_info"],
+                  },
+                },
+              },
+            },
+          ],
         }),
         signal: AbortSignal.timeout(8000),
       },
     );
     if (!report.ok) throw new Error("GA4 report failed");
-    const data = await report.json();
+    const { reports } = await report.json();
+    if (!Array.isArray(reports) || reports.length !== 5) {
+      throw new Error("Incomplete GA4 reports");
+    }
+    const [data, trend, pages, sources, events] = reports;
     const values = data.rows?.[0]?.metricValues;
     const totals = values === undefined && !data.rowCount
       ? [0, 0, 0]
@@ -79,7 +127,15 @@ export async function GET(request: Request) {
       throw new Error("Invalid GA4 report");
     }
     const [activeUsers, sessions, pageViews] = totals;
-    return reply({ activeUsers, sessions, pageViews });
+    return reply({
+      activeUsers,
+      sessions,
+      pageViews,
+      trend: readBreakdown(trend),
+      pages: readBreakdown(pages),
+      sources: readBreakdown(sources),
+      events: readBreakdown(events),
+    });
   } catch {
     return reply({ error: "Google Analytics could not return a report." }, 502);
   }

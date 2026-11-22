@@ -10,7 +10,46 @@ import {
 } from "@/lib/api/admin-dashboard-api";
 import { useAdminAuthStore } from "@/store/admin-auth-store";
 
-type Audience = { activeUsers: number; sessions: number; pageViews: number };
+type Count = { label: string; value: number };
+type Audience = {
+  activeUsers: number;
+  sessions: number;
+  pageViews: number;
+  trend: Count[];
+  pages: Count[];
+  sources: Count[];
+  events: Count[];
+};
+
+const shoppingEvents = [
+  ["view_item", "Beat detail views"],
+  ["preview_start", "Preview starts"],
+  ["select_license", "License selections"],
+  ["add_to_cart", "Cart additions"],
+  ["begin_checkout", "Checkout starts"],
+  ["add_payment_info", "Payment methods selected"],
+];
+
+function CountList({ title, unit, rows }: { title: string; unit: string; rows: Count[] }) {
+  return (
+    <section className="min-w-0 rounded-2xl border border-border bg-background p-4 sm:p-5">
+      <h3 className="font-semibold">{title}</h3>
+      <p className="mt-1 text-sm text-muted-foreground">{unit}</p>
+      {rows.length === 0 ? (
+        <p className="mt-4 text-sm text-muted-foreground">No activity in this period.</p>
+      ) : (
+        <dl className="mt-3 divide-y divide-border">
+          {rows.map(({ label, value }) => (
+            <div key={label} className="flex justify-between gap-4 py-2.5 text-sm">
+              <dt className="min-w-0 wrap-anywhere">{label}</dt>
+              <dd className="shrink-0 font-semibold tabular-nums">{value.toLocaleString()}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </section>
+  );
+}
 
 type Report =
   | { status: "loading" | "error" }
@@ -64,7 +103,7 @@ export default function AdminAnalyticsPage() {
   const totals = report.status === "ready" ? report.totals : null;
 
   return (
-    <div className="space-y-8">
+    <div className="flex flex-col gap-8">
       <header className="rounded-3xl border border-border bg-card p-6 sm:p-8">
         <h1 className="text-3xl font-semibold">Analytics</h1>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -72,7 +111,7 @@ export default function AdminAnalyticsPage() {
         </p>
       </header>
 
-      <section aria-labelledby="store-performance" className="space-y-4">
+      <section aria-labelledby="store-performance" className="order-last space-y-4">
         <h2 id="store-performance" className="text-xl font-semibold">Store performance</h2>
         {report.status === "loading" && <p role="status">Loading store totals…</p>}
         {report.status === "error" && (
@@ -123,9 +162,20 @@ export default function AdminAnalyticsPage() {
             ))}
           </dl>
         )}
-        <a href="https://analytics.google.com/" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white">
-          Open Google Analytics
-        </a>
+        {audience && audience !== "error" && (
+          <div className="mt-5 grid gap-4 xl:grid-cols-2">
+            <CountList title="Daily traffic" unit="Sessions by date" rows={audience.trend.map(({ label, value }) => ({
+              label: `${label.slice(0, 4)}-${label.slice(4, 6)}-${label.slice(6)}`,
+              value,
+            }))} />
+            <CountList title="Top pages" unit="Page views" rows={audience.pages} />
+            <CountList title="Traffic sources" unit="Sessions by source and medium" rows={audience.sources} />
+            <CountList title="Beat and checkout activity" unit="Recorded actions. A visitor can perform an action more than once." rows={shoppingEvents.map(([event, label]) => ({
+              label,
+              value: audience.events.find((row) => row.label === event)?.value ?? 0,
+            }))} />
+          </div>
+        )}
       </section>
     </div>
   );
