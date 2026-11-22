@@ -30,7 +30,9 @@ const shoppingEvents = [
   ["add_payment_info", "Payment methods selected"],
 ];
 
-function CountList({ title, unit, rows }: { title: string; unit: string; rows: Count[] }) {
+function RankedBars({ title, unit, rows }: { title: string; unit: string; rows: Count[] }) {
+  const largest = Math.max(1, ...rows.map(({ value }) => value));
+
   return (
     <section className="min-w-0 rounded-2xl border border-border bg-background p-4 sm:p-5">
       <h3 className="font-semibold">{title}</h3>
@@ -38,15 +40,74 @@ function CountList({ title, unit, rows }: { title: string; unit: string; rows: C
       {rows.length === 0 ? (
         <p className="mt-4 text-sm text-muted-foreground">No activity in this period.</p>
       ) : (
-        <dl className="mt-3 divide-y divide-border">
+        <dl className="mt-4 space-y-4">
           {rows.map(({ label, value }) => (
-            <div key={label} className="flex justify-between gap-4 py-2.5 text-sm">
-              <dt className="min-w-0 wrap-anywhere">{label}</dt>
-              <dd className="shrink-0 font-semibold tabular-nums">{value.toLocaleString()}</dd>
+            <div key={label} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 text-sm">
+              <dt className="wrap-anywhere">{label}</dt>
+              <dd className="font-semibold tabular-nums">{value.toLocaleString()}</dd>
+              <div aria-hidden="true" className="col-span-2 h-2 overflow-hidden rounded-full bg-muted">
+                <div className="h-full rounded-full bg-primary" style={{ width: `${value / largest * 100}%` }} />
+              </div>
             </div>
           ))}
         </dl>
       )}
+    </section>
+  );
+}
+
+function parseDay(date: string) {
+  return new Date(`${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6)}T00:00:00Z`);
+}
+
+function formatDay(date: string) {
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).format(parseDay(date));
+}
+
+function DailyTraffic({ rows }: { rows: Count[] }) {
+  const peak = rows.reduce<Count | undefined>(
+    (highest, day) => !highest || day.value > highest.value ? day : highest,
+    undefined,
+  );
+  const latest = rows.at(-1);
+
+  return (
+    <section className="rounded-2xl border border-border bg-background p-4 sm:p-5">
+      <h3 className="font-semibold">Visits over time</h3>
+      {latest && peak && peak.value > 0 ? (
+        <>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Busiest recorded day: {formatDay(peak.label)} · {peak.value.toLocaleString()} visits
+          </p>
+          <div aria-hidden="true" className="relative mt-5 flex gap-2">
+            <div className="flex h-32 flex-col justify-between text-xs tabular-nums text-muted-foreground">
+              <span>{peak.value}</span><span>0</span>
+            </div>
+            <div className="grid h-32 flex-1 grid-rows-1 items-end gap-0.5 border-y border-border sm:gap-1" style={{ gridTemplateColumns: "repeat(28, minmax(0, 1fr))" }}>
+              {rows.map(({ label, value }) => {
+                const daysBeforeLatest = (parseDay(latest.label).getTime() - parseDay(label).getTime()) / 86_400_000;
+                const column = 28 - daysBeforeLatest;
+                return <div key={label} title={`${formatDay(label)}: ${value} visits`} className="rounded-t-sm bg-primary" style={{ gridColumn: column, height: `${value / peak.value * 100}%` }} />;
+              })}
+            </div>
+          </div>
+          <p className="mt-2 text-right text-xs text-muted-foreground">One bar per day · Latest recorded date: {formatDay(latest.label)}</p>
+          <details className="mt-4 text-sm">
+            <summary className="cursor-pointer font-medium">See exact daily counts</summary>
+            <dl className="mt-2 divide-y divide-border">
+              {rows.map(({ label, value }) => (
+                <div key={label} className="flex justify-between gap-4 py-2">
+                  <dt>{formatDay(label)}</dt><dd>{value.toLocaleString()} visits</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+        </>
+      ) : <p className="mt-2 text-sm text-muted-foreground">No visits recorded in this period.</p>}
     </section>
   );
 }
@@ -151,8 +212,8 @@ export default function AdminAnalyticsPage() {
         {audience && audience !== "error" && (
           <dl className="mt-5 grid gap-3 sm:grid-cols-3">
             {[
-              ["Active users", audience.activeUsers],
-              ["Sessions", audience.sessions],
+              ["Active visitors", audience.activeUsers],
+              ["Visits", audience.sessions],
               ["Page views", audience.pageViews],
             ].map(([label, value]) => (
               <div key={label} className="rounded-2xl border border-border bg-background p-4">
@@ -164,16 +225,15 @@ export default function AdminAnalyticsPage() {
         )}
         {audience && audience !== "error" && (
           <div className="mt-5 grid gap-4 xl:grid-cols-2">
-            <CountList title="Daily traffic" unit="Sessions by date" rows={audience.trend.map(({ label, value }) => ({
-              label: `${label.slice(0, 4)}-${label.slice(4, 6)}-${label.slice(6)}`,
-              value,
-            }))} />
-            <CountList title="Top pages" unit="Page views" rows={audience.pages} />
-            <CountList title="Traffic sources" unit="Sessions by source and medium" rows={audience.sources} />
-            <CountList title="Beat and checkout activity" unit="Recorded actions. A visitor can perform an action more than once." rows={shoppingEvents.map(([event, label]) => ({
+            <div className="xl:col-span-2"><DailyTraffic rows={audience.trend} /></div>
+            <RankedBars title="Most viewed pages" unit="Page views · See what people explore most" rows={audience.pages} />
+            <RankedBars title="Where visitors came from" unit="Visits by source · See which channels bring people in" rows={audience.sources} />
+            <div className="xl:col-span-2">
+            <RankedBars title="Beat and checkout activity" unit="Recorded actions. A visitor can perform an action more than once." rows={shoppingEvents.map(([event, label]) => ({
               label,
               value: audience.events.find((row) => row.label === event)?.value ?? 0,
             }))} />
+            </div>
           </div>
         )}
       </section>
