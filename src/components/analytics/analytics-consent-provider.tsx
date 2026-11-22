@@ -97,6 +97,7 @@ export function AnalyticsConsentProvider({
     if (consent !== "granted" || !measurementId || !analyticsReady) return;
 
     trackEvent("page_view", {
+      send_to: measurementId,
       page_path: pathname,
       page_title: document.title,
       locale,

@@ -7,6 +7,7 @@ import {
   CalendarRange,
   Disc3,
   LayoutDashboard,
+  ChartNoAxesCombined,
   LogOut,
   Megaphone,
   Music2,
@@ -31,6 +32,11 @@ const navItems = [
     label: "Overview",
     href: "/admin",
     icon: LayoutDashboard,
+  },
+  {
+    label: "Analytics",
+    href: "/admin/analytics",
+    icon: ChartNoAxesCombined,
   },
   {
     label: "Beats",
