@@ -69,7 +69,8 @@ function buildLicenseFeatures(
   );
 
   features.push(
-    license.commercialUse
+    // The public licensing guide allows commercial releases on Basic.
+    license.licenseTier === "basic" || license.commercialUse
       ? t("licenseFeatures.commercialUse")
       : t("licenseFeatures.nonCommercialUse")
   );
