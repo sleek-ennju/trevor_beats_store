@@ -420,7 +420,9 @@
     "faq": "FAQ",
     "contact": "Contact",
     "copyright": "© {year} Trevor Beats. Tous droits réservés.",
-    "cookieSettings": "Paramètres des cookies"
+    "cookieSettings": "Paramètres des cookies",
+    "builtBy": "Réalisé par",
+    "creditAnd": "et"
   },
     "LoginPage": {
     "title": "Connexion",

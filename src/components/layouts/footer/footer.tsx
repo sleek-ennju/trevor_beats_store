@@ -161,10 +161,35 @@ export function Footer() {
             <FooterLinkGroup title={t("supportTitle")} links={supportLinks} />
           </div>
 
-          <div className="mt-14 flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-14 flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <p className="text-sm text-muted-foreground">
               {t("copyright", { year: new Date().getFullYear() })}
             </p>
+            <div className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+              <span>{t("builtBy")}</span>
+              <a
+              href="https://codewithsleek.com"
+              className="group inline-flex min-h-11 w-fit items-center gap-2 rounded-md text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            >
+              <Image
+                src="/essentials/codewithsleek-mark.png"
+                alt=""
+                width={22}
+                height={22}
+                className="size-[22px] object-contain brightness-0 opacity-70 dark:invert"
+              />
+              <span className="font-semibold"><span className="font-bold">CODE</span>withSleek</span>
+              <span aria-hidden="true" className="opacity-60 group-hover:opacity-100">↗</span>
+              </a>
+              <span>{t("creditAnd")}</span>
+              <a
+                href="https://hackharik-portfolio.vercel.app/"
+                className="group inline-flex min-h-11 items-center gap-2 rounded-md font-semibold transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+              >
+                HackHarik
+                <span aria-hidden="true" className="opacity-60 group-hover:opacity-100">↗</span>
+              </a>
+            </div>
             <button
               type="button"
               onClick={openCookieSettings}

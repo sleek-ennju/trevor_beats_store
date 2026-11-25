@@ -421,7 +421,9 @@
     "faq": "FAQ",
     "contact": "Contact",
     "copyright": "© {year} Trevor Beats. All rights reserved.",
-    "cookieSettings": "Cookie settings"
+    "cookieSettings": "Cookie settings",
+    "builtBy": "Built by",
+    "creditAnd": "and"
   },
     "LoginPage": {
     "title": "Sign in",
