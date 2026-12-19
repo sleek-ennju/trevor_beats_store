@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Image from "next/image";
+import Image from "@/components/ui/smart-image";
 import { Download, Loader2, Search } from "lucide-react";
 
 import {

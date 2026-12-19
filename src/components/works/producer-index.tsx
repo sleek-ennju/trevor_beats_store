@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/ui/smart-image";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, Search, X } from "lucide-react";
 import { SiSpotify } from "react-icons/si";

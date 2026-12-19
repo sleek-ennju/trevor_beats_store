@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/ui/smart-image";
 import { ImagePlus } from "lucide-react";
 
 import type { UploadBeatForm } from "./upload-beat-types";

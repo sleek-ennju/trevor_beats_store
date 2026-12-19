@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import Image from "@/components/ui/smart-image";
 import { ArrowLeft, Loader2, Mail } from "lucide-react";
 
 import { useRouter } from "@/i18n/navigation";

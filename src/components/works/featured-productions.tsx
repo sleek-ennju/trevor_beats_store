@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/ui/smart-image";
 import { ArrowUpRight } from "lucide-react";
 
 import type { CatalogueTrack } from "@/lib/spotify/catalogue";

@@ -6,7 +6,7 @@ import { Bell, Menu, } from "lucide-react";
 import { cn } from "@/lib/utils/utils";
 import { useAdminAuthStore } from "@/store/admin-auth-store";
 import { AdminMobileSidebar } from "@/components/admin/layout/admin-mobile-sidebar";
-import Image from "next/image";
+import Image from "@/components/ui/smart-image";
 import { getAdminDashboardPhoto } from "@/lib/api/admin-dashboard-api";
 import {
   getRecentAdminNotifications,

@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/ui/smart-image";
 import { Link, usePathname } from "@/i18n/navigation";
 import {
   Bell,

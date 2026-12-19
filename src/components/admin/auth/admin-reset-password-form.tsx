@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import Image from "next/image";
+import Image from "@/components/ui/smart-image";
 
 import { Eye, EyeOff, Loader2, Lock } from "lucide-react";
 

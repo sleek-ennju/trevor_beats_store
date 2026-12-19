@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/ui/smart-image";
 import { Loader2, MessageCircle, Plus, Send } from "lucide-react";
 import { useTranslations } from "next-intl";
 

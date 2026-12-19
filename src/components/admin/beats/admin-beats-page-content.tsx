@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useCallback } from "react";
-import Image from "next/image";
+import Image from "@/components/ui/smart-image";
 import {
   Disc3,
   Edit3,

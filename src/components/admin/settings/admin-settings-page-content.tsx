@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/ui/smart-image";
 import { useCallback, useEffect, useState } from "react";
 import {
   CalendarDays,
