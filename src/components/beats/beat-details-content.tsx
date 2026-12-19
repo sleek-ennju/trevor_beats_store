@@ -52,6 +52,16 @@ function buildLicenseFeatures(
 ) {
   const features: string[] = [];
 
+  // Files delivered per tier, matching the comparison table on /licensing.
+  const filesByTier: Record<string, string> = {
+    basic: t("licenseFeatures.files.basic"),
+    standard: t("licenseFeatures.files.standard"),
+    unlimited: t("licenseFeatures.files.withStems"),
+    exclusive: t("licenseFeatures.files.withStems"),
+  };
+  const files = filesByTier[license.licenseTier];
+  if (files) features.push(files);
+
   features.push(
     license.maxDownloads === null
       ? t("licenseFeatures.unlimitedDownloads")

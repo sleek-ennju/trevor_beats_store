@@ -295,7 +295,12 @@
       "commercialUse": "Commercial use",
       "nonCommercialUse": "Non-commercial use",
       "exclusiveRights": "Exclusive rights",
-      "nonExclusive": "Non-exclusive"
+      "nonExclusive": "Non-exclusive",
+      "files": {
+        "basic": "MP3 file",
+        "standard": "MP3 + WAV files",
+        "withStems": "MP3 + WAV + stems"
+      }
     },
     "share": {
       "title": "Purchase {title} | Trevor Beats",
